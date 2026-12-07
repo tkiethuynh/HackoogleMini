@@ -20,8 +20,12 @@ Research and implement replacing Google Assistant on a Google Home Mini Gen 1 (`
    - Live tunnel probing (`F29`–`F31`) confirmed `:8443` serves full `eureka_info` and `POST /setup/assistant/check_ready_status` unauthenticated while gating Wi-Fi/BT/offer endpoints behind `Cast-Local-Authorization-Token` (`401`), `:8009` presents an ephemeral 48h TLSv1.3 cert + `tp.deviceauth` attestation and `CC1AD845`/`2DB7CC49`/`CC32E753` audio receivers, and HTTP media/callback paths remain constrained by the one-way `-L` SSH tunnel (see [notes/blockers.md](blockers.md)). `CVE-2021-30578` remains unactionable (`crbug.com/1201074` restricted, `F27`).
 3. **Chain B — Magellan (`CVE-2018-20346`, Closed / Not Applicable):**
    - Recheck confirmed `CVE-2018-20346` was fixed in SQLite `3.26.0` (Chrome 71, Dec 2018), whereas `3.75.468362` (2025), `3.78.540761` (2026), and Chrome 92 (2021) postdate the fix by years.
-4. **Chain C — YAFFS2 `cache` / Firmware Analysis (`target/` empty, Blocked):**
-   - `scripts/nand-decode.py` and `scripts/decode_gatt.py` are verified with tests, but no real firmware image or NAND dump exists in `target/`.
+4. **Chain C — YAFFS2 `cache` / Firmware Analysis (Firmware Acquired, `target/` populated):**
+   - `scripts/nand-decode.py` and `scripts/decode_gatt.py` are verified with tests.
+   - Firmware `3.78.540761` acquired via Google Omaha v2 protocol (`F36`–`F39`). `target/fw-3.78.540761.zip` (`91.54 MiB` / `95,990,069 B`, SHA-256 `79180a03…`).
+   - Package contains: `system.img` (SquashFS 4.0, 90.3 MB, `cast_shell` Chrome/92.0.4515.0 ARMv7), `boot.img` (Linux 3.8.13+ ARM zImage, YAFFS2), `bootloader.joplin-b4`, `post-bootloader.joplin-b4`, `tz_en.joplin-b4`.
+   - Reproducible fetch: `scripts/fetch-fw-378.sh`.
+   - Blocked: static binary analysis (`cast_shell` Ghidra, kernel kallsyms, YAFFS2 `cache` on `mtd8`, postbootloader) still requires running analysis scripts on the extracted images or reading the NAND chip directly (no UART/JTAG on H0A).
 
 ## Recheck & Progress Notes
 - See [notes/recheck.md](recheck.md) for the full audit of confirmations and corrections.

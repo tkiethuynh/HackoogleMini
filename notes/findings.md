@@ -880,3 +880,30 @@ Tested GET requests to `/setup/scan_results`, `/setup/configured_networks`, `/se
 ### F35. Step 4 raw probe evidence archive (`step2-post-probe.json`)
 
 Archived the complete batched output from `scripts/step2_probe.py` (30 POST probes + 2 reachability checks, full `:18443/setup/eureka_info` capture with 185 flattened paths and 22 flagged items, and 40 `Cast-Local-Authorization-Token` GET probes) to `notes/evidence/step2-post-probe.json`.
+
+### F36. Exact `3.78.540761` official OTA firmware acquired via Google Omaha (`tools.google.com/service/update2`)
+
+**Resolves `U3` without AP MITM capture or physical NAND dumping.** Google Home Mini 1st gen (`product_name: "mushroom"`, HW `H0A`) uses board identifier **`joplin-b4`** and Omaha v2 XML (`POST https://tools.google.com/service/update2`, `version="GoogleTvEureka-0.1.0.0"`) with prod AppID **`{6117439b-1508-4065-9e69-2a006d8f7730}`** (and beta AppID `{2d48982d-9e85-4967-ae79-d90741e5a523}` — both verified in `/bin/cast_receiver.sh` inside the image).
+
+- Querying `track="stable-channel"`, `board="joplin-b4"`, `version="0"` returned `DisplayVersion="540761"` at `https://redirector.gvt1.com/edgedl/googletv-eureka/stable-channel/ota.540761.tz_stable-channel.joplin-b4.306c410f30d96e6fdc4aa221a027510d17adf9ef.zip` (`95,990,069 B` / `91.54 MiB`, SHA-256 `79180a0312bc8e583d5120894a80c20ffef046b83c5a7731d0d960da70572d32`).
+- Downloaded and verified byte-for-byte against Omaha's `size` and `hash_sha256` into `target/fw-3.78.540761.zip`; SignApk whole-file PKCS#7 signature verified (`openssl cms -verify -binary` against `META-INF/com/android/otacert`). Reproducible fetch script saved at `scripts/fetch-fw-378.sh`; full probe log in `notes/evidence/agy-firmware-acquisition.md`.
+
+### F37. `3.78.540761` OTA package structure, hardware match, and kernel/userspace verification (`target/fw-3.78.540761.zip`)
+
+`target/fw-3.78.540761.zip` is a complete SignApk-signed full OTA (not a delta) containing raw partition images `system.img` (`90,353,664 B`, SquashFS 4.0 zlib + dm-verity), `boot.img` (`4,155,724 B`), `tz_en.joplin-b4` (`1,238,016 B`), `bootloader.joplin-b4` (`131,072 B`), and `post-bootloader.joplin-b4` (`122,880 B`):
+
+- **Exact device & build match:** `META-INF/com/android/metadata`, `updater-script`, and initramfs props confirm `ro.product.model=Google Home Mini`, `ro.product.name=mushroom`, `ro.product.board=joplin-b4`, `ro.build.version.release=3.78`, `ro.build.version.incremental=540761`, `ro.build.id=3.78_shortlived_522686_ff`, `ro.build.date=Fri Jun 12 03:22:09 UTC 2026`, `ro.build.have_selinux=false`, `ro.build.trustzone=enabled`, and `--setup-ssid-suffix=o` (matching `Peter`'s live `eureka_info`).
+- **Userspace `cast_shell`:** `/chrome/cast_shell` (`65,827,492 B`, SHA-256 `a7f5bc35dc42a10f602492564adfb3705cb1750f15b5490ce2ab3bbb39df81b2`) is an ARMv7 32-bit LSB PIE ELF (`armhf`, BuildID `199b7e40822d8620ac53ffec8c4f260ced30a12e`, stripped) containing exact UA string `Chrome/92.0.4515.0`.
+- **Kernel (resolves `F7` kernel-string check):** Decompressing the XZ zImage inside `boot.img` (`0x6ac5`, `7,237,056 B` uncompressed) confirms **`Linux version 3.8.13+ (user@host) (gcc version 4.9.x 20150123 ...) #0 SMP PREEMPT Fri Sep 20 22:55:27 2024 +0000 (88cfbabb)`** with YAFFS2, SquashFS, and `dm_verity` compiled in.
+
+### F38. Live `Peter` (`:28008` / `:28443`) OTA/update setup endpoint audit
+
+Read-only GET probes against `Peter` (`127.0.0.1:28008` HTTP and `127.0.0.1:28443` HTTPS) across 12 candidate OTA/update/info paths (`/setup/ota`, `/setup/update`, `/setup/update_info`, `/setup/check_update`, `/setup/ota_status`, `/setup/factory_reset_test`, `/setup/pair`, `/setup/get_eureka_info`, `/setup/build_info`, `/setup/device_info`, `/setup/system_info`) all returned `404` (`0 B`), while `/setup/reboot` returned `405` and `/setup/eureka_info` returned `200` (`system_build_number: "540761"`, `release_track: "stable-channel"`). No local HTTP/HTTPS setup endpoint exposes OTA check-in URLs or download state on `3.78.540761` (`notes/evidence/agy-firmware-acquisition.md`).
+
+### F39. Direct Tailscale access to `Peter` confirmed; `local_authorization_token_hash` rotated across reboot (2026-12-07)
+
+`Peter` is directly reachable from `oracle` over Tailscale at `192.168.9.96` without the SSH tunnel: `:8443` is **HTTPS-only** (plain `http://192.168.9.96:8443` drops the connection / returns HTTP `000`; `https://` returns full JSON). `GET https://192.168.9.96:8443/setup/eureka_info?params=build_info,device_info` returns `cast_build_revision: "3.78.540761"`, `system_build_number: "540761"`, `product_name: "mushroom"` (evidence: `notes/evidence/peter-eureka-buildinfo.json`).
+
+**Token-hash rotation across reboot observed:** `device_info.local_authorization_token_hash` was `79NAfu2Xiv7VkLlpTgYGslbI2NhNGSGlaYp1tM37Utk=` in the `09:40 ICT` (`02:40 UTC`) tunnel capture (`notes/evidence/peter-28443-eureka_info_full.json`, `uptime: 23619.04 s`, MAC `7C:2E:BD:0C:2E:D5`) and `YzNMHruDErryFEVT+lWs+Vh9YJgaMH4336mnF3/sKR8=` in the `16:50 ICT` direct capture (`notes/evidence/peter-eureka-buildinfo.json`, `uptime: 19953.45 s`), indicating `Peter` rebooted around `11:17 ICT`. Subsequent live verification ~3 h later (`uptime: 30616.04 s`) showed the hash unchanged (`YzNMHruDErryFEVT+lWs+Vh9YJgaMH4336mnF3/sKR8=`), confirming rotation occurred across a reboot rather than mid-uptime. The raw token is still not exposed by `eureka_info`, so the `:8443` auth gate (`401` without `Cast-Local-Authorization-Token`, blocker #1) is unchanged; any previously cached candidate token must be re-validated after device reboots.
+
+**Reproducibility re-verified:** `scripts/fetch-fw-378.sh --check` queried Omaha again and returned `DisplayVersion=540761`, size `95,990,069`, SHA-256 `79180a03…` — exact match with `target/fw-3.78.540761.zip`.
