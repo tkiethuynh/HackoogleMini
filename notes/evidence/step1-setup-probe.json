@@ -1,0 +1,3323 @@
+{
+  "timestamp_utc": "2026-12-07T03:24:14.578030+00:00",
+  "target": "Pineapple (192.168.9.95)",
+  "get_probes": [
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/set_eureka_info",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/reboot",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/scan_wifi",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/scan_results",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "reason": "Forbidden",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/configured_networks",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "reason": "Forbidden",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/forget_wifi",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/connect_wifi",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/offer",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "reason": "Forbidden",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/get_app_device_id",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/bluetooth/status",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "reason": "Forbidden",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/bluetooth/get_bonded",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "reason": "Forbidden",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/bluetooth/scan",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/bluetooth/scan_results",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "reason": "Forbidden",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/bluetooth/discovery",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/bluetooth/connect",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/bluetooth/pair",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Content-Length": "0",
+          "Content-Type": "text/html"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/bluetooth/forget",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Content-Length": "0",
+          "Content-Type": "text/html"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/bluetooth/bond",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/bluetooth/change_discoverable",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Content-Length": "0",
+          "Content-Type": "text/html"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/assistant/alarms",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "reason": "Forbidden",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/assistant/notifications",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/assistant/check_ready_status",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/assistant/set_night_mode_params",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/assistant/get_night_mode_params",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Content-Length": "0",
+          "Content-Type": "text/html"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "GET",
+        "path": "/setup/check_ready_status",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Content-Length": "0",
+          "Content-Type": "text/html"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/set_eureka_info",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/reboot",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/scan_wifi",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/scan_results",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/configured_networks",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/forget_wifi",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/connect_wifi",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/offer",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/get_app_device_id",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/status",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/get_bonded",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/scan",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/scan_results",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/discovery",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/connect",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/pair",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Content-Length": "0",
+          "Content-Type": "text/html"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/forget",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Content-Length": "0",
+          "Content-Type": "text/html"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/bond",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/change_discoverable",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Content-Length": "0",
+          "Content-Type": "text/html"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/assistant/alarms",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/assistant/notifications",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/assistant/check_ready_status",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/assistant/set_night_mode_params",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/assistant/get_night_mode_params",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Content-Length": "0",
+          "Content-Type": "text/html"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/check_ready_status",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Content-Length": "0",
+          "Content-Type": "text/html"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    }
+  ],
+  "post_probes": [
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/set_eureka_info",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 403,
+        "reason": "Forbidden",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/set_eureka_info",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"_probe\":\"REFLECT_TEST_123\"}"
+      },
+      "response": {
+        "status": 403,
+        "reason": "Forbidden",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/reboot",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 403,
+        "reason": "Forbidden",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/reboot",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"params\":\"invalid_probe_noop\"}"
+      },
+      "response": {
+        "status": 403,
+        "reason": "Forbidden",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/scan_wifi",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 403,
+        "reason": "Forbidden",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/offer",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/get_app_device_id",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 400,
+        "reason": "Bad Request",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/get_app_device_id",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"app_id\":\"CC1AD845\"}"
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/get_app_device_id",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"app_id\":\"REFLECT_TEST_123\"}"
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/get_app_device_id",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"app_id\":\"../../../../etc/passwd\"}"
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/bluetooth/status",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/bluetooth/get_bonded",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/bluetooth/scan",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 403,
+        "reason": "Forbidden",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/bluetooth/scan_results",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/bluetooth/discovery",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 403,
+        "reason": "Forbidden",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/bluetooth/discovery",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"enable\":false}"
+      },
+      "response": {
+        "status": 403,
+        "reason": "Forbidden",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/bluetooth/connect",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 403,
+        "reason": "Forbidden",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/bluetooth/pair",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Content-Length": "0",
+          "Content-Type": "text/html"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/bluetooth/forget",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Content-Length": "0",
+          "Content-Type": "text/html"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/bluetooth/change_discoverable",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Content-Length": "0",
+          "Content-Type": "text/html"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 18008,
+        "method": "POST",
+        "path": "/setup/assistant/check_ready_status",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"_probe\":\"REFLECT_TEST_123\"}"
+      },
+      "response": {
+        "status": 403,
+        "reason": "Forbidden",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/set_eureka_info",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/set_eureka_info",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"_probe\":\"REFLECT_TEST_123\"}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/reboot",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/reboot",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"params\":\"invalid_probe_noop\"}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/scan_wifi",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/offer",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/get_app_device_id",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 400,
+        "reason": "Bad Request",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/get_app_device_id",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"app_id\":\"CC1AD845\"}"
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/get_app_device_id",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"app_id\":\"REFLECT_TEST_123\"}"
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/get_app_device_id",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"app_id\":\"../../../../etc/passwd\"}"
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/bluetooth/status",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/bluetooth/get_bonded",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/bluetooth/scan",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/bluetooth/scan_results",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 405,
+        "reason": "Method Not Allowed",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/bluetooth/discovery",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/bluetooth/discovery",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"enable\":false}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/bluetooth/connect",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/bluetooth/pair",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Content-Length": "0",
+          "Content-Type": "text/html"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/bluetooth/forget",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Content-Length": "0",
+          "Content-Type": "text/html"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/bluetooth/change_discoverable",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Content-Length": "0",
+          "Content-Type": "text/html"
+        },
+        "body_len": 0,
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/assistant/check_ready_status",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"_probe\":\"REFLECT_TEST_123\"}"
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "85",
+          "Content-Type": "application/json"
+        },
+        "body_len": 85,
+        "body": "{\"can_enroll\":true,\"enrollment_state\":0,\"error_code\":0,\"ready\":true,\"retryable\":true}"
+      }
+    }
+  ],
+  "auth_token_probes": [
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/offer",
+        "headers": {
+          "Cast-Local-Authorization-Token": "cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4="
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "hash_value"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/scan_results",
+        "headers": {
+          "Cast-Local-Authorization-Token": "cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4="
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "hash_value"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/configured_networks",
+        "headers": {
+          "Cast-Local-Authorization-Token": "cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4="
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "hash_value"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/status",
+        "headers": {
+          "Cast-Local-Authorization-Token": "cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4="
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "hash_value"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/get_bonded",
+        "headers": {
+          "Cast-Local-Authorization-Token": "cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4="
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "hash_value"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/scan_results",
+        "headers": {
+          "Cast-Local-Authorization-Token": "cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4="
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "hash_value"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/assistant/alarms",
+        "headers": {
+          "Cast-Local-Authorization-Token": "cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4="
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "hash_value"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/set_eureka_info",
+        "headers": {
+          "Cast-Local-Authorization-Token": "cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4=",
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "hash_value"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/reboot",
+        "headers": {
+          "Cast-Local-Authorization-Token": "cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4=",
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "hash_value"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/scan_wifi",
+        "headers": {
+          "Cast-Local-Authorization-Token": "cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4=",
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "hash_value"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/get_app_device_id",
+        "headers": {
+          "Cast-Local-Authorization-Token": "cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4=",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"app_id\":\"CC1AD845\"}"
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "hash_value"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/bluetooth/discovery",
+        "headers": {
+          "Cast-Local-Authorization-Token": "cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4=",
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "hash_value"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/offer",
+        "headers": {
+          "Cast-Local-Authorization-Token": ""
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "empty"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/scan_results",
+        "headers": {
+          "Cast-Local-Authorization-Token": ""
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "empty"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/configured_networks",
+        "headers": {
+          "Cast-Local-Authorization-Token": ""
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "empty"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/status",
+        "headers": {
+          "Cast-Local-Authorization-Token": ""
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "empty"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/get_bonded",
+        "headers": {
+          "Cast-Local-Authorization-Token": ""
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "empty"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/scan_results",
+        "headers": {
+          "Cast-Local-Authorization-Token": ""
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "empty"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/assistant/alarms",
+        "headers": {
+          "Cast-Local-Authorization-Token": ""
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "empty"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/set_eureka_info",
+        "headers": {
+          "Cast-Local-Authorization-Token": "",
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "empty"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/reboot",
+        "headers": {
+          "Cast-Local-Authorization-Token": "",
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "empty"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/scan_wifi",
+        "headers": {
+          "Cast-Local-Authorization-Token": "",
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "empty"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/get_app_device_id",
+        "headers": {
+          "Cast-Local-Authorization-Token": "",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"app_id\":\"CC1AD845\"}"
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "empty"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/bluetooth/discovery",
+        "headers": {
+          "Cast-Local-Authorization-Token": "",
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "empty"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/offer",
+        "headers": {
+          "Cast-Local-Authorization-Token": "test_token_123"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "dummy"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/scan_results",
+        "headers": {
+          "Cast-Local-Authorization-Token": "test_token_123"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "dummy"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/configured_networks",
+        "headers": {
+          "Cast-Local-Authorization-Token": "test_token_123"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "dummy"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/status",
+        "headers": {
+          "Cast-Local-Authorization-Token": "test_token_123"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "dummy"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/get_bonded",
+        "headers": {
+          "Cast-Local-Authorization-Token": "test_token_123"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "dummy"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/scan_results",
+        "headers": {
+          "Cast-Local-Authorization-Token": "test_token_123"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "dummy"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/assistant/alarms",
+        "headers": {
+          "Cast-Local-Authorization-Token": "test_token_123"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "dummy"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/set_eureka_info",
+        "headers": {
+          "Cast-Local-Authorization-Token": "test_token_123",
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "dummy"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/reboot",
+        "headers": {
+          "Cast-Local-Authorization-Token": "test_token_123",
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "dummy"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/scan_wifi",
+        "headers": {
+          "Cast-Local-Authorization-Token": "test_token_123",
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "dummy"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/get_app_device_id",
+        "headers": {
+          "Cast-Local-Authorization-Token": "test_token_123",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"app_id\":\"CC1AD845\"}"
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "dummy"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/bluetooth/discovery",
+        "headers": {
+          "Cast-Local-Authorization-Token": "test_token_123",
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "dummy"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/offer",
+        "headers": {
+          "Authorization": "Bearer cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4="
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "bearer_hash"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/scan_results",
+        "headers": {
+          "Authorization": "Bearer cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4="
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "bearer_hash"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/configured_networks",
+        "headers": {
+          "Authorization": "Bearer cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4="
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "bearer_hash"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/status",
+        "headers": {
+          "Authorization": "Bearer cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4="
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "bearer_hash"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/get_bonded",
+        "headers": {
+          "Authorization": "Bearer cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4="
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "bearer_hash"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/bluetooth/scan_results",
+        "headers": {
+          "Authorization": "Bearer cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4="
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "bearer_hash"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "GET",
+        "path": "/setup/assistant/alarms",
+        "headers": {
+          "Authorization": "Bearer cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4="
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "bearer_hash"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/set_eureka_info",
+        "headers": {
+          "Authorization": "Bearer cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4=",
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "bearer_hash"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/reboot",
+        "headers": {
+          "Authorization": "Bearer cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4=",
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "bearer_hash"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/scan_wifi",
+        "headers": {
+          "Authorization": "Bearer cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4=",
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "bearer_hash"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/get_app_device_id",
+        "headers": {
+          "Authorization": "Bearer cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4=",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"app_id\":\"CC1AD845\"}"
+      },
+      "response": {
+        "status": 404,
+        "reason": "Not Found",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "bearer_hash"
+    },
+    {
+      "request": {
+        "scheme": "https",
+        "host": "127.0.0.1",
+        "port": 18443,
+        "method": "POST",
+        "path": "/setup/bluetooth/discovery",
+        "headers": {
+          "Authorization": "Bearer cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4=",
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": ""
+      },
+      "token_variant": "bearer_hash"
+    }
+  ]
+}
