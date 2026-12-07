@@ -2,8 +2,8 @@
 """webapp_launch.py — try LAUNCH with custom appId + `url` field (web receiver app),
 to see if cast_shell renders our page as a web app (JS execution) instead of DMR media fetch.
 """
-import json, socket, ssl, struct, sys, time
-sys.path.insert(0, "/home/ubuntu/ws/hermes/hackoogle")
+import json, os, socket, ssl, struct, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cast_launch import connect, send_and_read, cast_message, CAST_PORT
 
 DEV = sys.argv[1] if len(sys.argv) > 1 else "192.168.9.96"

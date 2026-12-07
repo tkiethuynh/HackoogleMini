@@ -5,14 +5,25 @@ Usage: tools/shaka_run.py f1_padded_garbage.mp4 f2_small_valid.mp4 ...
 """
 import json, os, re, subprocess, sys, time, urllib.request, ssl
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 RECV = "/home/ubuntu/app/stacks/cast-receiver/receiver.html"
-TPLFILE = "/home/ubuntu/ws/hermes/hackoogle/tools/receiver_tpl.html"
+TPLFILE = os.path.join(HERE, "receiver_tpl.html")
 STACK = "/home/ubuntu/app/stacks/cast-receiver"
-LOG = "/home/ubuntu/ws/hermes/hackoogle/logs/shaka_run.log"
-OUT = "/home/ubuntu/ws/hermes/hackoogle/shaka_results.json"
-LAUNCH = "/home/ubuntu/ws/hermes/hackoogle/tools/launch_receiver.py"
+LOG = os.path.join(REPO_ROOT, "work", "shaka_run.log")
+OUT = os.path.join(REPO_ROOT, "notes", "evidence", "cast-research", "shaka_results.json")
+LAUNCH = os.path.join(HERE, "launch_receiver.py")
 
-TPL = open(TPLFILE).read()
+
+def _python_bin():
+    for candidate in (
+        os.path.join(REPO_ROOT, ".venv", "bin", "python3"),
+        "/home/ubuntu/ws/hackoogle-mini/.venv/bin/python3",
+        sys.executable,
+    ):
+        if os.path.exists(candidate):
+            return candidate
+    return sys.executable
 
 def mark(tag):
     subprocess.run(["docker","exec","cast-receiver","sh","-c",
@@ -33,7 +44,8 @@ def main():
     tag = "SR%d" % int(time.time())
     # embed list
     # Patch whatever file list is currently baked in (must be idempotent).
-    body = TPL
+    with open(TPLFILE) as f:
+        body = f.read()
     m = re.search(r'^\s*var FILES = .*?;\s*$', body, re.M)
     if not m:
         sys.exit("could not find 'var FILES = ...' in template")
@@ -43,7 +55,9 @@ def main():
     open(RECV,"w").write(body)
     print("template patched, bytes:", len(body), flush=True)
     mark(tag)
-    subprocess.Popen(["/tmp/castlaunch/bin/python3", LAUNCH],
+    os.makedirs(os.path.dirname(LOG), exist_ok=True)
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    subprocess.Popen([_python_bin(), LAUNCH],
                      stdout=open(LOG,"w"), stderr=subprocess.STDOUT,
                      start_new_session=True)
     print(f"launched {tag} with {len(files)} files", flush=True)

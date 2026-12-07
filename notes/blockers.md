@@ -2,7 +2,8 @@
 
 Recorded blockers encountered while verifying and advancing the project on this host (`oracle`, `10.0.0.207`).
 
-## 1. Physical Device & LAN Unreachable from Current Environment — **RESOLVED (SSH Tunnel, 2026-12-07)**
+## 1. Physical Device & LAN Unreachable from Current Environment — **RESOLVED (SSH Tunnel + Direct Tailscale, 2026-12-07)**
+- **2026-12-07 Update (Direct Tailscale + Public Cast Receiver):** `oracle` now reaches `192.168.9.95` (Pineapple) and `192.168.9.96` (Peter) directly over Tailscale (`asus` subnet route `192.168.9.0/24`) on TCP `8008`, `8009`, `8443`, `9000`, and `10001` (an `-L` SSH tunnel through `100.84.120.27` is optional). `ssh mido` (`192.168.9.72`) is available on demand for LAN callbacks, and `https://cast.001060.xyz/receiver.html` + `POST /log` (served by the `cast-receiver` container on `oracle`) is live for Cast custom receiver callbacks without needing LAN callbacks.
 - **Previous block:** `192.168.1.29` (`F19`–`F26`) was unreachable from `oracle` (`10.0.0.207/24`).
 - **Resolution:** Devices are now on home LAN `192.168.9.0/24` (router `192.168.9.1`) and reachable from `oracle` via a persistent SSH port-forward tunnel through Tailscale jump host `tkiethuynh@100.84.120.27`:
   - **Pineapple** (`192.168.9.95`, MAC `38:8B:59:8C:FF:64`, 2.4 GHz): `127.0.0.1:18008` → `8008` (HTTP), `127.0.0.1:18443` → `8443` (HTTPS), `127.0.0.1:18009` → `8009` (Cast V2 TLS).

@@ -18,15 +18,18 @@ All devices are owned by the researcher; LAN-only, software-only scope.
 - Receiver served by container `cast-receiver` on oracle at
   `https://cast.001060.xyz/receiver.html`; stack dir
   `/home/ubuntu/app/stacks/cast-receiver/` (receiver.html, serve.py, compose.yaml).
-- Beacons: JS POSTs JSON to `/log`, appended to `beacon.log` in that dir.
-  **`beacon.log` is root-owned** — append via `docker exec cast-receiver`, not as user.
+- Beacons: JS POSTs JSON to `/log`, appended to
+  `/home/ubuntu/app/stacks/cast-receiver/beacon.log` (pre-created `0664`,
+  `ubuntu:ubuntu`, appendable directly from host or via `docker exec cast-receiver`).
 - Pineapple Cast endpoint: `192.168.9.95:8009`,
-  UUID `e816af37-4340-7b04-70c3-5063007490b7`. Ports 8009/8008/8443 all open.
+  UUID `e816af37-4340-7b04-70c3-5063007490b7`. TCP ports `8008`, `8009`, `8443`, `9000`,
+  `10001` are open and reachable directly from `oracle` via Tailscale subnet routing.
 
 ### Launch procedure (verified working this session)
 
-pychromecast in `/tmp/castlaunch` is **14.1.1** — the API in the older
-`cast-receiver-launch-watch.sh` is stale. Use:
+pychromecast in `/home/ubuntu/ws/hackoogle-mini/.venv` (run via
+`/home/ubuntu/ws/hackoogle-mini/.venv/bin/python3`) is **14.1.1** — the API in older
+examples using `cast.status.app_id` is stale. Use:
 
 ```python
 import pychromecast
@@ -49,17 +52,28 @@ a reliable signal that new code ran — check the beacon log for a fresh
 
 ### Receiver versions
 
-- **v4 — LAN probe (currently deployed).** Reachability + readability sweep over
-  plain http. Re-ran cleanly 2026-12-06 20:40 local; results in
-  `v4-lan-probe-rerun-2026-12-06.json`.
-- **v5 — inject-namespace listener.** Logs anything arriving on
-  `urn:x-cast:com.google.cast.inject`. **Not in the transfer tarball** — it only
-  ever existed as the live file. Backed up before v4 overwrote it to
-  `custom-receiver-v5-backup-202801.html`. Restore with:
-  `cp custom-receiver-v5-backup-202801.html /home/ubuntu/app/stacks/cast-receiver/receiver.html`
-- `receiver-v2-beacon-only.html` — clean beacon-only fallback.
+- **v5 — inject-namespace listener (currently restored & live as `receiver.html`).**
+  Logs anything arriving on `urn:x-cast:com.google.cast.inject`. Backed up at
+  `notes/evidence/cast-research/custom-receiver-v5-backup-202801.html`. Restore command:
+  `cp /home/ubuntu/ws/hackoogle-mini/notes/evidence/cast-research/custom-receiver-v5-backup-202801.html /home/ubuntu/app/stacks/cast-receiver/receiver.html`
+- **v4 — LAN probe.** Reachability + readability sweep over plain http. Re-ran
+  cleanly 2026-12-06 20:40 local; results in
+  `notes/evidence/cast-research/v4-lan-probe-rerun-2026-12-06.json`.
 - v5 did receive live `inject_message` traffic (TEST / WRAPPED frames), so that
   namespace is live and sender-driven.
+
+## 2026-12-07 Live Environment Status
+
+- **Direct Tailscale access from `oracle`:** `192.168.9.95` (Pineapple) and
+  `192.168.9.96` (Peter) are directly reachable from `oracle` on TCP `8008`, `8009`,
+  `8443`, `9000`, and `10001` via `asus` subnet route `192.168.9.0/24` — no SSH tunnel
+  is required (optional `-L` forwarding through `msi-ubuntu` also works).
+- **`cast-receiver` stack:** Live at `https://cast.001060.xyz/receiver.html` (public,
+  no Cloudflare Access gate) and `POST https://cast.001060.xyz/log` (container
+  `cast-receiver` on `oracle`).
+- **`mido` LAN helper (`192.168.9.72` / `100.87.139.99`):** Reachable via `ssh mido`;
+  previous `~/hackoogle` fuzz servers and corpora were cleaned up on 2026-12-07 (start
+  HTTP servers on demand if LAN→Mini callbacks are needed).
 
 ## v4 LAN probe results (reproduced, both runs agree)
 
@@ -133,9 +147,9 @@ window matches. That is the only thing established. Notes for whoever picks this
 
 | Path | Contents |
 |---|---|
-| `v4-lan-probe-rerun-2026-12-06.json` | this session's beacons, post-RUN_MARK |
-| `beacon-before-v4-rerun-202801.log` | full beacon.log snapshot before rerun |
-| `custom-receiver-v5-backup-202801.html` | v5 page, recoverable |
-| `../hackoogle-work-2026-12-06.tar.gz` | Muse's bundle (v1/v2/v4, fastpair, guide) |
-| `STATUS.md`, `PROGRESS.md` | Peter campaign, reachability oracle |
-| `tools/` | reach_server.py, fin_oracle.py, ssrf_probe.py, setup_api_enum.py, etc. |
+| [v4-lan-probe-rerun-2026-12-06.json](../evidence/cast-research/v4-lan-probe-rerun-2026-12-06.json) | 2026-12-06 v4 beacons, post-RUN_MARK |
+| [custom-receiver-v5-backup-202801.html](../evidence/cast-research/custom-receiver-v5-backup-202801.html) | v5 receiver page (currently live at `/home/ubuntu/app/stacks/cast-receiver/receiver.html`) |
+| [STATUS.md](STATUS.md), [PROGRESS.md](PROGRESS.md), [STATUS-js-path.md](STATUS-js-path.md) | Peter campaign, reachability oracle, JS path |
+| [scripts/cast-research/tools/](../../scripts/cast-research/tools/) | `launch_receiver.py`, `shaka_run.py`, `reach_server.py`, `reqoracle.py`, `ssrf_probe.py`, `setup_api_enum.py`, etc. |
+
+*(Removed during the 2026-12-07 homelab cleanup: `beacon-before-v4-rerun-202801.log`, `receiver-v2-beacon-only.html`, and `hackoogle-work-2026-12-06.tar.gz`.)*
