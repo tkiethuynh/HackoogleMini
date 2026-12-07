@@ -1,0 +1,230 @@
+[
+ {
+  "namespace": "urn:x-cast:com.google.cast.tp.connection",
+  "dest": "receiver-0",
+  "payload_type": "CONNECT",
+  "responses": [],
+  "raw_count": 0
+ },
+ {
+  "namespace": "urn:x-cast:com.google.cast.tp.heartbeat",
+  "dest": "receiver-0",
+  "payload_type": "PING",
+  "responses": [
+   {
+    "type": "PONG"
+   }
+  ],
+  "raw_count": 1
+ },
+ {
+  "namespace": "urn:x-cast:com.google.cast.receiver",
+  "dest": "receiver-0",
+  "payload_type": "GET_STATUS",
+  "responses": [
+   {
+    "requestId": 1,
+    "status": {
+     "applications": [
+      {
+       "appId": "CC1AD845",
+       "appType": "WEB",
+       "displayName": "Default Media Receiver",
+       "iconUrl": "",
+       "isIdleScreen": false,
+       "launchedFromCloud": false,
+       "namespaces": [
+        {
+         "name": "urn:x-cast:com.google.cast.debugoverlay"
+        },
+        {
+         "name": "urn:x-cast:com.google.cast.cac"
+        },
+        {
+         "name": "urn:x-cast:com.google.cast.media"
+        }
+       ],
+       "senderConnected": true,
+       "sessionId": "c5b9bed5-a2dd-421a-bbd4-b38e87fc2133",
+       "statusText": "Default Media Receiver",
+       "transportId": "c5b9bed5-a2dd-421a-bbd4-b38e87fc2133",
+       "universalAppId": "CC1AD845"
+      }
+     ],
+     "userEq": {
+      "high_shelf": {
+       "frequency": 4500.0,
+       "gain_db": 0.0,
+       "quality": 0.707
+      },
+      "low_shelf": {
+       "frequency": 150.0,
+       "gain_db": 0.0,
+       "quality": 0.707
+      },
+      "max_peaking_eqs": 0,
+      "peaking_eqs": []
+     },
+     "version": 2,
+     "volume": {
+      "controlType": "master",
+      "level": 0.4166628420352936,
+      "muted": false,
+      "stepInterval": 0.019999999552965164
+     }
+    },
+    "type": "RECEIVER_STATUS"
+   }
+  ],
+  "raw_count": 1
+ },
+ {
+  "namespace": "urn:x-cast:com.google.cast.receiver",
+  "dest": "receiver-0",
+  "payload_type": "GET_APP_AVAILABILITY",
+  "responses": [
+   {
+    "availability": {
+     "CC1AD845": "APP_AVAILABLE"
+    },
+    "requestId": 2,
+    "responseType": "GET_APP_AVAILABILITY"
+   }
+  ],
+  "raw_count": 1
+ },
+ {
+  "namespace": "urn:x-cast:com.google.cast.tp.deviceauth",
+  "dest": "receiver-0",
+  "payload_type": "AUTH",
+  "responses": [],
+  "raw_count": 0
+ },
+ {
+  "namespace": "urn:x-cast:com.google.cast.cac",
+  "dest": "receiver-0",
+  "payload_type": "GET_CAPABILITIES",
+  "responses": [],
+  "raw_count": 0
+ },
+ {
+  "namespace": "urn:x-cast:com.google.multidevice.remotecontroller",
+  "dest": "receiver-0",
+  "payload_type": "GET_REMOTE_CONTROL_STATUS",
+  "responses": [],
+  "raw_count": 0
+ },
+ {
+  "namespace": "urn:x-cast:com.google.cast.media",
+  "dest": "receiver-0",
+  "payload_type": "GET_STATUS",
+  "responses": [],
+  "raw_count": 0
+ },
+ {
+  "namespace": "urn:x-cast:com.google.cast.nonexistent_zzz",
+  "dest": "receiver-0",
+  "payload_type": "PROBE",
+  "responses": [],
+  "raw_count": 0
+ },
+ {
+  "phase2_session": {
+   "sessionId": "c5b9bed5-a2dd-421a-bbd4-b38e87fc2133",
+   "transportId": "c5b9bed5-a2dd-421a-bbd4-b38e87fc2133"
+  }
+ },
+ {
+  "namespace": "urn:x-cast:com.google.cast.media",
+  "dest": "c5b9bed5-a2dd-421a-bbd4-b38e87fc2133",
+  "payload_type": "GET_STATUS",
+  "responses": [
+   {
+    "requestId": 0,
+    "status": {
+     "applications": [
+      {
+       "appId": "CC1AD845",
+       "appType": "WEB",
+       "displayName": "Default Media Receiver",
+       "iconUrl": "",
+       "isIdleScreen": false,
+       "launchedFromCloud": false,
+       "namespaces": [
+        {
+         "name": "urn:x-cast:com.google.cast.debugoverlay"
+        },
+        {
+         "name": "urn:x-cast:com.google.cast.cac"
+        },
+        {
+         "name": "urn:x-cast:com.google.cast.media"
+        }
+       ],
+       "senderConnected": true,
+       "sessionId": "c5b9bed5-a2dd-421a-bbd4-b38e87fc2133",
+       "statusText": "Default Media Receiver",
+       "transportId": "c5b9bed5-a2dd-421a-bbd4-b38e87fc2133",
+       "universalAppId": "CC1AD845"
+      }
+     ],
+     "userEq": {
+      "high_shelf": {
+       "frequency": 4500.0,
+       "gain_db": 0.0,
+       "quality": 0.707
+      },
+      "low_shelf": {
+       "frequency": 150.0,
+       "gain_db": 0.0,
+       "quality": 0.707
+      },
+      "max_peaking_eqs": 0,
+      "peaking_eqs": []
+     },
+     "version": 2,
+     "volume": {
+      "controlType": "master",
+      "level": 0.4166628420352936,
+      "muted": false,
+      "stepInterval": 0.019999999552965164
+     }
+    },
+    "type": "RECEIVER_STATUS"
+   },
+   {
+    "type": "INVALID_REQUEST",
+    "reason": "INVALID_MEDIA_SESSION_ID",
+    "requestId": 20
+   }
+  ],
+  "raw_count": 2
+ },
+ {
+  "namespace": "urn:x-cast:com.google.cast.cac",
+  "dest": "c5b9bed5-a2dd-421a-bbd4-b38e87fc2133",
+  "payload_type": "GET_CAPABILITIES",
+  "responses": [
+   {
+    "type": "ERROR",
+    "code": "INVALID_REQUEST",
+    "requestId": 21
+   }
+  ],
+  "raw_count": 1
+ },
+ {
+  "namespace": "urn:x-cast:com.google.cast.debugoverlay",
+  "dest": "c5b9bed5-a2dd-421a-bbd4-b38e87fc2133",
+  "payload_type": "SHOW_DEBUG_OVERLAY",
+  "responses": [],
+  "raw_count": 0
+ },
+ {
+  "namespace": "urn:x-cast:com.google.cast.nonexistent_zzz",
+  "dest": "c5b9bed5-a2dd-421a-bbd4-b38e87fc2133",
+  "payload_type": "PROBE",
+  "responses": [],
+  "raw_count": 0
+ }
+]

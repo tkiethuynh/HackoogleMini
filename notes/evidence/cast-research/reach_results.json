@@ -1,0 +1,50 @@
+{
+ "control_valid": {
+  "url": "http://192.168.9.72:8093/play/A_control_valid.mp4",
+  "state": "IDLE",
+  "idle": "FINISHED",
+  "secs": 39.7,
+  "meta": [
+   [
+    "duration",
+    "12"
+   ],
+   [
+    "duration",
+    "12.004717"
+   ]
+  ]
+ },
+ "canary_trailing": {
+  "url": "http://192.168.9.72:8093/play/B_trailing_url.mp4",
+  "state": "IDLE",
+  "idle": "FINISHED",
+  "secs": 39.7,
+  "meta": [
+   [
+    "duration",
+    "12"
+   ],
+   [
+    "duration",
+    "12.004717"
+   ]
+  ]
+ },
+ "seek_range": {
+  "url": "http://192.168.9.72:8093/play/A_control_valid.mp4",
+  "state": "IDLE",
+  "idle": "FINISHED",
+  "secs": 39.7,
+  "meta": [
+   [
+    "duration",
+    "12"
+   ],
+   [
+    "duration",
+    "12.004717"
+   ]
+  ]
+ }
+}

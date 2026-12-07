@@ -1,0 +1,114 @@
+{
+ "baseline_direct": {
+  "path": "/ok",
+  "state": "IDLE",
+  "idle": "ERROR",
+  "secs": 15.3,
+  "uptime": 42903.577817,
+  "verdict": "OK"
+ },
+ "redir_self": {
+  "path": "/dest",
+  "state": "IDLE",
+  "idle": "ERROR",
+  "secs": 39.6,
+  "uptime": 42945.595197,
+  "verdict": "OK"
+ },
+ "loopback_8008": {
+  "path": "/r/aHR0cDovLzEyNy4wLjAuMTo4MDA4L3NldHVwL2V1cmVrYV9pbmZv",
+  "state": "IDLE",
+  "idle": "ERROR",
+  "secs": 39.6,
+  "uptime": 42987.621919,
+  "verdict": "OK"
+ },
+ "loopback_8009": {
+  "path": "/r/aHR0cDovLzEyNy4wLjAuMTo4MDA5Lw",
+  "state": "IDLE",
+  "idle": "ERROR",
+  "secs": 39.6,
+  "uptime": 43029.6772,
+  "verdict": "OK"
+ },
+ "loopback_8443": {
+  "path": "/r/aHR0cDovLzEyNy4wLjAuMTo4NDQzL3NldHVwL2V1cmVrYV9pbmZv",
+  "state": "IDLE",
+  "idle": "ERROR",
+  "secs": 39.7,
+  "uptime": 43071.779025,
+  "verdict": "OK"
+ },
+ "loopback_8080": {
+  "path": "/r/aHR0cDovLzEyNy4wLjAuMTo4MDgwLw",
+  "state": "IDLE",
+  "idle": "ERROR",
+  "secs": 39.7,
+  "uptime": 43113.920054,
+  "verdict": "OK"
+ },
+ "loopback_80": {
+  "path": "/r/aHR0cDovLzEyNy4wLjAuMTo4MC8",
+  "state": "IDLE",
+  "idle": "ERROR",
+  "secs": 39.7,
+  "uptime": 43156.004802,
+  "verdict": "OK"
+ },
+ "loopback_dead_port": {
+  "path": "/r/aHR0cDovLzEyNy4wLjAuMTo5Lw",
+  "state": "IDLE",
+  "idle": "ERROR",
+  "secs": 39.9,
+  "uptime": 43198.348609,
+  "verdict": "OK"
+ },
+ "loopback_localhost": {
+  "path": "/r/aHR0cDovL2xvY2FsaG9zdDo4MDA4L3NldHVwL2V1cmVrYV9pbmZv",
+  "state": "IDLE",
+  "idle": "ERROR",
+  "secs": 39.6,
+  "uptime": 43240.402484,
+  "verdict": "OK"
+ },
+ "lan_host_8008": {
+  "path": "/r/aHR0cDovLzE5Mi4xNjguOS45Njo4MDA4L3NldHVwL2V1cmVrYV9pbmZv",
+  "state": "IDLE",
+  "idle": "ERROR",
+  "secs": 40.0,
+  "uptime": 43282.992122,
+  "verdict": "OK"
+ },
+ "scheme_file": {
+  "path": "/file",
+  "state": "IDLE",
+  "idle": "ERROR",
+  "secs": 39.7,
+  "uptime": 43325.100168,
+  "verdict": "OK"
+ },
+ "scheme_rtsp": {
+  "path": "/rtsp",
+  "state": "IDLE",
+  "idle": "ERROR",
+  "secs": 39.6,
+  "uptime": 43367.262055,
+  "verdict": "OK"
+ },
+ "scheme_content": {
+  "path": "/content",
+  "state": "IDLE",
+  "idle": "ERROR",
+  "secs": 39.7,
+  "uptime": 43409.403827,
+  "verdict": "OK"
+ },
+ "hop_chain": {
+  "path": "/hop1",
+  "state": "IDLE",
+  "idle": "ERROR",
+  "secs": 39.6,
+  "uptime": 43451.484101,
+  "verdict": "OK"
+ }
+}

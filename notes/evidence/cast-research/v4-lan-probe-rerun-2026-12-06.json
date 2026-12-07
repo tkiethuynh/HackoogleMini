@@ -1,0 +1,572 @@
+[
+ {
+  "event": "cast_state",
+  "data": {
+   "trigger": "SENDER_CONNECTED",
+   "systemState": "ready",
+   "applicationData": {
+    "id": "BA43060D",
+    "name": "hackoogle-receiver",
+    "iconUrl": "",
+    "sessionId": "17371d60-9a8b-48e9-99e7-767048e3f0f5",
+    "namespaces": [
+     "urn:x-cast:com.google.cast.debugoverlay",
+     "urn:x-cast:com.google.cast.cac",
+     "urn:x-cast:com.google.cast.inject",
+     "urn:x-cast:com.google.cast.media"
+    ],
+    "launchingSenderId": "a6e919ab-409d-c798-3d50-60497be58234.57:sender-0",
+    "launchedFrom": "CAST"
+   },
+   "deviceCapabilities": {
+    "audio_assistant": true,
+    "bluetooth_supported": true,
+    "display_context_changed_supported": false,
+    "display_supported": false,
+    "focus_state_supported": true,
+    "hi_res_audio_supported": false,
+    "is_group": false,
+    "remote_control_input_supported": false,
+    "remote_control_overlay_supported": true,
+    "sleep_timer_overlay_supported": true,
+    "touch_input_supported": false,
+    "is_hdr_supported": false,
+    "is_dv_supported": false,
+    "is_dolby_atmos_supported": false,
+    "is_device_registered": true,
+    "is_cbcs_supported": true
+   },
+   "systemVolume": {
+    "level": 0.10000000149011612,
+    "muted": false
+   },
+   "senders": [
+    {
+     "id": "a6e919ab-409d-c798-3d50-60497be58234.74:sender-0",
+     "userAgent": "PyChromecast"
+    }
+   ],
+   "playback": {
+    "playerState": "IDLE",
+    "media": null
+   }
+  },
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796563868728
+ },
+ {
+  "event": "cast_state",
+  "data": {
+   "trigger": "SENDER_DISCONNECTED",
+   "systemState": "ready",
+   "applicationData": {
+    "id": "BA43060D",
+    "name": "hackoogle-receiver",
+    "iconUrl": "",
+    "sessionId": "17371d60-9a8b-48e9-99e7-767048e3f0f5",
+    "namespaces": [
+     "urn:x-cast:com.google.cast.debugoverlay",
+     "urn:x-cast:com.google.cast.cac",
+     "urn:x-cast:com.google.cast.inject",
+     "urn:x-cast:com.google.cast.media"
+    ],
+    "launchingSenderId": "a6e919ab-409d-c798-3d50-60497be58234.57:sender-0",
+    "launchedFrom": "CAST"
+   },
+   "deviceCapabilities": {
+    "audio_assistant": true,
+    "bluetooth_supported": true,
+    "display_context_changed_supported": false,
+    "display_supported": false,
+    "focus_state_supported": true,
+    "hi_res_audio_supported": false,
+    "is_group": false,
+    "remote_control_input_supported": false,
+    "remote_control_overlay_supported": true,
+    "sleep_timer_overlay_supported": true,
+    "touch_input_supported": false,
+    "is_hdr_supported": false,
+    "is_dv_supported": false,
+    "is_dolby_atmos_supported": false,
+    "is_device_registered": true,
+    "is_cbcs_supported": true
+   },
+   "systemVolume": {
+    "level": 0.10000000149011612,
+    "muted": false
+   },
+   "senders": [],
+   "playback": {
+    "playerState": "IDLE",
+    "media": null
+   }
+  },
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796563898781
+ },
+ {
+  "event": "cast_state",
+  "data": {
+   "trigger": "SENDER_CONNECTED",
+   "systemState": "ready",
+   "applicationData": {
+    "id": "BA43060D",
+    "name": "hackoogle-receiver",
+    "iconUrl": "",
+    "sessionId": "17371d60-9a8b-48e9-99e7-767048e3f0f5",
+    "namespaces": [
+     "urn:x-cast:com.google.cast.debugoverlay",
+     "urn:x-cast:com.google.cast.cac",
+     "urn:x-cast:com.google.cast.inject",
+     "urn:x-cast:com.google.cast.media"
+    ],
+    "launchingSenderId": "a6e919ab-409d-c798-3d50-60497be58234.57:sender-0",
+    "launchedFrom": "CAST"
+   },
+   "deviceCapabilities": {
+    "audio_assistant": true,
+    "bluetooth_supported": true,
+    "display_context_changed_supported": false,
+    "display_supported": false,
+    "focus_state_supported": true,
+    "hi_res_audio_supported": false,
+    "is_group": false,
+    "remote_control_input_supported": false,
+    "remote_control_overlay_supported": true,
+    "sleep_timer_overlay_supported": true,
+    "touch_input_supported": false,
+    "is_hdr_supported": false,
+    "is_dv_supported": false,
+    "is_dolby_atmos_supported": false,
+    "is_device_registered": true,
+    "is_cbcs_supported": true
+   },
+   "systemVolume": {
+    "level": 0.10000000149011612,
+    "muted": false
+   },
+   "senders": [
+    {
+     "id": "a6e919ab-409d-c798-3d50-60497be58234.75:sender-0",
+     "userAgent": "PyChromecast"
+    }
+   ],
+   "playback": {
+    "playerState": "IDLE",
+    "media": null
+   }
+  },
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796564190233
+ },
+ {
+  "event": "receiver_loaded",
+  "data": null,
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796564197957
+ },
+ {
+  "event": "receiver_started app=BA43060D",
+  "data": null,
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796564198029
+ },
+ {
+  "event": "lan_probe_one",
+  "data": {
+   "name": "pineapple_eureka",
+   "url": "http://192.168.9.95:8008/setup/eureka_info",
+   "cors": {
+    "ok": true,
+    "status": 404,
+    "type": "cors",
+    "body": "",
+    "elapsedMs": 306
+   },
+   "noCors": null
+  },
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796564198355
+ },
+ {
+  "event": "lan_probe_one",
+  "data": {
+   "name": "pineapple_root",
+   "url": "http://192.168.9.95:8008/",
+   "cors": {
+    "ok": false,
+    "errorName": "TypeError",
+    "errorMessage": "Failed to fetch",
+    "elapsedMs": 130
+   },
+   "noCors": {
+    "ok": true,
+    "status": 0,
+    "type": "opaque",
+    "body": null,
+    "elapsedMs": 385
+   }
+  },
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796564198887
+ },
+ {
+  "event": "lan_probe_one",
+  "data": {
+   "name": "peter_eureka",
+   "url": "http://192.168.9.96:8008/setup/eureka_info",
+   "cors": {
+    "ok": true,
+    "status": 404,
+    "type": "cors",
+    "body": "",
+    "elapsedMs": 59
+   },
+   "noCors": null
+  },
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796564198958
+ },
+ {
+  "event": "lan_probe_one",
+  "data": {
+   "name": "mido_media_8080",
+   "url": "http://192.168.9.72:8080/",
+   "cors": {
+    "ok": false,
+    "errorName": "TypeError",
+    "errorMessage": "Failed to fetch",
+    "elapsedMs": 97
+   },
+   "noCors": {
+    "ok": true,
+    "status": 0,
+    "type": "opaque",
+    "body": null,
+    "elapsedMs": 72
+   }
+  },
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796564199141
+ },
+ {
+  "event": "lan_probe_one",
+  "data": {
+   "name": "mido_probe_8081",
+   "url": "http://192.168.9.72:8081/",
+   "cors": {
+    "ok": true,
+    "status": 200,
+    "type": "cors",
+    "body": "ok",
+    "elapsedMs": 355
+   },
+   "noCors": null
+  },
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796564199506
+ },
+ {
+  "event": "cast_state",
+  "data": {
+   "trigger": "READY",
+   "systemState": "ready",
+   "applicationData": {
+    "id": "BA43060D",
+    "name": "hackoogle-receiver",
+    "iconUrl": "",
+    "sessionId": "7e541367-2f0c-40b9-b569-9c4f8510f701",
+    "namespaces": [
+     "urn:x-cast:com.google.cast.debugoverlay",
+     "urn:x-cast:com.google.cast.cac",
+     "urn:x-cast:com.google.cast.media",
+     "urn:x-cast:com.google.cast.inject"
+    ],
+    "launchingSenderId": "a6e919ab-409d-c798-3d50-60497be58234.75:sender-0",
+    "launchedFrom": "CAST"
+   },
+   "deviceCapabilities": {
+    "audio_assistant": true,
+    "bluetooth_supported": true,
+    "display_context_changed_supported": false,
+    "display_supported": false,
+    "focus_state_supported": true,
+    "hi_res_audio_supported": false,
+    "is_group": false,
+    "remote_control_input_supported": false,
+    "remote_control_overlay_supported": true,
+    "sleep_timer_overlay_supported": true,
+    "touch_input_supported": false,
+    "is_hdr_supported": false,
+    "is_dv_supported": false,
+    "is_dolby_atmos_supported": false,
+    "is_device_registered": true,
+    "is_cbcs_supported": true
+   },
+   "systemVolume": null,
+   "senders": [],
+   "playback": {
+    "playerState": "IDLE",
+    "media": null
+   }
+  },
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796564199760
+ },
+ {
+  "event": "cast_state",
+  "data": {
+   "trigger": "SYSTEM_VOLUME_CHANGED",
+   "systemState": "ready",
+   "applicationData": {
+    "id": "BA43060D",
+    "name": "hackoogle-receiver",
+    "iconUrl": "",
+    "sessionId": "7e541367-2f0c-40b9-b569-9c4f8510f701",
+    "namespaces": [
+     "urn:x-cast:com.google.cast.debugoverlay",
+     "urn:x-cast:com.google.cast.cac",
+     "urn:x-cast:com.google.cast.media",
+     "urn:x-cast:com.google.cast.inject"
+    ],
+    "launchingSenderId": "a6e919ab-409d-c798-3d50-60497be58234.75:sender-0",
+    "launchedFrom": "CAST"
+   },
+   "deviceCapabilities": {
+    "audio_assistant": true,
+    "bluetooth_supported": true,
+    "display_context_changed_supported": false,
+    "display_supported": false,
+    "focus_state_supported": true,
+    "hi_res_audio_supported": false,
+    "is_group": false,
+    "remote_control_input_supported": false,
+    "remote_control_overlay_supported": true,
+    "sleep_timer_overlay_supported": true,
+    "touch_input_supported": false,
+    "is_hdr_supported": false,
+    "is_dv_supported": false,
+    "is_dolby_atmos_supported": false,
+    "is_device_registered": true,
+    "is_cbcs_supported": true
+   },
+   "systemVolume": {
+    "level": 0.10000000149011612,
+    "muted": false
+   },
+   "senders": [],
+   "playback": {
+    "playerState": "IDLE",
+    "media": null
+   }
+  },
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796564199843
+ },
+ {
+  "event": "cast_state",
+  "data": {
+   "trigger": "SENDER_CONNECTED",
+   "systemState": "ready",
+   "applicationData": {
+    "id": "BA43060D",
+    "name": "hackoogle-receiver",
+    "iconUrl": "",
+    "sessionId": "7e541367-2f0c-40b9-b569-9c4f8510f701",
+    "namespaces": [
+     "urn:x-cast:com.google.cast.debugoverlay",
+     "urn:x-cast:com.google.cast.cac",
+     "urn:x-cast:com.google.cast.media",
+     "urn:x-cast:com.google.cast.inject"
+    ],
+    "launchingSenderId": "a6e919ab-409d-c798-3d50-60497be58234.75:sender-0",
+    "launchedFrom": "CAST"
+   },
+   "deviceCapabilities": {
+    "audio_assistant": true,
+    "bluetooth_supported": true,
+    "display_context_changed_supported": false,
+    "display_supported": false,
+    "focus_state_supported": true,
+    "hi_res_audio_supported": false,
+    "is_group": false,
+    "remote_control_input_supported": false,
+    "remote_control_overlay_supported": true,
+    "sleep_timer_overlay_supported": true,
+    "touch_input_supported": false,
+    "is_hdr_supported": false,
+    "is_dv_supported": false,
+    "is_dolby_atmos_supported": false,
+    "is_device_registered": true,
+    "is_cbcs_supported": true
+   },
+   "systemVolume": {
+    "level": 0.10000000149011612,
+    "muted": false
+   },
+   "senders": [
+    {
+     "id": "a6e919ab-409d-c798-3d50-60497be58234.75:sender-0",
+     "userAgent": "PyChromecast"
+    }
+   ],
+   "playback": {
+    "playerState": "IDLE",
+    "media": null
+   }
+  },
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796564200002
+ },
+ {
+  "event": "lan_probe_one",
+  "data": {
+   "name": "mido_8082",
+   "url": "http://192.168.9.72:8082/",
+   "cors": {
+    "ok": false,
+    "errorName": "TypeError",
+    "errorMessage": "Failed to fetch",
+    "elapsedMs": 467
+   },
+   "noCors": {
+    "ok": true,
+    "status": 0,
+    "type": "opaque",
+    "body": null,
+    "elapsedMs": 107
+   }
+  },
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796564200157
+ },
+ {
+  "event": "lan_probe_one",
+  "data": {
+   "name": "mido_reach_8093",
+   "url": "http://192.168.9.72:8093/",
+   "cors": {
+    "ok": false,
+    "errorName": "TypeError",
+    "errorMessage": "Failed to fetch",
+    "elapsedMs": 94
+   },
+   "noCors": {
+    "ok": true,
+    "status": 0,
+    "type": "opaque",
+    "body": null,
+    "elapsedMs": 50
+   }
+  },
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796564200310
+ },
+ {
+  "event": "lan_probe_one",
+  "data": {
+   "name": "router",
+   "url": "http://192.168.9.1/",
+   "cors": {
+    "ok": false,
+    "errorName": "TypeError",
+    "errorMessage": "Failed to fetch",
+    "elapsedMs": 97
+   },
+   "noCors": {
+    "ok": true,
+    "status": 0,
+    "type": "opaque",
+    "body": null,
+    "elapsedMs": 41
+   }
+  },
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796564200475
+ },
+ {
+  "event": "lan_probe_done",
+  "data": {
+   "count": 9
+  },
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796564206546
+ },
+ {
+  "event": "probes_done",
+  "data": null,
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796564206561
+ },
+ {
+  "event": "lan_probe_one",
+  "data": {
+   "name": "bambu",
+   "url": "http://192.168.9.228/",
+   "cors": {
+    "ok": false,
+    "errorName": "TypeError",
+    "errorMessage": "Failed to fetch",
+    "elapsedMs": 3040
+   },
+   "noCors": {
+    "ok": false,
+    "errorName": "TypeError",
+    "errorMessage": "Failed to fetch",
+    "elapsedMs": 3007
+   }
+  },
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796564206534
+ },
+ {
+  "event": "cast_state",
+  "data": {
+   "trigger": "SENDER_DISCONNECTED",
+   "systemState": "ready",
+   "applicationData": {
+    "id": "BA43060D",
+    "name": "hackoogle-receiver",
+    "iconUrl": "",
+    "sessionId": "7e541367-2f0c-40b9-b569-9c4f8510f701",
+    "namespaces": [
+     "urn:x-cast:com.google.cast.debugoverlay",
+     "urn:x-cast:com.google.cast.cac",
+     "urn:x-cast:com.google.cast.media",
+     "urn:x-cast:com.google.cast.inject"
+    ],
+    "launchingSenderId": "a6e919ab-409d-c798-3d50-60497be58234.75:sender-0",
+    "launchedFrom": "CAST"
+   },
+   "deviceCapabilities": {
+    "audio_assistant": true,
+    "bluetooth_supported": true,
+    "display_context_changed_supported": false,
+    "display_supported": false,
+    "focus_state_supported": true,
+    "hi_res_audio_supported": false,
+    "is_group": false,
+    "remote_control_input_supported": false,
+    "remote_control_overlay_supported": true,
+    "sleep_timer_overlay_supported": true,
+    "touch_input_supported": false,
+    "is_hdr_supported": false,
+    "is_dv_supported": false,
+    "is_dolby_atmos_supported": false,
+    "is_device_registered": true,
+    "is_cbcs_supported": true
+   },
+   "systemVolume": {
+    "level": 0.10000000149011612,
+    "muted": false
+   },
+   "senders": [],
+   "playback": {
+    "playerState": "IDLE",
+    "media": null
+   }
+  },
+  "ua": "Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.0 Safari/537.36 CrKey/1.56.500000 DeviceType/SmartSpeaker",
+  "t": 1796564229722
+ }
+]

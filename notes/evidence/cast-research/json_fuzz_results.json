@@ -1,0 +1,170 @@
+[
+ {
+  "name": "j01_media_int",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58220.933448,
+  "crash": false
+ },
+ {
+  "name": "j02_media_list",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58222.78577,
+  "crash": false
+ },
+ {
+  "name": "j03_media_null",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58224.612382,
+  "crash": false
+ },
+ {
+  "name": "j04_reqid_str",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58226.447998,
+  "crash": false
+ },
+ {
+  "name": "j05_reqid_null",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58228.384466,
+  "crash": false
+ },
+ {
+  "name": "j06_bool_content",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58230.318354,
+  "crash": false
+ },
+ {
+  "name": "j07_contenttype_arr",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58232.146477,
+  "crash": false
+ },
+ {
+  "name": "j08_time_1e308",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58234.006579,
+  "crash": false
+ },
+ {
+  "name": "j09_queue_empty_idx1",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58235.845643,
+  "crash": false
+ },
+ {
+  "name": "j10_queue_neg_start",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58237.675753,
+  "crash": false
+ },
+ {
+  "name": "j11_queue_int_items",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58239.514622,
+  "crash": false
+ },
+ {
+  "name": "j12_surrogate",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58241.354089,
+  "crash": false
+ },
+ {
+  "name": "j13_deep_nest",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58243.205026,
+  "crash": false
+ },
+ {
+  "name": "j14_dup_keys",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58245.043865,
+  "crash": false
+ },
+ {
+  "name": "j15_type_int",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58246.868713,
+  "crash": false
+ },
+ {
+  "name": "j16_no_type",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58248.752211,
+  "crash": false
+ },
+ {
+  "name": "j17_huge_num",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58250.581918,
+  "crash": false
+ },
+ {
+  "name": "j18_truncated",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58252.422142,
+  "crash": false
+ },
+ {
+  "name": "j19_notjson",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58254.269184,
+  "crash": false
+ },
+ {
+  "name": "j20_utf8_overlong",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58256.117258,
+  "crash": false
+ },
+ {
+  "name": "j21_empty_obj",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58258.011247,
+  "crash": false
+ },
+ {
+  "name": "j22_array_root",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58259.894127,
+  "crash": false
+ },
+ {
+  "name": "j23_streamtype_str",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58261.754214,
+  "crash": false
+ },
+ {
+  "name": "j24_autoplay_str",
+  "verdict": "ALIVE",
+  "note": "b'\\x08\\x00\\x12\\nreceiver-0\\x1a\\x08sender-0\"(urn:x-cast:com.google.cast.tp.conn'",
+  "uptime": 58263.616094,
+  "crash": false
+ }
+]

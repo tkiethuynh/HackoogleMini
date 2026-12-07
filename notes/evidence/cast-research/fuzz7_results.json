@@ -1,0 +1,152 @@
+{
+ "ok": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 39880.955888,
+  "verdict": "OK"
+ },
+ "cl_long": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 39924.899335,
+  "verdict": "OK"
+ },
+ "cl_huge": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 39968.825322,
+  "verdict": "OK"
+ },
+ "cl_neg": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40013.432254,
+  "verdict": "OK"
+ },
+ "cl_zero": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40057.588645,
+  "verdict": "OK"
+ },
+ "chunk_bad_size": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40102.109669,
+  "verdict": "OK"
+ },
+ "chunk_huge": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40146.571541,
+  "verdict": "OK"
+ },
+ "chunk_neg": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40191.513417,
+  "verdict": "OK"
+ },
+ "chunk_conflict": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40235.848942,
+  "verdict": "OK"
+ },
+ "chunk_unterminated": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40281.109955,
+  "verdict": "OK"
+ },
+ "gzip_corrupt": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40325.83599,
+  "verdict": "OK"
+ },
+ "gzip_bomb": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40369.900927,
+  "verdict": "OK"
+ },
+ "gzip_trunc": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40413.938611,
+  "verdict": "OK"
+ },
+ "deflate_raw": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40457.890545,
+  "verdict": "OK"
+ },
+ "hdr_flood": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40503.63795,
+  "verdict": "OK"
+ },
+ "hdr_inject": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40548.266096,
+  "verdict": "OK"
+ },
+ "bad_status": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40592.534109,
+  "verdict": "OK"
+ },
+ "http09": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40636.794345,
+  "verdict": "OK"
+ },
+ "no_cl_close": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40681.830981,
+  "verdict": "OK"
+ },
+ "range_overlap": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40726.324455,
+  "verdict": "OK"
+ },
+ "range_huge": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40771.288197,
+  "verdict": "OK"
+ },
+ "range_neg": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40815.244708,
+  "verdict": "OK"
+ },
+ "continue_abuse": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40859.347188,
+  "verdict": "OK"
+ },
+ "slow_headers": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40904.412258,
+  "verdict": "OK"
+ },
+ "status_404_cl": {
+  "state": "IDLE",
+  "idle": "ERROR",
+  "uptime": 40948.66776,
+  "verdict": "OK"
+ }
+}

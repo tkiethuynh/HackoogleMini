@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>hackoogle receiver</title>
+<!--
+  Minimal Cast Custom Receiver for Pineapple (Google Home Mini, 192.168.9.95).
+  v5 (2026-12-06): inject-namespace listener. Listens for messages on
+  urn:x-cast:com.google.cast.inject (the Cast Streaming "inject" channel)
+  and logs anything that arrives, plus the Cast state. Diagnostic only.
+-->
+<script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+</head>
+<body>
+<h1>hackoogle receiver</h1>
+<pre id="log">booting…</pre>
+<script>
+const APP_ID = "BA43060D";
+const BEACON = "https://cast.001060.xyz/log";
+const INJECT_NS = "urn:x-cast:com.google.cast.inject";
+
+function log(msg, data) {
+  document.getElementById("log").textContent += "\n" + msg;
+  try {
+    fetch(BEACON, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event: msg, data: data || null, ua: navigator.userAgent, t: Date.now() })
+    }).catch(() => {});
+  } catch (e) { /* beacon is best-effort */ }
+}
+
+log("receiver_loaded");
+
+/* ---- Cast diagnostics (listeners attached before context.start()) ---- */
+function attachCastDiagnostics(context) {
+  const sysEvents = cast.framework.system.EventType;
+  const playerManager = context.getPlayerManager();
+  let lastSystemVolume = null;
+
+  function safe(fn) { try { return fn(); } catch (e) { return "ERR:" + e; } }
+  function on(emitter, type, fn) {
+    if (type === undefined || type === null) { log("cast_diag_skip", { type: String(type) }); return; }
+    emitter.addEventListener(type, fn);
+  }
+  function snapshotCastState(trigger) {
+    let mediaInfo = null;
+    try { mediaInfo = playerManager.getMediaInformation(); } catch (e) {}
+    log("cast_state", {
+      trigger,
+      systemState: safe(() => context.getSystemState()),
+      applicationData: safe(() => context.getApplicationData()),
+      deviceCapabilities: safe(() => context.getDeviceCapabilities()),
+      systemVolume: lastSystemVolume,
+      senders: safe(() => context.getSenders().map((s) => ({ id: s.id, userAgent: s.userAgent }))),
+      playback: {
+        playerState: safe(() => playerManager.getPlayerState()),
+        media: mediaInfo ? { contentId: mediaInfo.contentId, contentType: mediaInfo.contentType } : null,
+      },
+    });
+  }
+
+  on(context, sysEvents.READY, () => snapshotCastState('READY'));
+  on(context, sysEvents.SYSTEM_VOLUME_CHANGED, (e) => {
+    lastSystemVolume = { level: e.data ? e.data.level : null, muted: e.data ? e.data.muted : null };
+    snapshotCastState('SYSTEM_VOLUME_CHANGED');
+  });
+  on(context, sysEvents.SENDER_CONNECTED, () => snapshotCastState('SENDER_CONNECTED'));
+  on(context, sysEvents.SENDER_DISCONNECTED, () => snapshotCastState('SENDER_DISCONNECTED'));
+}
+
+/* ---- startup ---- */
+try {
+  const context = cast.framework.CastReceiverContext.getInstance();
+  attachCastDiagnostics(context);
+
+  // Listen on the Cast Streaming "inject" namespace and log anything a
+  // sender sends there.
+  try {
+    context.addCustomMessageListener(INJECT_NS, (event) => {
+      log("inject_message", { senderId: event.senderId, data: event.data });
+    });
+    log("inject_listener_ok");
+  } catch (e) {
+    log("inject_listener_failed: " + e);
+  }
+
+  const options = new cast.framework.CastReceiverOptions();
+  options.disableIdleTimeout = true;
+  context.start(options);
+  log("receiver_started app=" + APP_ID);
+} catch (e) {
+  log("receiver_start_failed: " + e);
+}
+</script>
+</body>
+</html>

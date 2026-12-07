@@ -1,0 +1,320 @@
+[
+ {
+  "name": "q0_control.mp4",
+  "uptime0": 57161.748299,
+  "uptime1": 57179.492293,
+  "state": "0",
+  "idle": "0",
+  "nreq": 2,
+  "ranges": [
+   "bytes=0-",
+   "bytes=20971520-"
+  ],
+  "deep_reach": true,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "q1_stsz.mp4",
+  "uptime0": 57183.222284,
+  "uptime1": 57225.32234,
+  "state": "0",
+  "idle": "0",
+  "nreq": 5,
+  "ranges": [
+   "bytes=0-",
+   "bytes=20971520-",
+   "bytes=20938752-",
+   "bytes=20938752-",
+   "bytes=21004288-"
+  ],
+  "deep_reach": true,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "q2_stco.mp4",
+  "uptime0": 57229.042599,
+  "uptime1": 57271.17798,
+  "state": "0",
+  "idle": "0",
+  "nreq": 3,
+  "ranges": [
+   "bytes=0-",
+   "bytes=20971520-",
+   "bytes=32768-"
+  ],
+  "deep_reach": true,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "q3_stts.mp4",
+  "uptime0": 57275.20237,
+  "uptime1": 57317.734159,
+  "state": "0",
+  "idle": "0",
+  "nreq": 2,
+  "ranges": [
+   "bytes=0-",
+   "bytes=16307265-"
+  ],
+  "deep_reach": false,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "q4_mvhd_ts0.mp4",
+  "uptime0": 57322.087918,
+  "uptime1": 57364.553824,
+  "state": "0",
+  "idle": "0",
+  "nreq": 2,
+  "ranges": [
+   "bytes=0-",
+   "bytes=20971520-"
+  ],
+  "deep_reach": true,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "q5_stss.mp4",
+  "uptime0": 57368.426553,
+  "uptime1": 57410.568478,
+  "state": "0",
+  "idle": "0",
+  "nreq": 2,
+  "ranges": [
+   "bytes=0-",
+   "bytes=20971520-"
+  ],
+  "deep_reach": true,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "q6_stsc.mp4",
+  "uptime0": 57414.258282,
+  "uptime1": 57456.643052,
+  "state": "0",
+  "idle": "0",
+  "nreq": 1,
+  "ranges": [
+   "bytes=0-"
+  ],
+  "deep_reach": false,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "q7_ctts.mp4",
+  "uptime0": 57460.379205,
+  "uptime1": 57502.494513,
+  "state": "0",
+  "idle": "0",
+  "nreq": 3,
+  "ranges": [
+   "bytes=0-",
+   "bytes=20971520-",
+   "bytes=20971520-"
+  ],
+  "deep_reach": true,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "q8_stsd.mp4",
+  "uptime0": 57506.514849,
+  "uptime1": 57548.969704,
+  "state": "0",
+  "idle": "0",
+  "nreq": 1,
+  "ranges": [
+   "bytes=0-"
+  ],
+  "deep_reach": false,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "q9_sgpd.mp4",
+  "uptime0": 57552.802466,
+  "uptime1": 57594.953962,
+  "state": "0",
+  "idle": "0",
+  "nreq": 2,
+  "ranges": [
+   "bytes=0-",
+   "bytes=20971520-"
+  ],
+  "deep_reach": true,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "q10_mdhd_ts0.mp4",
+  "uptime0": 57598.67146,
+  "uptime1": 57640.774552,
+  "state": "0",
+  "idle": "0",
+  "nreq": 2,
+  "ranges": [
+   "bytes=0-",
+   "bytes=20971520-"
+  ],
+  "deep_reach": true,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "q12_tkhd.mp4",
+  "uptime0": 57645.011046,
+  "uptime1": 57687.78136,
+  "state": "0",
+  "idle": "0",
+  "nreq": 2,
+  "ranges": [
+   "bytes=0-",
+   "bytes=20971520-"
+  ],
+  "deep_reach": true,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "r0_control.mp4",
+  "uptime0": 59809.683067,
+  "uptime1": 59852.042659,
+  "state": "0",
+  "idle": null,
+  "nreq": 2,
+  "ranges": [
+   "bytes=0-",
+   "bytes=20971520-"
+  ],
+  "deep_reach": true,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "r1_dataoff_neg1.mp4",
+  "uptime0": 59855.648403,
+  "uptime1": 59897.643976,
+  "state": "0",
+  "idle": null,
+  "nreq": 2,
+  "ranges": [
+   "bytes=0-",
+   "bytes=20971520-"
+  ],
+  "deep_reach": true,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "r2_dataoff_intmin.mp4",
+  "uptime0": 59901.285961,
+  "uptime1": 59919.003268,
+  "state": "0",
+  "idle": "0",
+  "nreq": 3,
+  "ranges": [
+   "bytes=0-",
+   "bytes=20971520-",
+   "bytes=21037056-"
+  ],
+  "deep_reach": true,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "r3_dataoff_max.mp4",
+  "uptime0": 59922.610577,
+  "uptime1": 59940.174009,
+  "state": "0",
+  "idle": "0",
+  "nreq": 2,
+  "ranges": [
+   "bytes=0-",
+   "bytes=20971520-"
+  ],
+  "deep_reach": true,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "r4_dataoff_zero.mp4",
+  "uptime0": 59943.76489,
+  "uptime1": 59986.692523,
+  "state": "0",
+  "idle": null,
+  "nreq": 2,
+  "ranges": [
+   "bytes=0-",
+   "bytes=20971520-"
+  ],
+  "deep_reach": true,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "r5_scount_wrap.mp4",
+  "uptime0": 59990.352916,
+  "uptime1": 60032.409923,
+  "state": "0",
+  "idle": null,
+  "nreq": 2,
+  "ranges": [
+   "bytes=0-",
+   "bytes=20971520-"
+  ],
+  "deep_reach": true,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "r6_scount_max.mp4",
+  "uptime0": 60036.051365,
+  "uptime1": 60078.110386,
+  "state": "0",
+  "idle": null,
+  "nreq": 2,
+  "ranges": [
+   "bytes=0-",
+   "bytes=20971520-"
+  ],
+  "deep_reach": true,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "w0_base_ok.mp4",
+  "uptime0": 755.737451,
+  "uptime1": 773.325379,
+  "state": "0",
+  "idle": null,
+  "nreq": 1,
+  "ranges": [
+   "bytes=0-"
+  ],
+  "deep_reach": false,
+  "canary": "OPEN",
+  "crash": false
+ },
+ {
+  "name": "x0_single.mp4",
+  "uptime0": 776.969664,
+  "uptime1": 819.185671,
+  "state": "0",
+  "idle": null,
+  "nreq": 2,
+  "ranges": [
+   "bytes=0-",
+   "bytes=0-"
+  ],
+  "deep_reach": false,
+  "canary": "OPEN",
+  "crash": false
+ }
+]

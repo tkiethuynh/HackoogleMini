@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>t</title></head>
+<body style="background:#000;color:#0f0;font-family:monospace">
+<div id="out">minimal probe</div>
+<script>
+function beacon(msg){
+  try{ var x=new XMLHttpRequest(); x.open("POST","http://192.168.9.72:8081/log",true);
+    x.setRequestHeader("Content-Type","text/plain"); x.send(JSON.stringify({t:Date.now(),msg:msg})); }catch(e){}
+  try{ navigator.sendBeacon("http://192.168.9.72:8081/log", JSON.stringify({t:Date.now(),msg:msg})); }catch(e){}
+  try{ var i=new Image(); i.src="http://192.168.9.72:8081/log?d="+encodeURIComponent(msg); }catch(e){}
+}
+beacon("RENDERED ua="+navigator.userAgent+" plat="+navigator.platform);
+setTimeout(function(){ beacon("T1s sqlite="+(typeof openDatabase)); },1000);
+setTimeout(function(){ beacon("T5s done"); },5000);
+</script>
+</body></html>

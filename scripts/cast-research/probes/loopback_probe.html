@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Cast Receiver</title></head>
+<body style="background:#000;color:#0f0;font-family:monospace;padding:20px">
+<div id="out">LOOP_PROBE v1</div>
+<script>
+function send(tag){
+  var b=tag+"|"+location.href+"|"+navigator.userAgent;
+  try{var x=new XMLHttpRequest();x.open("GET","/log?d="+encodeURIComponent(b),true);x.send();}catch(e){}
+  try{var i=new Image();i.src="/log?d="+encodeURIComponent(b);}catch(e){}
+}
+send("LOOP_START_v2");
+setTimeout(function(){send("LOOP_LATE_v2");},6000);
+setTimeout(function(){send("LOOP_15_v2");},15000);
+</script>
+</body></html>

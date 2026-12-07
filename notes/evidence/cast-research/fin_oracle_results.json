@@ -1,0 +1,22 @@
+{
+ "f1_padded_garbage.mp4": {
+  "state": "IDLE",
+  "idle": "ERROR"
+ },
+ "f2_small_valid.mp4": {
+  "state": "IDLE",
+  "idle": "ERROR"
+ },
+ "f3_big_padded.mp4": {
+  "state": "IDLE",
+  "idle": "FINISHED"
+ },
+ "g1_range_gap.mp4": {
+  "state": "IDLE",
+  "idle": "ERROR"
+ },
+ "g2_range_gap_badmoov.mp4": {
+  "state": "IDLE",
+  "idle": "ERROR"
+ }
+}

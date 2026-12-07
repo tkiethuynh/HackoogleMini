@@ -1,0 +1,47 @@
+{
+ "sizes": [
+  {
+   "pad": 16,
+   "resp_bytes": 90,
+   "frames": 1,
+   "reflects_pad": false
+  },
+  {
+   "pad": 64,
+   "resp_bytes": 90,
+   "frames": 1,
+   "reflects_pad": false
+  },
+  {
+   "pad": 256,
+   "resp_bytes": 90,
+   "frames": 1,
+   "reflects_pad": false
+  },
+  {
+   "pad": 1024,
+   "resp_bytes": 90,
+   "frames": 1,
+   "reflects_pad": false
+  },
+  {
+   "pad": 4096,
+   "resp_bytes": 90,
+   "frames": 1,
+   "reflects_pad": false
+  },
+  {
+   "pad": 16384,
+   "resp_bytes": 90,
+   "frames": 1,
+   "reflects_pad": false
+  }
+ ],
+ "determinism": [
+  "c60532e166011d8c",
+  "c60532e166011d8c",
+  "c60532e166011d8c",
+  "c60532e166011d8c",
+  "c60532e166011d8c"
+ ]
+}
