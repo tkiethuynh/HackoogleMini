@@ -855,3 +855,11 @@ Verified silently via `CONNECT` + `GET_STATUS` + `GET_APP_AVAILABILITY` (`notes/
 - **`APP_UNAVAILABLE` (video/screen/unknown IDs):** `233637DE` (YouTube), `E8C28D3C` (Backdrop), `5E81F6DB`, `B563A89C`, `F7FD2183`, `00000000`, `DEADBEEF`.
 - **Live session state:** `Pineapple` (`18009`) was observed in an active `Bluetooth Audio` session (`appId: 89EA58C1`, `appType: WEB`, `INPUT_STATUS` active=`bluetooth`) and acts as leader for multizone group `"Them"` (`3ee0f09b-7d72-4b5b-b66c-4baa45325981`, `cast_port: 32220`). `Peter` (`28009`) was idle (`userEq` + `volume` only).
 - **Tooling fix:** `scripts/setup_api.py` and `scripts/get-build-info.sh` (mirrored in `googlehomemini/scripts/`) were updated so tunneled HTTPS/HTTP ports (`18443`/`28443`, `18008`/`28008`) work without hardcoding `:8443`/`:8008`.
+
+### F32. Step 1 POST surface & reachability (`18008` / `18443`)
+
+Batched via `scripts/step2_probe.py` against `Pineapple` (`127.0.0.1:18008` HTTP, `127.0.0.1:18443` HTTPS):
+
+- `/setup/get_app_device_id`: returned `400` (`0 B`) on empty POST and form body (`app_id=CC1AD845`), and `404` (`0 B`) on JSON `{"app_id":"CC1AD845"}` on both `:18008` and `:18443` (reached handler without token gate).
+- `/setup/scan_wifi`, `/setup/set_eureka_info`, `/setup/forget_wifi`, `/setup/connect_wifi`, and `/setup/reboot`: returned `403` (`0 B`) on `:18008` and `401` (`0 B`) on `:18443` across empty and small JSON bodies (`{}`, `{"settings":{}}`, `{"wpa_id":999}`, `{"params":"now"}`).
+- Post-probe reachability check (`GET /setup/eureka_info`): both `:18008` and `:18443` immediately returned `200` (no reboot triggered, no 90s retry needed).
