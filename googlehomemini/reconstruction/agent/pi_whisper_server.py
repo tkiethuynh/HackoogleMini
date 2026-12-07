@@ -119,6 +119,7 @@ async def main():
         await asyncio.sleep(float("inf"))
     finally:
         transport.close()
+        await pool.close()
 
 
 if __name__ == "__main__":

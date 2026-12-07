@@ -2,7 +2,8 @@
 import asyncio
 import json
 import logging
-from typing import TYPE_CHECKING
+import re
+from typing import TYPE_CHECKING, Any
 
 import ollama
 
@@ -21,6 +22,38 @@ def _get_client() -> ollama.AsyncClient:
     if _client is None:
         _client = ollama.AsyncClient(host=OLLAMA_HOST)
     return _client
+
+
+def _strip_think_tags(text: str) -> str:
+    """Remove <think>...</think> reasoning blocks before speaking via TTS."""
+    return re.sub(r"<think>.*?</think>\s*", "", text, flags=re.DOTALL).strip()
+
+
+def _parse_arguments(raw_args: Any) -> dict:
+    if isinstance(raw_args, dict):
+        return raw_args
+    if isinstance(raw_args, str):
+        try:
+            parsed = json.loads(raw_args)
+            if isinstance(parsed, dict):
+                return parsed
+        except json.JSONDecodeError:
+            pass
+    return {}
+
+
+def _serialize_tool_calls(tool_calls: Any) -> list[dict]:
+    out = []
+    for tc in tool_calls or []:
+        fn = tc.function
+        out.append({
+            "type": "function",
+            "function": {
+                "name": fn.name,
+                "arguments": _parse_arguments(fn.arguments),
+            },
+        })
+    return out
 
 
 async def respond(text: str, pool: "MCPPool") -> str:
@@ -52,17 +85,23 @@ async def respond(text: str, pool: "MCPPool") -> str:
             return "Sorry, the LLM timed out."
 
         msg = response.message
-        messages.append({"role": "assistant", "content": msg.content or "",
-                          "tool_calls": msg.tool_calls})
+        assistant_msg: dict[str, Any] = {
+            "role": "assistant",
+            "content": msg.content or "",
+        }
+        if msg.tool_calls:
+            assistant_msg["tool_calls"] = _serialize_tool_calls(msg.tool_calls)
+        messages.append(assistant_msg)
 
         if not msg.tool_calls:
-            return (msg.content or "").strip()
+            return _strip_think_tags(msg.content or "")
 
         # Execute tool calls
         for tc in msg.tool_calls:
             fn = tc.function
-            log.info("Tool call: %s(%s)", fn.name, fn.arguments)
-            result = await pool.call(fn.name, fn.arguments or {})
+            args = _parse_arguments(fn.arguments)
+            log.info("Tool call: %s(%s)", fn.name, args)
+            result = await pool.call(fn.name, args)
             log.debug("Tool result: %r", result[:200])
             messages.append({
                 "role": "tool",

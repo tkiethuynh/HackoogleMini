@@ -54,6 +54,8 @@ async def _main(args: argparse.Namespace) -> int:
         await run(pool)
     except KeyboardInterrupt:
         log.info("Stopped.")
+    finally:
+        await pool.close()
     return 0
 
 

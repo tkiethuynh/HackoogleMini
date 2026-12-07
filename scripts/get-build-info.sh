@@ -7,7 +7,14 @@
 #   bash scripts/get-build-info.sh --host 10.42.0.100
 
 set -euo pipefail
-HOST="${1:-192.168.255.249}"
+HOST="192.168.255.249"
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --host) shift; HOST="${1:?--host requires an address}" ;;
+    *) HOST="$1" ;;
+  esac
+  shift
+done
 PORT="8443"
 BASE="https://${HOST}:${PORT}"
 CURL="curl -sk --max-time 10"

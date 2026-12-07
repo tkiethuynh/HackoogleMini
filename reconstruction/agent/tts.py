@@ -38,8 +38,12 @@ class _Handler(http.server.BaseHTTPRequestHandler):
         pass  # suppress request logs
 
 
+class _ReusableHTTPServer(http.server.HTTPServer):
+    allow_reuse_address = True
+
+
 def _start_server():
-    srv = http.server.HTTPServer((TTS_SERVE_HOST, TTS_SERVE_PORT), _Handler)
+    srv = _ReusableHTTPServer((TTS_SERVE_HOST, TTS_SERVE_PORT), _Handler)
     t = threading.Thread(target=srv.serve_forever, daemon=True)
     t.start()
     log.info("TTS HTTP server on :%d", TTS_SERVE_PORT)
@@ -55,6 +59,19 @@ def _ensure_server():
         _server_started = True
 
 
+def _model_sample_rate(model_path: str, default: int = 22050) -> int:
+    """Read sample_rate from Piper's `<model>.onnx.json` sidecar if present."""
+    import json
+    cfg_path = f"{model_path}.json"
+    if os.path.isfile(cfg_path):
+        try:
+            with open(cfg_path, encoding="utf-8") as f:
+                return int(json.load(f).get("audio", {}).get("sample_rate", default))
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            pass
+    return default
+
+
 def synthesise(text: str) -> str:
     """Synthesise text with Piper. Returns a URL the Cast device can pull."""
     _ensure_server()
@@ -68,9 +85,9 @@ def synthesise(text: str) -> str:
     if proc.returncode != 0:
         raise RuntimeError(f"piper failed: {proc.stderr.decode()[:200]}")
 
-    # piper --output_raw emits raw 16kHz mono PCM; wrap in a WAV header
+    # piper --output_raw emits raw 16-bit mono PCM at the model's sample rate
     raw = proc.stdout
-    wav = _raw_to_wav(raw, sample_rate=22050, channels=1, sampwidth=2)
+    wav = _raw_to_wav(raw, sample_rate=_model_sample_rate(PIPER_MODEL), channels=1, sampwidth=2)
 
     token = uuid.uuid4().hex
     with _lock:

@@ -1,6 +1,5 @@
 """MCP client pool — manages stdio MCP server connections and routes tool calls."""
-import asyncio
-import json
+from contextlib import AsyncExitStack
 import logging
 from typing import Any
 
@@ -18,16 +17,18 @@ except ImportError:
 
 
 class MCPPool:
-    """Holds N open MCP sessions. Call tool() to invoke a tool by name."""
+    """Holds N open MCP sessions. Call call() to invoke a tool by name."""
 
-    def __init__(self):
-        self._sessions: dict[str, Any] = {}   # server_name → ClientSession
-        self._schemas: dict[str, dict] = {}   # tool_name → tool schema
+    def __init__(self, servers: list[dict] | None = None):
+        self._servers = MCP_SERVERS if servers is None else servers
+        self._stack = AsyncExitStack()
+        self._sessions: dict[str, Any] = {}   # server_name -> ClientSession
+        self._schemas: dict[str, dict] = {}   # tool_name -> tool schema
 
     async def start(self):
         if not HAS_MCP:
             return
-        for srv in MCP_SERVERS:
+        for srv in self._servers:
             name = srv["name"]
             params = StdioServerParameters(
                 command=srv["command"],
@@ -35,7 +36,8 @@ class MCPPool:
                 env=srv.get("env"),
             )
             try:
-                _stdio, session = await stdio_client(params).__aenter__()
+                read, write = await self._stack.enter_async_context(stdio_client(params))
+                session = await self._stack.enter_async_context(ClientSession(read, write))
                 await session.initialize()
                 tools = await session.list_tools()
                 self._sessions[name] = session
@@ -49,6 +51,11 @@ class MCPPool:
                 log.info("MCP server %r: %d tools", name, len(tools.tools))
             except Exception as e:
                 log.error("MCP server %r failed to start: %s", name, e)
+
+    async def close(self):
+        await self._stack.aclose()
+        self._sessions.clear()
+        self._schemas.clear()
 
     def tool_schemas(self) -> list[dict]:
         """Return tool definitions in Ollama/OpenAI function-call format."""

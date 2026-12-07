@@ -68,7 +68,17 @@ async def run(pool: MCPPool) -> None:
     def mic_callback(indata, frames, time_info, status):
         if status:
             log.debug("mic status: %s", status)
-        audio_q.put(bytes(indata))
+        try:
+            audio_q.put_nowait(bytes(indata))
+        except queue.Full:
+            try:
+                audio_q.get_nowait()
+            except queue.Empty:
+                pass
+            try:
+                audio_q.put_nowait(bytes(indata))
+            except queue.Full:
+                pass
 
     stream_kw = dict(
         samplerate=MIC_SAMPLE_RATE,
@@ -96,7 +106,7 @@ async def run(pool: MCPPool) -> None:
             with audio_q.mutex:
                 audio_q.queue.clear()
             pcm = _record_until_silence(audio_q, stop_event)
-            if len(pcm) < MIC_SAMPLE_RATE // 4:  # less than 0.25 s — skip
+            if len(pcm) < (MIC_SAMPLE_RATE * 2) // 4:  # less than 0.25 s (int16) — skip
                 log.debug("utterance too short, ignored")
                 continue
 
