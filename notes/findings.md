@@ -870,3 +870,9 @@ Batched via `scripts/step2_probe.py` against `Pineapple` (`127.0.0.1:18008` HTTP
 
 - **Auth/token/key/id/nonce candidates flagged:** `device_info.local_authorization_token_hash` (`cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4=`), `device_info.cloud_device_id` (`EFA135F6DDA34E012169C3368634EBB9`), `device_info.ssdp_udn` (`a6e919ab-409d-c798-3d50-60497be58234`), `device_info.weave_device_id` (`""`), `device_info.mac_address` (`38:8B:59:8C:FF:64`), `device_info.hotspot_bssid` (`FA:8F:CA:51:D7:65`), `device_info.public_key` (RSA-2048 SPKI), `sign.nonce` (`w9FWsSy7iVEGWMup`), `sign.certificate`, `sign.intermediate_certs[0]`, `sign.signed_data`, `sign.signed_data2`, `multizone.groups[0].uuid`, `wifi.bssid`, `wifi.ssid`, `wifi.wpa_id`, `setup.ssid_suffix`, and `setup.qr_ssid_suffix`.
 - **Result:** No plaintext `local_authorization_token` or salt is exposed in `eureka_info`—only the base64 `local_authorization_token_hash` digest.
+
+### F34. Step 3 `Cast-Local-Authorization-Token` candidate probes (`18443` / `18008`)
+
+Tested GET requests to `/setup/scan_results`, `/setup/configured_networks`, `/setup/offer`, and `/setup/bluetooth/status` on `:18443` and `:18008` with `Cast-Local-Authorization-Token` set to `cloud_device_id` (`EFA135F6DDA34E012169C3368634EBB9`), `mac_address` (`38:8B:59:8C:FF:64`), `"0000"`, and `ssdp_udn` (`a6e919ab-409d-c798-3d50-60497be58234`):
+
+- **Result (`0` changes vs no-header baseline):** All 40 requests returned identical responses—`401` (`0 B`) on `:18443` and `403` (`0 B`) on `:18008`. None of the unauthenticated `eureka_info` identifiers or `"0000"` satisfy `device_info.local_authorization_token_hash`.
