@@ -131,7 +131,7 @@ streams (see U1). This is the substantive result of the BLE phase:
     "hotspot_supported": true, "https_setup_supported": true,
     "setup_supported": true, "set_network_supported": true,
     "reboot_supported": true, "multizone_supported": true,
-    "multiuser_supported": true, "preview_channel_supported": true,
+    "multi_user_supported": true, "preview_channel_supported": true,
     "secure_setup_enforcement_supported": false,
     "opencast_supported": false, "display_supported": false,
     "fdr_supported": false, "audio_hdr_supported": false
@@ -156,14 +156,15 @@ Read this carefully, because three lines decide the project:
   BLE. This is the route to the *full* (untruncated) device info, see U1.
 
 `public_key` is a complete RSA-2048 SubjectPublicKeyInfo, and `sign.certificate` is a
-Google-issued X.509 chain (serial `TDM59IRU`-ish, issuer `C=US, ST=California,
+Google-issued X.509 chain (serial `L39IRU`, base64 `TDM5SVJV`, issuer `C=US, ST=California,
 L=Mountain View, O=Goog…`). Together these are the device attestation material — the
 same material a firmware signature check would rely on.
 
 Cross-check on the advertise data: the service data observed in
-`evidence/20261026-103338-ble-scan.json` is `03fa8fca355c466f2020209e43`, i.e.
-`0x03` then `FA:8F:CA:35:5C:46` — byte-for-byte the `hotspot_bssid` above. The
-advertisement leaks the setup hotspot identity, not a random token.
+`evidence/20261026-103338-ble-scan.json` is `03fa8fca355c466f2020209e42` (and `...9e43`
+in `evidence/20261026-103338-ble-info.txt`), i.e. `0x03` then `FA:8F:CA:35:5C:46` —
+byte-for-byte the `hotspot_bssid` above. The advertisement leaks the setup hotspot
+identity, not a random token.
 
 ### E4. The device exposes your Wi-Fi environment to any passing BLE scanner
 
@@ -216,7 +217,8 @@ model* — see `notes/architecture.md`.
     attribute really is 512 bytes long;
   - `StartNotify` on those three returns **`Operation is not supported`** — they are
     read-only, so there is no notification escape hatch
-    (`evidence/20261026-112044-ble-notify-probe.log`, reproducible);
+    (`evidence/20261026-112044-ble-notify-probe.json`, where `streams` is `{}`; the
+    BlueZ error is emitted on stderr by `scripts/ble_notify.py`);
   - writing an offset to the paired `xx6c` characteristic does **not** advance the
     window; each read restarts at the gzip header.
   `scripts/decode_gatt.py` sidesteps the cap by partially inflating the prefixes
@@ -279,9 +281,13 @@ Implementation details for B1 (what the device speaks, what to replace) are in
 platform. The upstream YAFFS2 fix dates to **2014**; the Gen-1 H0A kernel of this
 lineage is **reported vulnerable** by courk.cc's research.
 
-**Confirmed on our unit (E1/E3):** `cast_build_revision` is exactly `3.75.468362`, and
-`new_version: "0.0.0.0"` + `has_update: false` show the device has **never** taken an
-OTA, so the factory kernel is what runs today.
+**Confirmed on our unit (E1/E3):** `cast_build_revision` at capture was `3.75.468362`,
+and `new_version: "0.0.0.0"` + `has_update: false` show no pending OTA had been fetched
+while unprovisioned (`wpa_configured: false`). **Correction (recheck):** `setup_stats`
+in `evidence/20261026-133839-eureka-192.168.255.249-8443.json` reports
+`historically_succeeded: true`, and `3.75.468362` is a **2025** release (subsequently
+updated to `3.78.540761`, July 2026). This unit was previously provisioned/updated and
+later factory-reset; it does **not** run a 2018 factory kernel.
 
 **Still unverified on our unit:** that this build's kernel is inside the vulnerable
 window. Only the NAND dump can tell us — read the kernel version string off mtd6.
@@ -569,21 +575,29 @@ before any write operations — losing it permanently breaks Cast device authent
 
 ## Pure-software exploit chain (no hardware required)
 
-### F16. Magellan — **ALMOST CERTAINLY PATCHED** on build 3.75.468362
+### F16. Magellan (CVE-2018-20346) — **ALMOST CERTAINLY PATCHED** on `3.75.468362` / `3.78.540761`
 
 **CVEs:** CVE-2018-20346, CVE-2018-20505, CVE-2018-20506  
 **Source:** Tencent Blade Team, DEF CON 27 / Black Hat USA 2019  
 
-**REVISED assessment (2026-10-26, after cert decode):** The device TLS certificate was issued
-**2018-09-05** (decoded from `sign.certificate` in `eureka_info`). Certificate issuance = factory
-programming date. This device was manufactured **90 days before Chrome 71** (2018-12-04) and has
-**never taken an OTA** (`has_update: false`, `new_version: "0.0.0.0"`). **Magellan IS applicable.**
+**Recheck correction:** An earlier note claimed Magellan was applicable because the
+device TLS certificate `notBefore` (`2018-09-05T05:06:08Z`) predated Chrome 71
+(2018-12-04) and `has_update: false` meant no OTA had ever occurred. Both premises are
+incorrect:
 
-The earlier estimate of "2023-2024 build" was wrong — the 3.75.x build number sequence is
-device-class-specific, not an absolute global counter comparable to current production builds.
-The device cert is the authoritative source for manufacture date.
+1. **CVE-2018-20346 affected SQLite `< 3.26.0`** and was **fixed in SQLite 3.26.0**
+   (shipped in Chrome 71, December 2018) — not `<= 3.26.0`.
+2. **`3.75.468362` (2025) and `3.78.540761` (July 2026)** are modern firmware builds
+   and `evidence/20261026-133839-eureka-192.168.255.249-8443.json` shows
+   `historically_succeeded: true` (the device had been provisioned previously and
+   factory-reset). Moreover, `Chrome/92.0.4515.0` (2021) embeds SQLite ~3.35.x.
+3. **Unarchived cert citation:** `evidence/20261026-133839-setup-api.json` does not
+   contain `sign.certificate` (it omitted `params=sign`); only the truncated DER prefix
+   in `1a7c6160` (`evidence/20261026-111855-gatt-decoded.txt`, serial `L39IRU`) is
+   archived.
 
-Evidence: `evidence/20261026-133839-setup-api.json` → `sign.certificate` → `notBefore: 2018-09-05T05:06:08Z`
+Magellan is therefore **not** a plausible vector on this firmware. Only the Cast LAUNCH
+delivery mechanism (`cast_launch.py`) remains relevant as a general launcher primitive.
 
 **The Cast LAUNCH delivery mechanism still works** — `cast_launch.py` successfully pushes
 arbitrary URLs to `cast_shell`'s Chromium renderer with zero auth. That JS execution primitive
@@ -682,7 +696,8 @@ to find the exact Chromium version string and `system()` PLT offset.
 ### Piste 9 — Chrome n-day via Cast LAUNCH (primary software path)
 
 The Cast LAUNCH JS execution primitive works regardless of SQLite version.
-Magellan is almost certainly patched (build 3.75.x ≈ 2023–2024, Chrome 71 fix was 2018).
+Magellan is almost certainly patched (`3.75.468362` is a 2025 build, `3.78.540761`
+is July 2026, and Chrome 71 fixed CVE-2018-20346 with SQLite 3.26.0 in December 2018).
 
 **Step 1 — Get the Chrome version (TODAY, no provisioning):**
 ```bash
@@ -729,3 +744,45 @@ Cast receiver environment. They may expose:
 **Reconnaissance page** — extend `probe.html` to enumerate all `chrome.cast.*` and
 `cast.framework.*` properties and exfil the list. This maps the JS API surface
 available to an arbitrary Cast receiver for further attack surface research.
+
+---
+
+## Post-provisioning & network phase (synced from `googlehomemini/notes/findings.md`)
+
+> Note: The observations below (`F19`–`F27`) were recorded in
+> `googlehomemini/notes/findings.md` after provisioning the unit onto `Livebox-C5C0`
+> (`192.168.1.29`). See `notes/recheck.md` for evidence gaps (in particular, no
+> archived `eureka_info` JSON or device UA JSON from `3.78.540761` exists in
+> `evidence/` or `googlehomemini/evidence/`; `magellan-exfil-20261029-141504.json`
+> logged a desktop `Chrome/155.0.0.0` test UA).
+
+### F19. Post-provisioning state reported (`3.78.540761` / `Chrome/92.0.4515.0`)
+
+- Reported LAN IP `192.168.1.29`, MAC `44:07:0B:D2:6F:36`, `cast_build_revision`
+  `3.78.540761` (`build_version` `540761`, July 2026 release), Cast SDK UA
+  `Chrome/92.0.4515.0`.
+- Reported open ports: `8008` (HTTP setup/Cast API), `8443` (HTTPS API, 401 on most
+  endpoints), `8009` (Cast control TLS), `9000` (mTLS Audio Assist, `CN=L39IRU`),
+  `10001` (Google Zone).
+
+### F20–F26. Cast registry HTTPS MITM blocked by certificate validation
+
+- Lab MITM (`googlehomemini/scripts/mitm-setup-root.sh`, `mitm-attack.sh`) used
+  `arpspoof` + `dnsmasq` (`:5354`) + `iptables PREROUTING REDIRECT` (not AdGuard).
+- HTTP (`:8080`) connectivity checks (`HEAD /generate_204`) and Cast `LOAD` media
+  fetches (`silence.mp3`, `captions.vtt`, `stream.m3u8`) reached the local server.
+- Across two device power cycles, boot-time HTTPS registry requests
+  (`clients3.google.com/cast/v2/receiver`) reached `:4443` at TCP level but **failed
+  TLS handshake** because `cast_shell` validates certificates against Chrome's root CA
+  bundle (`mitm_hits.log` remained empty).
+- WebVTT cue HTML injection was filtered by Chrome's WebVTT allowlist shadow DOM; port
+  `9000` requires mTLS client cert from `factory_store` (`mtd10`).
+
+### F27. Media-pipeline / CVE assessment
+
+- `CVE-2021-30563` (V8 type confusion) was fixed in Chrome `91.0.4472.164` and `92.0.4515.107`;
+  `CVE-2021-30578` ("Uninitialized use in Media") was fixed in `92.0.4515.107`
+  (`crbug.com/1201074` restricted, no public PoC found across 1,134 commits). Note that
+  embedded Cast `3.78.540761` builds may backport patches while keeping a `.0` UA
+  string; without `cast_shell` binary extraction, patch status on `3.78.540761` is
+  unverified.

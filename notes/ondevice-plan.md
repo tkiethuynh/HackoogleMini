@@ -46,10 +46,11 @@ Ordered, cheapest decisive step first. Step 1 requires no exploit at all.
 2. **Read the kernel version** off mtd6 in the dump. That single string decides
    whether the YAFFS2 bug applies at all. If the kernel is patched, stop — no further
    effort is justified, go to the fallbacks below.
-3. **Check ECC/format handling** before trusting anything: BCH poly `0x8003`,
-   strength 48, 90 B OOB per page, and the first 2080 bytes of each page are
-   nibble-swapped before decoding. `scripts/nand-decode.py` does this and parses the
-   partitions, so the dump is usable rather than a wall of hex.
+3. **Check ECC/format handling** before trusting anything: H0A NAND uses BCH poly `0x8003`,
+   strength 48, 90 B ECC inside OOB per page, and the first 2080 bytes of each page are
+   nibble-swapped before decoding. `scripts/nand-decode.py` handles OOB stripping, the
+   2080-byte nibble swap, magic scanning, and partition extraction (though it does not
+   perform BCH ECC correction itself), so the dump can be parsed into regions.
 4. **Craft the poisoned `cache` image** and write it back, then boot. Expect roughly
    5–10 % success per attempt (heap spray); power-cycle on failure.
 5. **Root shell.** From here we run *our* code, not Google's.

@@ -1,0 +1,27 @@
+# Agent Status Summary
+
+## Project Goal
+Research and implement replacing Google Assistant on a Google Home Mini Gen 1 (`H0A`, internal product name `mushroom`, Marvell Armada 1500 Mini Plus `88DE3006`, dual Cortex-A7 ARMv7 LE) with a local LLM capable of calling arbitrary MCP servers.
+
+## Verified Device & Workspace State
+- **Identity & Hardware Confirmed (`evidence/`):** `mushroom` / Google Home Mini Gen 1 (`H0A`), hardware MAC `44:07:0B:D2:6F:36`, setup hotspot BSSID `FA:8F:CA:35:5C:46`, locale `FR`/`fr`, X.509 serial `L39IRU` (`1a7c6160`). No exposed UART/JTAG (BGA only); micro-USB is power-only.
+- **Unprovisioned Capture (`2026-10-26`, archived):** `build_version: 468362`, `cast_build_revision: 3.75.468362` (2025 build; `historically_succeeded: true` indicates prior provisioning before factory reset), `wpa_configured: false`, BLE GATT (`0xfea0`, 34 characteristics + 4 GAP/GATT = 38 total) and open setup AP (`192.168.255.249:8443`).
+- **Post-Provisioning State (`googlehomemini/notes/findings.md` F19–F26, unarchived):** Reported on LAN at `192.168.1.29` running `3.78.540761` (July 2026 production release) and `cast_shell` reporting `Chrome/92.0.4515.0`. Note that no post-provisioning `eureka_info` or device UA evidence file is archived in `evidence/`.
+- **Architecture Confirmed:** Wake word is on-device, while STT, Assistant logic, and TTS run in Google's cloud; ~256 MB RAM precludes running a modern LLM on-device.
+
+## Attack & Implementation Status
+1. **Track A — Off-Device Local LLM + MCP Stack (`reconstruction/agent/`, Active & Runnable):**
+   - Mini remains an unmodified Cast speaker; wake/STT/LLM/MCP/TTS run on a local host (`openWakeWord` → `faster-whisper` → `Ollama` + `MCPPool` → `Piper` → `pychromecast`).
+   - Bugs in `mcp_pool.py`, `voice_loop.py`, `tts.py`, and `llm.py` have been fixed and verified via automated unit tests (`tests/test_agent.py`).
+2. **Chain A — Cast Registry HTTPS MITM (`F26`, Blocked):**
+   - Contrary to root `README.md`, `googlehomemini/notes/findings.md` (`F26`) confirmed `cast_shell` validates TLS certificates against Chrome's root CA bundle and rejects self-signed certs before sending HTTP requests.
+   - HTTP media fetching (`:8080`) works (`F20`, `F24`), while `CVE-2021-30578` remains unactionable (`crbug.com/1201074` restricted, `F27`) and live testing is blocked from this remote host.
+3. **Chain B — Magellan (`CVE-2018-20346`, Closed / Not Applicable):**
+   - Recheck confirmed `CVE-2018-20346` was fixed in SQLite `3.26.0` (Chrome 71, Dec 2018), whereas `3.75.468362` (2025), `3.78.540761` (2026), and Chrome 92 (2021) postdate the fix by years.
+4. **Chain C — YAFFS2 `cache` / Firmware Analysis (`target/` empty, Blocked):**
+   - `scripts/nand-decode.py` and `scripts/decode_gatt.py` are verified with tests, but no real firmware image or NAND dump exists in `target/`.
+
+## Recheck & Progress Notes
+- See [notes/recheck.md](recheck.md) for the full audit of confirmations and corrections.
+- See [notes/blockers.md](blockers.md) for environment, network, TLS, and binary blockers.
+- See [notes/progress.md](progress.md) for Track A fixes, script fixes, and test results.
