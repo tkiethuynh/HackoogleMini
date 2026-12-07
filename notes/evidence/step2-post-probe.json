@@ -1,0 +1,2420 @@
+{
+  "started_utc": "2026-12-07T03:43:03.488543+00:00",
+  "finished_utc": "2026-12-07T03:43:33.025510+00:00",
+  "target": "Pineapple (192.168.9.95 via 127.0.0.1:18008 / 127.0.0.1:18443)",
+  "step1": {
+    "post_probes": [
+      {
+        "url": "http://127.0.0.1:18008/setup/get_app_device_id",
+        "method": "POST",
+        "request_headers": {},
+        "request_body": "",
+        "status": 400,
+        "reason": "Bad Request",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 286.4,
+        "error": null,
+        "endpoint": "/setup/get_app_device_id",
+        "port": 18008,
+        "variant": "empty"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/get_app_device_id",
+        "method": "POST",
+        "request_headers": {},
+        "request_body": "",
+        "status": 400,
+        "reason": "Bad Request",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 480.0,
+        "error": null,
+        "endpoint": "/setup/get_app_device_id",
+        "port": 18443,
+        "variant": "empty"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/get_app_device_id",
+        "method": "POST",
+        "request_headers": {
+          "Content-Type": "application/json"
+        },
+        "request_body": "{\"app_id\": \"CC1AD845\"}",
+        "status": 404,
+        "reason": "Not Found",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 274.5,
+        "error": null,
+        "endpoint": "/setup/get_app_device_id",
+        "port": 18008,
+        "variant": "json_app_id"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/get_app_device_id",
+        "method": "POST",
+        "request_headers": {
+          "Content-Type": "application/json"
+        },
+        "request_body": "{\"app_id\": \"CC1AD845\"}",
+        "status": 404,
+        "reason": "Not Found",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 500.2,
+        "error": null,
+        "endpoint": "/setup/get_app_device_id",
+        "port": 18443,
+        "variant": "json_app_id"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/get_app_device_id",
+        "method": "POST",
+        "request_headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "request_body": "app_id=CC1AD845",
+        "status": 400,
+        "reason": "Bad Request",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 219.8,
+        "error": null,
+        "endpoint": "/setup/get_app_device_id",
+        "port": 18008,
+        "variant": "form_app_id"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/get_app_device_id",
+        "method": "POST",
+        "request_headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "request_body": "app_id=CC1AD845",
+        "status": 400,
+        "reason": "Bad Request",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 449.9,
+        "error": null,
+        "endpoint": "/setup/get_app_device_id",
+        "port": 18443,
+        "variant": "form_app_id"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/scan_wifi",
+        "method": "POST",
+        "request_headers": {},
+        "request_body": "",
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 225.7,
+        "error": null,
+        "endpoint": "/setup/scan_wifi",
+        "port": 18008,
+        "variant": "empty"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/scan_wifi",
+        "method": "POST",
+        "request_headers": {},
+        "request_body": "",
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 504.1,
+        "error": null,
+        "endpoint": "/setup/scan_wifi",
+        "port": 18443,
+        "variant": "empty"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/scan_wifi",
+        "method": "POST",
+        "request_headers": {
+          "Content-Type": "application/json"
+        },
+        "request_body": "{}",
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 189.7,
+        "error": null,
+        "endpoint": "/setup/scan_wifi",
+        "port": 18008,
+        "variant": "json_empty_obj"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/scan_wifi",
+        "method": "POST",
+        "request_headers": {
+          "Content-Type": "application/json"
+        },
+        "request_body": "{}",
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 565.1,
+        "error": null,
+        "endpoint": "/setup/scan_wifi",
+        "port": 18443,
+        "variant": "json_empty_obj"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/set_eureka_info",
+        "method": "POST",
+        "request_headers": {},
+        "request_body": "",
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 204.7,
+        "error": null,
+        "endpoint": "/setup/set_eureka_info",
+        "port": 18008,
+        "variant": "empty"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/set_eureka_info",
+        "method": "POST",
+        "request_headers": {},
+        "request_body": "",
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 615.0,
+        "error": null,
+        "endpoint": "/setup/set_eureka_info",
+        "port": 18443,
+        "variant": "empty"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/set_eureka_info",
+        "method": "POST",
+        "request_headers": {
+          "Content-Type": "application/json"
+        },
+        "request_body": "{}",
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 199.9,
+        "error": null,
+        "endpoint": "/setup/set_eureka_info",
+        "port": 18008,
+        "variant": "json_empty_obj"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/set_eureka_info",
+        "method": "POST",
+        "request_headers": {
+          "Content-Type": "application/json"
+        },
+        "request_body": "{}",
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 485.0,
+        "error": null,
+        "endpoint": "/setup/set_eureka_info",
+        "port": 18443,
+        "variant": "json_empty_obj"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/set_eureka_info",
+        "method": "POST",
+        "request_headers": {
+          "Content-Type": "application/json"
+        },
+        "request_body": "{\"settings\": {}}",
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 474.8,
+        "error": null,
+        "endpoint": "/setup/set_eureka_info",
+        "port": 18008,
+        "variant": "json_empty_settings"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/set_eureka_info",
+        "method": "POST",
+        "request_headers": {
+          "Content-Type": "application/json"
+        },
+        "request_body": "{\"settings\": {}}",
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 826.0,
+        "error": null,
+        "endpoint": "/setup/set_eureka_info",
+        "port": 18443,
+        "variant": "json_empty_settings"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/forget_wifi",
+        "method": "POST",
+        "request_headers": {},
+        "request_body": "",
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 233.7,
+        "error": null,
+        "endpoint": "/setup/forget_wifi",
+        "port": 18008,
+        "variant": "empty"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/forget_wifi",
+        "method": "POST",
+        "request_headers": {},
+        "request_body": "",
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 440.1,
+        "error": null,
+        "endpoint": "/setup/forget_wifi",
+        "port": 18443,
+        "variant": "empty"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/forget_wifi",
+        "method": "POST",
+        "request_headers": {
+          "Content-Type": "application/json"
+        },
+        "request_body": "{}",
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 219.7,
+        "error": null,
+        "endpoint": "/setup/forget_wifi",
+        "port": 18008,
+        "variant": "json_empty_obj"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/forget_wifi",
+        "method": "POST",
+        "request_headers": {
+          "Content-Type": "application/json"
+        },
+        "request_body": "{}",
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 435.0,
+        "error": null,
+        "endpoint": "/setup/forget_wifi",
+        "port": 18443,
+        "variant": "json_empty_obj"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/forget_wifi",
+        "method": "POST",
+        "request_headers": {
+          "Content-Type": "application/json"
+        },
+        "request_body": "{\"wpa_id\": 999}",
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 296.8,
+        "error": null,
+        "endpoint": "/setup/forget_wifi",
+        "port": 18008,
+        "variant": "json_invalid_wpa_id"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/forget_wifi",
+        "method": "POST",
+        "request_headers": {
+          "Content-Type": "application/json"
+        },
+        "request_body": "{\"wpa_id\": 999}",
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 447.9,
+        "error": null,
+        "endpoint": "/setup/forget_wifi",
+        "port": 18443,
+        "variant": "json_invalid_wpa_id"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/connect_wifi",
+        "method": "POST",
+        "request_headers": {},
+        "request_body": "",
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 206.8,
+        "error": null,
+        "endpoint": "/setup/connect_wifi",
+        "port": 18008,
+        "variant": "empty"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/connect_wifi",
+        "method": "POST",
+        "request_headers": {},
+        "request_body": "",
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 450.1,
+        "error": null,
+        "endpoint": "/setup/connect_wifi",
+        "port": 18443,
+        "variant": "empty"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/connect_wifi",
+        "method": "POST",
+        "request_headers": {
+          "Content-Type": "application/json"
+        },
+        "request_body": "{}",
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 207.8,
+        "error": null,
+        "endpoint": "/setup/connect_wifi",
+        "port": 18008,
+        "variant": "json_empty_obj"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/connect_wifi",
+        "method": "POST",
+        "request_headers": {
+          "Content-Type": "application/json"
+        },
+        "request_body": "{}",
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 575.1,
+        "error": null,
+        "endpoint": "/setup/connect_wifi",
+        "port": 18443,
+        "variant": "json_empty_obj"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/reboot",
+        "method": "POST",
+        "request_headers": {},
+        "request_body": "",
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 274.8,
+        "error": null,
+        "endpoint": "/setup/reboot",
+        "port": 18008,
+        "variant": "empty"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/reboot",
+        "method": "POST",
+        "request_headers": {},
+        "request_body": "",
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 536.9,
+        "error": null,
+        "endpoint": "/setup/reboot",
+        "port": 18443,
+        "variant": "empty"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/reboot",
+        "method": "POST",
+        "request_headers": {
+          "Content-Type": "application/json"
+        },
+        "request_body": "{\"params\": \"now\"}",
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 197.9,
+        "error": null,
+        "endpoint": "/setup/reboot",
+        "port": 18008,
+        "variant": "json_now"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/reboot",
+        "method": "POST",
+        "request_headers": {
+          "Content-Type": "application/json"
+        },
+        "request_body": "{\"params\": \"now\"}",
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 454.8,
+        "error": null,
+        "endpoint": "/setup/reboot",
+        "port": 18443,
+        "variant": "json_now"
+      }
+    ],
+    "reachability_check": {
+      "initial": {
+        "http_18008": {
+          "url": "http://127.0.0.1:18008/setup/eureka_info",
+          "method": "GET",
+          "request_headers": {},
+          "request_body": null,
+          "status": 200,
+          "reason": "OK",
+          "response_headers": {
+            "Access-Control-Allow-Headers": "Content-Type",
+            "Cache-Control": "no-cache",
+            "Content-Length": "1260",
+            "Content-Type": "application/json"
+          },
+          "body_len": 1260,
+          "body": "{\"bssid\":\"3c:7c:3f:69:d2:68\",\"build_version\":\"540761\",\"cast_build_revision\":\"3.78.540761\",\"connected\":true,\"ethernet_connected\":false,\"has_update\":false,\"hotspot_bssid\":\"FA:8F:CA:51:D7:65\",\"ip_address\":\"192.168.9.95\",\"locale\":\"en-US\",\"location\":{\"country_code\":\"VN\",\"latitude\":255.0,\"longitude\":255.0},\"mac_address\":\"38:8B:59:8C:FF:64\",\"name\":\"Pineapple\",\"noise_level\":-95,\"opt_in\":{\"crash\":false,\"opencast\":false,\"stats\":false},\"public_key\":\"MIIBCgKCAQEAsvvih29V5s6E9kX6AMzcL/P5evaJoXaNkGts8O5OoHfDYpAmEgV4HAbQI8LQw2+l/BrubnO7JAZKF3WJnOXn19g8xn9Hz/YGrPWX5jWDDzqUe4yzEt9Hio2cOLAuc66TLH2+U8/Vp3MA8hptp2M3EAYZ7AqoAnrP/abAj0B8MqmRXrr0i5z6fKTk7nR6iehOHsy7IfT8A9Z+kALUDZpuoGgGSk9tDVbzl+01m/XsqQxS6Ib8jEP1GCoSxPAl3/fmXF0DCq82We4d38LDih4Tw+tarNXANoMhJW9dJty+ibmlXepNJJRp+EgxxVSOb792bx8CvudbX3B87tYjHbKEMwIDAQAB\",\"release_track\":\"stable-channel\",\"setup_state\":60,\"setup_stats\":{\"historically_succeeded\":true,\"num_check_connectivity\":0,\"num_connect_wifi\":0,\"num_connected_wifi_not_saved\":0,\"num_initial_eureka_info\":0,\"num_obtain_ip\":0},\"signal_level\":-44,\"ssdp_udn\":\"a6e919ab-409d-c798-3d50-60497be58234\",\"ssid\":\"Kiet\",\"time_format\":2,\"timezone\":\"Asia/Ho_Chi_Minh\",\"tos_accepted\":true,\"uptime\":22126.272527,\"version\":13,\"wpa_configured\":true,\"wpa_id\":0,\"wpa_state\":10}",
+          "elapsed_ms": 815.1,
+          "error": null
+        },
+        "https_18443": {
+          "url": "https://127.0.0.1:18443/setup/eureka_info",
+          "method": "GET",
+          "request_headers": {},
+          "request_body": null,
+          "status": 200,
+          "reason": "OK",
+          "response_headers": {
+            "Access-Control-Allow-Headers": "Content-Type",
+            "Cache-Control": "no-cache",
+            "Content-Length": "1260",
+            "Content-Type": "application/json"
+          },
+          "body_len": 1260,
+          "body": "{\"bssid\":\"3c:7c:3f:69:d2:68\",\"build_version\":\"540761\",\"cast_build_revision\":\"3.78.540761\",\"connected\":true,\"ethernet_connected\":false,\"has_update\":false,\"hotspot_bssid\":\"FA:8F:CA:51:D7:65\",\"ip_address\":\"192.168.9.95\",\"locale\":\"en-US\",\"location\":{\"country_code\":\"VN\",\"latitude\":255.0,\"longitude\":255.0},\"mac_address\":\"38:8B:59:8C:FF:64\",\"name\":\"Pineapple\",\"noise_level\":-96,\"opt_in\":{\"crash\":false,\"opencast\":false,\"stats\":false},\"public_key\":\"MIIBCgKCAQEAsvvih29V5s6E9kX6AMzcL/P5evaJoXaNkGts8O5OoHfDYpAmEgV4HAbQI8LQw2+l/BrubnO7JAZKF3WJnOXn19g8xn9Hz/YGrPWX5jWDDzqUe4yzEt9Hio2cOLAuc66TLH2+U8/Vp3MA8hptp2M3EAYZ7AqoAnrP/abAj0B8MqmRXrr0i5z6fKTk7nR6iehOHsy7IfT8A9Z+kALUDZpuoGgGSk9tDVbzl+01m/XsqQxS6Ib8jEP1GCoSxPAl3/fmXF0DCq82We4d38LDih4Tw+tarNXANoMhJW9dJty+ibmlXepNJJRp+EgxxVSOb792bx8CvudbX3B87tYjHbKEMwIDAQAB\",\"release_track\":\"stable-channel\",\"setup_state\":60,\"setup_stats\":{\"historically_succeeded\":true,\"num_check_connectivity\":0,\"num_connect_wifi\":0,\"num_connected_wifi_not_saved\":0,\"num_initial_eureka_info\":0,\"num_obtain_ip\":0},\"signal_level\":-44,\"ssdp_udn\":\"a6e919ab-409d-c798-3d50-60497be58234\",\"ssid\":\"Kiet\",\"time_format\":2,\"timezone\":\"Asia/Ho_Chi_Minh\",\"tos_accepted\":true,\"uptime\":22127.679982,\"version\":13,\"wpa_configured\":true,\"wpa_id\":0,\"wpa_state\":10}",
+          "elapsed_ms": 814.8,
+          "error": null
+        }
+      },
+      "reachable_initial": true,
+      "waited_seconds": 0,
+      "retry": null,
+      "reachable_final": true
+    }
+  },
+  "step2": {
+    "full_request": {
+      "url": "https://127.0.0.1:18443/setup/eureka_info?options=detail&params=aogh,audio,build_info,detail,device_info,multizone,name,net,night_mode_params,opt_in,proxy,settings,setup,sign,user_eq,version,wifi",
+      "method": "GET",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "reason": "OK",
+      "response_headers": {
+        "Access-Control-Allow-Headers": "Content-Type",
+        "Cache-Control": "no-cache",
+        "Content-Length": "8002",
+        "Content-Type": "application/json"
+      },
+      "body_len": 8002,
+      "body": "{\"aogh\":{\"aogh_api_version\":\"3\"},\"audio\":{\"digital\":false},\"build_info\":{\"build_type\":2,\"cast_build_revision\":\"3.78.540761\",\"cast_control_version\":1,\"preview_channel_state\":0,\"release_track\":\"stable-channel\",\"system_build_number\":\"540761\"},\"detail\":{\"icon_list\":[{\"depth\":32,\"height\":55,\"mimetype\":\"image/png\",\"url\":\"/setup/icon.png\",\"width\":98}],\"locale\":{\"display_string\":\"English (United States)\"},\"timezone\":{\"display_string\":\"Indochina Time (Ho Chi Minh)\",\"offset\":420}},\"device_info\":{\"4k_blocked\":0,\"capabilities\":{\"aogh_supported\":true,\"assistant_supported\":true,\"audio_hdr_supported\":false,\"audio_surround_mode_supported\":false,\"ble_supported\":true,\"bluetooth_audio_sink_supported\":true,\"bluetooth_audio_source_supported\":true,\"bluetooth_supported\":true,\"cloud_groups_supported\":true,\"cloudcast_supported\":true,\"content_filters_supported\":true,\"disable_google_dns_supported\":true,\"display_supported\":false,\"fdr_supported\":false,\"hdmi_prefer_50hz_supported\":false,\"hdmi_prefer_high_fps_supported\":false,\"hotspot_supported\":true,\"https_setup_supported\":true,\"input_management_supported\":true,\"keep_hotspot_until_connected_supported\":true,\"multi_user_supported\":true,\"multichannel_group_supported\":true,\"multiplexed_connections_supported\":true,\"multizone_supported\":true,\"night_mode_supported\":true,\"night_mode_supported_v2\":true,\"opencast_supported\":false,\"preview_channel_supported\":true,\"reboot_supported\":true,\"remote_ducking_supported\":true,\"renaming_supported\":true,\"set_network_supported\":true,\"setup_supported\":true,\"sleep_mode_supported\":true,\"stats_supported\":true,\"system_sound_effects_supported\":false,\"ui_flipping_supported\":true,\"user_eq_supported\":true,\"wifi_auto_save_supported\":true,\"wifi_supported\":true},\"cloud_device_id\":\"EFA135F6DDA34E012169C3368634EBB9\",\"color\":\"ANTHRACITE\",\"factory_country_code\":\"GB\",\"hotspot_bssid\":\"FA:8F:CA:51:D7:65\",\"local_authorization_token_hash\":\"cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4=\",\"mac_address\":\"38:8B:59:8C:FF:64\",\"manufacturer\":\"Google Inc.\",\"model_name\":\"Google Home Mini\",\"product_name\":\"mushroom\",\"public_key\":\"MIIBCgKCAQEAsvvih29V5s6E9kX6AMzcL/P5evaJoXaNkGts8O5OoHfDYpAmEgV4HAbQI8LQw2+l/BrubnO7JAZKF3WJnOXn19g8xn9Hz/YGrPWX5jWDDzqUe4yzEt9Hio2cOLAuc66TLH2+U8/Vp3MA8hptp2M3EAYZ7AqoAnrP/abAj0B8MqmRXrr0i5z6fKTk7nR6iehOHsy7IfT8A9Z+kALUDZpuoGgGSk9tDVbzl+01m/XsqQxS6Ib8jEP1GCoSxPAl3/fmXF0DCq82We4d38LDih4Tw+tarNXANoMhJW9dJty+ibmlXepNJJRp+EgxxVSOb792bx8CvudbX3B87tYjHbKEMwIDAQAB\",\"ssdp_udn\":\"a6e919ab-409d-c798-3d50-60497be58234\",\"uptime\":22128.221348,\"weave_device_id\":\"\"},\"multizone\":{\"audio_output_delay\":0.0,\"audio_output_delay_hdmi\":0.0,\"audio_output_delay_oem\":0.0,\"dynamic_groups\":[],\"groups\":[{\"cast_port\":32220,\"channel_selection\":\"\",\"created_by_cloud\":false,\"elected_leader\":\"self\",\"leader\":\"\",\"multichannel_group\":false,\"name\":\"Them\",\"uuid\":\"3ee0f09b-7d72-4b5b-b66c-4baa45325981\"}],\"max_static_groups\":100,\"multichannel_status\":0},\"name\":\"Pineapple\",\"net\":{\"ethernet_connected\":false,\"ip_address\":\"192.168.9.95\",\"online\":true},\"night_mode_params\":{\"device_override_do_not_disturb\":0,\"do_not_disturb\":false,\"enabled\":true,\"led_brightness\":0.11999999731779099,\"volume\":0.11999999731779099,\"windows\":[{\"days\":[0,1,2,3,4,5,6],\"length_hours\":8.0,\"start_hour\":22.0}]},\"opt_in\":{\"audio_hdr\":false,\"audio_surround_mode\":0,\"autoplay_on_signal\":true,\"cloud_ipc\":true,\"disable_google_dns\":false,\"hdmi_prefer_50hz\":false,\"hdmi_prefer_high_fps\":true,\"managed_mode\":false,\"opencast\":false,\"preview_channel\":false,\"remote_ducking\":true,\"stats\":false,\"ui_flipped\":false,\"wpa3_support_enabled\":false},\"proxy\":{\"mode\":\"system\"},\"settings\":{\"control_notifications\":1,\"country_code\":\"VN\",\"locale\":\"en-US\",\"network_standby\":0,\"system_sound_effects\":true,\"time_format\":2,\"timezone\":\"Asia/Ho_Chi_Minh\",\"wake_on_cast\":1},\"setup\":{\"qr_ssid_suffix\":\"\",\"setup_state\":60,\"ssid_suffix\":\"o\",\"stats\":{\"num_check_connectivity\":0,\"num_connect_wifi\":0,\"num_connected_wifi_not_saved\":0,\"num_initial_eureka_info\":0,\"num_obtain_ip\":0},\"tos_accepted\":true},\"sign\":{\"certificate\":\"-----BEGIN CERTIFICATE-----\\nMIIDzzCCAregAwIBAgIGTFY4SDBZMA0GCSqGSIb3DQEBCwUAMIGKMQswCQYDVQQG\\nEwJVUzETMBEGA1UECAwKQ2FsaWZvcm5pYTEWMBQGA1UEBwwNTW91bnRhaW4gVmll\\ndzETMBEGA1UECgwKR29vZ2xlIEluYzENMAsGA1UECwwEQ2FzdDEqMCgGA1UEAwwh\\nQ2hyb21lY2FzdCBJQ0EgNyAoQXVkaW8gQXNzaXN0IDIpMB4XDTE4MDQwNDIyNDYw\\nNloXDTM4MDMzMDIyNDYwNlowfDELMAkGA1UEBhMCVVMxEzARBgNVBAgMCkNhbGlm\\nb3JuaWExFjAUBgNVBAcMDU1vdW50YWluIFZpZXcxEzARBgNVBAoMCkdvb2dsZSBJ\\nbmMxDTALBgNVBAsMBENhc3QxHDAaBgNVBAMME0xWOEgwWSBGQThGQ0E1MUQ3NjUw\\nggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCoHHa9F87DrpkNvBwzAPVu\\nUDtuaBf8h2k+ZSFepFuBSd8jC98C6UoQfVLCO7FqPlEDSAKm/hzY2fHu5iJvCxz7\\nTZZyUGE6EVwyEI1hrmaWwfFBIv5ulGUYRA3Je/udWbEXFKdP9IFwZBdI7TTDen+U\\nmdnqdxuMRKlq23T9CH+OcHg0fkVTLGK6k5Do9E1HpccvYoekeny2ylQO5Gjh+FY6\\nQ6TEEeSAap6I9n/33NKpcCXmht32hRChKhK0zwj7xKv5DUk6heGshBUYOsiXfEgl\\nOguh2NRwd9pF+5BAF2+6vXbZReaBDGYkOfXgGbyKdT5FmDrOFWvCE0RCQbB2QO8x\\nAgMBAAGjSDBGMAkGA1UdEwQCMAAwCwYDVR0PBAQDAgeAMBMGA1UdJQQMMAoGCCsG\\nAQUFBwMCMBcGA1UdIAQQMA4wDAYKKwYBBAHWeQIFAjANBgkqhkiG9w0BAQsFAAOC\\nAQEAp3cgVQW7tfEmP6Xvsnm5bn3sgfofBWIhbIZRM0XLoiGEqJuZPS5frpX3HRDX\\njHWk4KoNxT899WR2L9hKN80mynL295TsV9BobppcTfutRH0/Fyvz/3aNmzAjLda8\\nzX74H2KwtTjUbKINJXVxnkJbbE94ygCk29Lm4EF/jVIJVsApJewMtZvhKdyYNImZ\\n36IwQP20OElRbW70kdfuXnk4WHHwgGMbbodm4DocHmI8E3VkS423VnznWa83GAcD\\nUlyIlBkSLpPYeW9zhtJ81vUntbyY1pcpe+s5I7bD2v9q0dqlMpwHcU3hITHy59+b\\nnYmGSfUZPOYAIpgoL7k8VaPffA==\\n-----END CERTIFICATE-----\\n\",\"intermediate_certs\":[\"-----BEGIN CERTIFICATE-----\\nMIID9TCCAt2gAwIBAgICAwowDQYJKoZIhvcNAQELBQAwdTELMAkGA1UEBhMCVVMx\\nEzARBgNVBAgMCkNhbGlmb3JuaWExFjAUBgNVBAcMDU1vdW50YWluIFZpZXcxEzAR\\nBgNVBAoMCkdvb2dsZSBJbmMxDTALBgNVBAsMBENhc3QxFTATBgNVBAMMDENhc3Qg\\nUm9vdCBDQTAeFw0xNzAxMzExOTExNDVaFw00NzAxMjQxOTExNDVaMIGKMQswCQYD\\nVQQGEwJVUzETMBEGA1UECAwKQ2FsaWZvcm5pYTEWMBQGA1UEBwwNTW91bnRhaW4g\\nVmlldzETMBEGA1UECgwKR29vZ2xlIEluYzENMAsGA1UECwwEQ2FzdDEqMCgGA1UE\\nAwwhQ2hyb21lY2FzdCBJQ0EgNyAoQXVkaW8gQXNzaXN0IDIpMIIBIjANBgkqhkiG\\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEArO1k1KMsKSHSDov+FdABQ0G0uL0KJKTt4LEo\\nkj1QiKqCDx3Tx3cahDpX+Bhs/knlfFJiILCKE1VruizCQbRN0xX+lp6PB+Uuf58J\\nKgwrTL8m99N4ty9ZcmcCBgeCqvH4T3Jgx1EEMWkWnY6++aytlADGSaP+PGKDybkk\\nrh0Z4awlz40rzt5jBO8mJDxA9kfgfBGLsJJq4Yus38spPe/VUuFtZiQoo8omuGUi\\ngJVvYp+oooxviINuy54DqMGMv/tE1pUs9Vu3Ji2PDLPzpKa8TM1WPatXVRC4ywhd\\nMOuJVgSDWVmQyI/Y3fOF3qmeRyZisXBuu73YfFIlidYu1A8r+wIDAQABo3kwdzAP\\nBgNVHRMECDAGAQH/AgEAMB0GA1UdDgQWBBQdMmTYcYTJBg3EeEfYjUoOiu5u+DAf\\nBgNVHSMEGDAWgBR8mh5933lUvNfMXsqZhkV5ZXQoGTALBgNVHQ8EBAMCAQYwFwYD\\nVR0gBBAwDjAMBgorBgEEAdZ5AgUCMA0GCSqGSIb3DQEBCwUAA4IBAQB99aHj+IRc\\nw9aKyj4/L0nEB2Ggy3BDMzIDfYlA92pobo7rjfNRx5Tfvf97s62KONJkS6c3Pmaw\\noHSRMVo5aD/qx0akfjdar4snATblqfOTz1/s71FSSvywP0U/BOoWVo1tlNTInkrc\\nzCZGwJa3gkRDCFRCCw/yPCVRumQAtZvF+dwBtOztjgcuiobfjlI9F0VgFPPbNE2p\\nHFxKaIFA/+iCtjEBMndmDwBrQ7SPvSNjwMFWLHFmvP/6T1XjyuLDwV0sp4sd3WKo\\nCNYDrHeGxvB8tUTVmKXv4Tqe5Cv23csgcQRglMSrKg8hkAp/p0kBdAvGenytfziw\\n4nirBMgGK/sg\\n-----END CERTIFICATE-----\\n\"],\"nonce\":\"w9FWsSy7iVEGWMup\",\"signed_data\":\"SDdYxByWm+tI0AZkq6i65CcrTh1zjA+89SvOj0HBErKinlyPqLQnYP+l2N0BCD1ho5z9ETwSmafJSXOVyTkB6DcuAeXmBQCG/ELb2UZRGQMg52SFsdSxmgZayxNppQ0jeH2Dng84wbVfSjcW5ZHuVmqepKVh6X5kmBSTI1OPWDb/2uk4NhXHjbnheaWaRbYK3FoNPMHLzft4lapRge2C1tfYV/2vjwf8bc3HDK615n+0vBrLaPVuiKi3i0cYcaWm9YDFdE9vJHmd4tM1uHuU7RIs8KGqAYaeM/vRPHHGu9ky2aVQ81sGZSJVEDCCAEk1R4Q6UQtV9Jj7vqSY1GXJRQ==\",\"signed_data2\":\"iM9TOjjdsT/13J0PwO8GbKJlqhpv7F+u3+FseCAPDPvPxbypWLznTngXxyoyp9g2yjSWluBCEtMiO3OId+nSh5y5NfETv8/ZRV68jjCXi31zcpKGsBmKQJ1UZVIZqhKfORkIRZ8pDDJRC0MflhKpwhyeALbpHoHwKjJsaHWfqP5h9oqf+ZdRVj1kfPDzqahq2BaHdPH9fPrIvdssR4f9OpJ9uHkF98AcyHS9cGgkRIP7XpARXgfgFRBMmOuTuR2jH6UjPc3SWiwnWq8G7/EpJrLwK2v8Syp9oXCfg+rM7Aa0lf6GyMkUAdHSAnkoPYi1ByeMMilQjjJSSSykoaparw==\"},\"user_eq\":{\"high_shelf\":{\"frequency\":4500.0,\"gain_db\":0.0,\"quality\":0.707},\"low_shelf\":{\"frequency\":150.0,\"gain_db\":0.0,\"quality\":0.707},\"max_peaking_eqs\":0,\"peaking_eqs\":[]},\"version\":13,\"wifi\":{\"bssid\":\"3c:7c:3f:69:d2:68\",\"has_changes\":false,\"noise_level\":-94,\"signal_level\":-45,\"ssid\":\"Kiet\",\"wpa_configured\":true,\"wpa_id\":0,\"wpa_state\":10}}",
+      "elapsed_ms": 920.0,
+      "error": null
+    },
+    "default_detail_request": {
+      "url": "https://127.0.0.1:18443/setup/eureka_info?options=detail",
+      "method": "GET",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "reason": "OK",
+      "response_headers": {
+        "Access-Control-Allow-Headers": "Content-Type",
+        "Cache-Control": "no-cache",
+        "Content-Length": "1557",
+        "Content-Type": "application/json"
+      },
+      "body_len": 1557,
+      "body": "{\"bssid\":\"3c:7c:3f:69:d2:68\",\"build_version\":\"540761\",\"cast_build_revision\":\"3.78.540761\",\"connected\":true,\"detail\":{\"icon_list\":[{\"depth\":32,\"height\":55,\"mimetype\":\"image/png\",\"url\":\"/setup/icon.png\",\"width\":98}],\"locale\":{\"display_string\":\"English (United States)\"},\"manufacturer\":\"Google Inc.\",\"model_name\":\"Google Home Mini\",\"timezone\":{\"display_string\":\"Indochina Time (Ho Chi Minh)\",\"offset\":420}},\"ethernet_connected\":false,\"has_update\":false,\"hotspot_bssid\":\"FA:8F:CA:51:D7:65\",\"ip_address\":\"192.168.9.95\",\"locale\":\"en-US\",\"location\":{\"country_code\":\"VN\",\"latitude\":255.0,\"longitude\":255.0},\"mac_address\":\"38:8B:59:8C:FF:64\",\"name\":\"Pineapple\",\"noise_level\":-96,\"opt_in\":{\"crash\":false,\"opencast\":false,\"stats\":false},\"public_key\":\"MIIBCgKCAQEAsvvih29V5s6E9kX6AMzcL/P5evaJoXaNkGts8O5OoHfDYpAmEgV4HAbQI8LQw2+l/BrubnO7JAZKF3WJnOXn19g8xn9Hz/YGrPWX5jWDDzqUe4yzEt9Hio2cOLAuc66TLH2+U8/Vp3MA8hptp2M3EAYZ7AqoAnrP/abAj0B8MqmRXrr0i5z6fKTk7nR6iehOHsy7IfT8A9Z+kALUDZpuoGgGSk9tDVbzl+01m/XsqQxS6Ib8jEP1GCoSxPAl3/fmXF0DCq82We4d38LDih4Tw+tarNXANoMhJW9dJty+ibmlXepNJJRp+EgxxVSOb792bx8CvudbX3B87tYjHbKEMwIDAQAB\",\"release_track\":\"stable-channel\",\"setup_state\":60,\"setup_stats\":{\"historically_succeeded\":true,\"num_check_connectivity\":0,\"num_connect_wifi\":0,\"num_connected_wifi_not_saved\":0,\"num_initial_eureka_info\":0,\"num_obtain_ip\":0},\"signal_level\":-44,\"ssdp_udn\":\"a6e919ab-409d-c798-3d50-60497be58234\",\"ssid\":\"Kiet\",\"time_format\":2,\"timezone\":\"Asia/Ho_Chi_Minh\",\"tos_accepted\":true,\"uptime\":22129.307733,\"version\":13,\"wpa_configured\":true,\"wpa_id\":0,\"wpa_state\":10}",
+      "elapsed_ms": 729.7,
+      "error": null
+    },
+    "parsed_json": {
+      "aogh": {
+        "aogh_api_version": "3"
+      },
+      "audio": {
+        "digital": false
+      },
+      "build_info": {
+        "build_type": 2,
+        "cast_build_revision": "3.78.540761",
+        "cast_control_version": 1,
+        "preview_channel_state": 0,
+        "release_track": "stable-channel",
+        "system_build_number": "540761"
+      },
+      "detail": {
+        "icon_list": [
+          {
+            "depth": 32,
+            "height": 55,
+            "mimetype": "image/png",
+            "url": "/setup/icon.png",
+            "width": 98
+          }
+        ],
+        "locale": {
+          "display_string": "English (United States)"
+        },
+        "timezone": {
+          "display_string": "Indochina Time (Ho Chi Minh)",
+          "offset": 420
+        }
+      },
+      "device_info": {
+        "4k_blocked": 0,
+        "capabilities": {
+          "aogh_supported": true,
+          "assistant_supported": true,
+          "audio_hdr_supported": false,
+          "audio_surround_mode_supported": false,
+          "ble_supported": true,
+          "bluetooth_audio_sink_supported": true,
+          "bluetooth_audio_source_supported": true,
+          "bluetooth_supported": true,
+          "cloud_groups_supported": true,
+          "cloudcast_supported": true,
+          "content_filters_supported": true,
+          "disable_google_dns_supported": true,
+          "display_supported": false,
+          "fdr_supported": false,
+          "hdmi_prefer_50hz_supported": false,
+          "hdmi_prefer_high_fps_supported": false,
+          "hotspot_supported": true,
+          "https_setup_supported": true,
+          "input_management_supported": true,
+          "keep_hotspot_until_connected_supported": true,
+          "multi_user_supported": true,
+          "multichannel_group_supported": true,
+          "multiplexed_connections_supported": true,
+          "multizone_supported": true,
+          "night_mode_supported": true,
+          "night_mode_supported_v2": true,
+          "opencast_supported": false,
+          "preview_channel_supported": true,
+          "reboot_supported": true,
+          "remote_ducking_supported": true,
+          "renaming_supported": true,
+          "set_network_supported": true,
+          "setup_supported": true,
+          "sleep_mode_supported": true,
+          "stats_supported": true,
+          "system_sound_effects_supported": false,
+          "ui_flipping_supported": true,
+          "user_eq_supported": true,
+          "wifi_auto_save_supported": true,
+          "wifi_supported": true
+        },
+        "cloud_device_id": "EFA135F6DDA34E012169C3368634EBB9",
+        "color": "ANTHRACITE",
+        "factory_country_code": "GB",
+        "hotspot_bssid": "FA:8F:CA:51:D7:65",
+        "local_authorization_token_hash": "cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4=",
+        "mac_address": "38:8B:59:8C:FF:64",
+        "manufacturer": "Google Inc.",
+        "model_name": "Google Home Mini",
+        "product_name": "mushroom",
+        "public_key": "MIIBCgKCAQEAsvvih29V5s6E9kX6AMzcL/P5evaJoXaNkGts8O5OoHfDYpAmEgV4HAbQI8LQw2+l/BrubnO7JAZKF3WJnOXn19g8xn9Hz/YGrPWX5jWDDzqUe4yzEt9Hio2cOLAuc66TLH2+U8/Vp3MA8hptp2M3EAYZ7AqoAnrP/abAj0B8MqmRXrr0i5z6fKTk7nR6iehOHsy7IfT8A9Z+kALUDZpuoGgGSk9tDVbzl+01m/XsqQxS6Ib8jEP1GCoSxPAl3/fmXF0DCq82We4d38LDih4Tw+tarNXANoMhJW9dJty+ibmlXepNJJRp+EgxxVSOb792bx8CvudbX3B87tYjHbKEMwIDAQAB",
+        "ssdp_udn": "a6e919ab-409d-c798-3d50-60497be58234",
+        "uptime": 22128.221348,
+        "weave_device_id": ""
+      },
+      "multizone": {
+        "audio_output_delay": 0.0,
+        "audio_output_delay_hdmi": 0.0,
+        "audio_output_delay_oem": 0.0,
+        "dynamic_groups": [],
+        "groups": [
+          {
+            "cast_port": 32220,
+            "channel_selection": "",
+            "created_by_cloud": false,
+            "elected_leader": "self",
+            "leader": "",
+            "multichannel_group": false,
+            "name": "Them",
+            "uuid": "3ee0f09b-7d72-4b5b-b66c-4baa45325981"
+          }
+        ],
+        "max_static_groups": 100,
+        "multichannel_status": 0
+      },
+      "name": "Pineapple",
+      "net": {
+        "ethernet_connected": false,
+        "ip_address": "192.168.9.95",
+        "online": true
+      },
+      "night_mode_params": {
+        "device_override_do_not_disturb": 0,
+        "do_not_disturb": false,
+        "enabled": true,
+        "led_brightness": 0.11999999731779099,
+        "volume": 0.11999999731779099,
+        "windows": [
+          {
+            "days": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "length_hours": 8.0,
+            "start_hour": 22.0
+          }
+        ]
+      },
+      "opt_in": {
+        "audio_hdr": false,
+        "audio_surround_mode": 0,
+        "autoplay_on_signal": true,
+        "cloud_ipc": true,
+        "disable_google_dns": false,
+        "hdmi_prefer_50hz": false,
+        "hdmi_prefer_high_fps": true,
+        "managed_mode": false,
+        "opencast": false,
+        "preview_channel": false,
+        "remote_ducking": true,
+        "stats": false,
+        "ui_flipped": false,
+        "wpa3_support_enabled": false
+      },
+      "proxy": {
+        "mode": "system"
+      },
+      "settings": {
+        "control_notifications": 1,
+        "country_code": "VN",
+        "locale": "en-US",
+        "network_standby": 0,
+        "system_sound_effects": true,
+        "time_format": 2,
+        "timezone": "Asia/Ho_Chi_Minh",
+        "wake_on_cast": 1
+      },
+      "setup": {
+        "qr_ssid_suffix": "",
+        "setup_state": 60,
+        "ssid_suffix": "o",
+        "stats": {
+          "num_check_connectivity": 0,
+          "num_connect_wifi": 0,
+          "num_connected_wifi_not_saved": 0,
+          "num_initial_eureka_info": 0,
+          "num_obtain_ip": 0
+        },
+        "tos_accepted": true
+      },
+      "sign": {
+        "certificate": "-----BEGIN CERTIFICATE-----\nMIIDzzCCAregAwIBAgIGTFY4SDBZMA0GCSqGSIb3DQEBCwUAMIGKMQswCQYDVQQG\nEwJVUzETMBEGA1UECAwKQ2FsaWZvcm5pYTEWMBQGA1UEBwwNTW91bnRhaW4gVmll\ndzETMBEGA1UECgwKR29vZ2xlIEluYzENMAsGA1UECwwEQ2FzdDEqMCgGA1UEAwwh\nQ2hyb21lY2FzdCBJQ0EgNyAoQXVkaW8gQXNzaXN0IDIpMB4XDTE4MDQwNDIyNDYw\nNloXDTM4MDMzMDIyNDYwNlowfDELMAkGA1UEBhMCVVMxEzARBgNVBAgMCkNhbGlm\nb3JuaWExFjAUBgNVBAcMDU1vdW50YWluIFZpZXcxEzARBgNVBAoMCkdvb2dsZSBJ\nbmMxDTALBgNVBAsMBENhc3QxHDAaBgNVBAMME0xWOEgwWSBGQThGQ0E1MUQ3NjUw\nggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCoHHa9F87DrpkNvBwzAPVu\nUDtuaBf8h2k+ZSFepFuBSd8jC98C6UoQfVLCO7FqPlEDSAKm/hzY2fHu5iJvCxz7\nTZZyUGE6EVwyEI1hrmaWwfFBIv5ulGUYRA3Je/udWbEXFKdP9IFwZBdI7TTDen+U\nmdnqdxuMRKlq23T9CH+OcHg0fkVTLGK6k5Do9E1HpccvYoekeny2ylQO5Gjh+FY6\nQ6TEEeSAap6I9n/33NKpcCXmht32hRChKhK0zwj7xKv5DUk6heGshBUYOsiXfEgl\nOguh2NRwd9pF+5BAF2+6vXbZReaBDGYkOfXgGbyKdT5FmDrOFWvCE0RCQbB2QO8x\nAgMBAAGjSDBGMAkGA1UdEwQCMAAwCwYDVR0PBAQDAgeAMBMGA1UdJQQMMAoGCCsG\nAQUFBwMCMBcGA1UdIAQQMA4wDAYKKwYBBAHWeQIFAjANBgkqhkiG9w0BAQsFAAOC\nAQEAp3cgVQW7tfEmP6Xvsnm5bn3sgfofBWIhbIZRM0XLoiGEqJuZPS5frpX3HRDX\njHWk4KoNxT899WR2L9hKN80mynL295TsV9BobppcTfutRH0/Fyvz/3aNmzAjLda8\nzX74H2KwtTjUbKINJXVxnkJbbE94ygCk29Lm4EF/jVIJVsApJewMtZvhKdyYNImZ\n36IwQP20OElRbW70kdfuXnk4WHHwgGMbbodm4DocHmI8E3VkS423VnznWa83GAcD\nUlyIlBkSLpPYeW9zhtJ81vUntbyY1pcpe+s5I7bD2v9q0dqlMpwHcU3hITHy59+b\nnYmGSfUZPOYAIpgoL7k8VaPffA==\n-----END CERTIFICATE-----\n",
+        "intermediate_certs": [
+          "-----BEGIN CERTIFICATE-----\nMIID9TCCAt2gAwIBAgICAwowDQYJKoZIhvcNAQELBQAwdTELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCkNhbGlmb3JuaWExFjAUBgNVBAcMDU1vdW50YWluIFZpZXcxEzAR\nBgNVBAoMCkdvb2dsZSBJbmMxDTALBgNVBAsMBENhc3QxFTATBgNVBAMMDENhc3Qg\nUm9vdCBDQTAeFw0xNzAxMzExOTExNDVaFw00NzAxMjQxOTExNDVaMIGKMQswCQYD\nVQQGEwJVUzETMBEGA1UECAwKQ2FsaWZvcm5pYTEWMBQGA1UEBwwNTW91bnRhaW4g\nVmlldzETMBEGA1UECgwKR29vZ2xlIEluYzENMAsGA1UECwwEQ2FzdDEqMCgGA1UE\nAwwhQ2hyb21lY2FzdCBJQ0EgNyAoQXVkaW8gQXNzaXN0IDIpMIIBIjANBgkqhkiG\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEArO1k1KMsKSHSDov+FdABQ0G0uL0KJKTt4LEo\nkj1QiKqCDx3Tx3cahDpX+Bhs/knlfFJiILCKE1VruizCQbRN0xX+lp6PB+Uuf58J\nKgwrTL8m99N4ty9ZcmcCBgeCqvH4T3Jgx1EEMWkWnY6++aytlADGSaP+PGKDybkk\nrh0Z4awlz40rzt5jBO8mJDxA9kfgfBGLsJJq4Yus38spPe/VUuFtZiQoo8omuGUi\ngJVvYp+oooxviINuy54DqMGMv/tE1pUs9Vu3Ji2PDLPzpKa8TM1WPatXVRC4ywhd\nMOuJVgSDWVmQyI/Y3fOF3qmeRyZisXBuu73YfFIlidYu1A8r+wIDAQABo3kwdzAP\nBgNVHRMECDAGAQH/AgEAMB0GA1UdDgQWBBQdMmTYcYTJBg3EeEfYjUoOiu5u+DAf\nBgNVHSMEGDAWgBR8mh5933lUvNfMXsqZhkV5ZXQoGTALBgNVHQ8EBAMCAQYwFwYD\nVR0gBBAwDjAMBgorBgEEAdZ5AgUCMA0GCSqGSIb3DQEBCwUAA4IBAQB99aHj+IRc\nw9aKyj4/L0nEB2Ggy3BDMzIDfYlA92pobo7rjfNRx5Tfvf97s62KONJkS6c3Pmaw\noHSRMVo5aD/qx0akfjdar4snATblqfOTz1/s71FSSvywP0U/BOoWVo1tlNTInkrc\nzCZGwJa3gkRDCFRCCw/yPCVRumQAtZvF+dwBtOztjgcuiobfjlI9F0VgFPPbNE2p\nHFxKaIFA/+iCtjEBMndmDwBrQ7SPvSNjwMFWLHFmvP/6T1XjyuLDwV0sp4sd3WKo\nCNYDrHeGxvB8tUTVmKXv4Tqe5Cv23csgcQRglMSrKg8hkAp/p0kBdAvGenytfziw\n4nirBMgGK/sg\n-----END CERTIFICATE-----\n"
+        ],
+        "nonce": "w9FWsSy7iVEGWMup",
+        "signed_data": "SDdYxByWm+tI0AZkq6i65CcrTh1zjA+89SvOj0HBErKinlyPqLQnYP+l2N0BCD1ho5z9ETwSmafJSXOVyTkB6DcuAeXmBQCG/ELb2UZRGQMg52SFsdSxmgZayxNppQ0jeH2Dng84wbVfSjcW5ZHuVmqepKVh6X5kmBSTI1OPWDb/2uk4NhXHjbnheaWaRbYK3FoNPMHLzft4lapRge2C1tfYV/2vjwf8bc3HDK615n+0vBrLaPVuiKi3i0cYcaWm9YDFdE9vJHmd4tM1uHuU7RIs8KGqAYaeM/vRPHHGu9ky2aVQ81sGZSJVEDCCAEk1R4Q6UQtV9Jj7vqSY1GXJRQ==",
+        "signed_data2": "iM9TOjjdsT/13J0PwO8GbKJlqhpv7F+u3+FseCAPDPvPxbypWLznTngXxyoyp9g2yjSWluBCEtMiO3OId+nSh5y5NfETv8/ZRV68jjCXi31zcpKGsBmKQJ1UZVIZqhKfORkIRZ8pDDJRC0MflhKpwhyeALbpHoHwKjJsaHWfqP5h9oqf+ZdRVj1kfPDzqahq2BaHdPH9fPrIvdssR4f9OpJ9uHkF98AcyHS9cGgkRIP7XpARXgfgFRBMmOuTuR2jH6UjPc3SWiwnWq8G7/EpJrLwK2v8Syp9oXCfg+rM7Aa0lf6GyMkUAdHSAnkoPYi1ByeMMilQjjJSSSykoaparw=="
+      },
+      "user_eq": {
+        "high_shelf": {
+          "frequency": 4500.0,
+          "gain_db": 0.0,
+          "quality": 0.707
+        },
+        "low_shelf": {
+          "frequency": 150.0,
+          "gain_db": 0.0,
+          "quality": 0.707
+        },
+        "max_peaking_eqs": 0,
+        "peaking_eqs": []
+      },
+      "version": 13,
+      "wifi": {
+        "bssid": "3c:7c:3f:69:d2:68",
+        "has_changes": false,
+        "noise_level": -94,
+        "signal_level": -45,
+        "ssid": "Kiet",
+        "wpa_configured": true,
+        "wpa_id": 0,
+        "wpa_state": 10
+      }
+    },
+    "all_field_paths": [
+      "aogh",
+      "aogh.aogh_api_version",
+      "audio",
+      "audio.digital",
+      "build_info",
+      "build_info.build_type",
+      "build_info.cast_build_revision",
+      "build_info.cast_control_version",
+      "build_info.preview_channel_state",
+      "build_info.release_track",
+      "build_info.system_build_number",
+      "detail",
+      "detail.icon_list",
+      "detail.icon_list[0]",
+      "detail.icon_list[0].depth",
+      "detail.icon_list[0].height",
+      "detail.icon_list[0].mimetype",
+      "detail.icon_list[0].url",
+      "detail.icon_list[0].width",
+      "detail.locale",
+      "detail.locale.display_string",
+      "detail.timezone",
+      "detail.timezone.display_string",
+      "detail.timezone.offset",
+      "device_info",
+      "device_info.4k_blocked",
+      "device_info.capabilities",
+      "device_info.capabilities.aogh_supported",
+      "device_info.capabilities.assistant_supported",
+      "device_info.capabilities.audio_hdr_supported",
+      "device_info.capabilities.audio_surround_mode_supported",
+      "device_info.capabilities.ble_supported",
+      "device_info.capabilities.bluetooth_audio_sink_supported",
+      "device_info.capabilities.bluetooth_audio_source_supported",
+      "device_info.capabilities.bluetooth_supported",
+      "device_info.capabilities.cloud_groups_supported",
+      "device_info.capabilities.cloudcast_supported",
+      "device_info.capabilities.content_filters_supported",
+      "device_info.capabilities.disable_google_dns_supported",
+      "device_info.capabilities.display_supported",
+      "device_info.capabilities.fdr_supported",
+      "device_info.capabilities.hdmi_prefer_50hz_supported",
+      "device_info.capabilities.hdmi_prefer_high_fps_supported",
+      "device_info.capabilities.hotspot_supported",
+      "device_info.capabilities.https_setup_supported",
+      "device_info.capabilities.input_management_supported",
+      "device_info.capabilities.keep_hotspot_until_connected_supported",
+      "device_info.capabilities.multi_user_supported",
+      "device_info.capabilities.multichannel_group_supported",
+      "device_info.capabilities.multiplexed_connections_supported",
+      "device_info.capabilities.multizone_supported",
+      "device_info.capabilities.night_mode_supported",
+      "device_info.capabilities.night_mode_supported_v2",
+      "device_info.capabilities.opencast_supported",
+      "device_info.capabilities.preview_channel_supported",
+      "device_info.capabilities.reboot_supported",
+      "device_info.capabilities.remote_ducking_supported",
+      "device_info.capabilities.renaming_supported",
+      "device_info.capabilities.set_network_supported",
+      "device_info.capabilities.setup_supported",
+      "device_info.capabilities.sleep_mode_supported",
+      "device_info.capabilities.stats_supported",
+      "device_info.capabilities.system_sound_effects_supported",
+      "device_info.capabilities.ui_flipping_supported",
+      "device_info.capabilities.user_eq_supported",
+      "device_info.capabilities.wifi_auto_save_supported",
+      "device_info.capabilities.wifi_supported",
+      "device_info.cloud_device_id",
+      "device_info.color",
+      "device_info.factory_country_code",
+      "device_info.hotspot_bssid",
+      "device_info.local_authorization_token_hash",
+      "device_info.mac_address",
+      "device_info.manufacturer",
+      "device_info.model_name",
+      "device_info.product_name",
+      "device_info.public_key",
+      "device_info.ssdp_udn",
+      "device_info.uptime",
+      "device_info.weave_device_id",
+      "multizone",
+      "multizone.audio_output_delay",
+      "multizone.audio_output_delay_hdmi",
+      "multizone.audio_output_delay_oem",
+      "multizone.dynamic_groups",
+      "multizone.groups",
+      "multizone.groups[0]",
+      "multizone.groups[0].cast_port",
+      "multizone.groups[0].channel_selection",
+      "multizone.groups[0].created_by_cloud",
+      "multizone.groups[0].elected_leader",
+      "multizone.groups[0].leader",
+      "multizone.groups[0].multichannel_group",
+      "multizone.groups[0].name",
+      "multizone.groups[0].uuid",
+      "multizone.max_static_groups",
+      "multizone.multichannel_status",
+      "name",
+      "net",
+      "net.ethernet_connected",
+      "net.ip_address",
+      "net.online",
+      "night_mode_params",
+      "night_mode_params.device_override_do_not_disturb",
+      "night_mode_params.do_not_disturb",
+      "night_mode_params.enabled",
+      "night_mode_params.led_brightness",
+      "night_mode_params.volume",
+      "night_mode_params.windows",
+      "night_mode_params.windows[0]",
+      "night_mode_params.windows[0].days",
+      "night_mode_params.windows[0].days[0]",
+      "night_mode_params.windows[0].days[1]",
+      "night_mode_params.windows[0].days[2]",
+      "night_mode_params.windows[0].days[3]",
+      "night_mode_params.windows[0].days[4]",
+      "night_mode_params.windows[0].days[5]",
+      "night_mode_params.windows[0].days[6]",
+      "night_mode_params.windows[0].length_hours",
+      "night_mode_params.windows[0].start_hour",
+      "opt_in",
+      "opt_in.audio_hdr",
+      "opt_in.audio_surround_mode",
+      "opt_in.autoplay_on_signal",
+      "opt_in.cloud_ipc",
+      "opt_in.disable_google_dns",
+      "opt_in.hdmi_prefer_50hz",
+      "opt_in.hdmi_prefer_high_fps",
+      "opt_in.managed_mode",
+      "opt_in.opencast",
+      "opt_in.preview_channel",
+      "opt_in.remote_ducking",
+      "opt_in.stats",
+      "opt_in.ui_flipped",
+      "opt_in.wpa3_support_enabled",
+      "proxy",
+      "proxy.mode",
+      "settings",
+      "settings.control_notifications",
+      "settings.country_code",
+      "settings.locale",
+      "settings.network_standby",
+      "settings.system_sound_effects",
+      "settings.time_format",
+      "settings.timezone",
+      "settings.wake_on_cast",
+      "setup",
+      "setup.qr_ssid_suffix",
+      "setup.setup_state",
+      "setup.ssid_suffix",
+      "setup.stats",
+      "setup.stats.num_check_connectivity",
+      "setup.stats.num_connect_wifi",
+      "setup.stats.num_connected_wifi_not_saved",
+      "setup.stats.num_initial_eureka_info",
+      "setup.stats.num_obtain_ip",
+      "setup.tos_accepted",
+      "sign",
+      "sign.certificate",
+      "sign.intermediate_certs",
+      "sign.intermediate_certs[0]",
+      "sign.nonce",
+      "sign.signed_data",
+      "sign.signed_data2",
+      "user_eq",
+      "user_eq.high_shelf",
+      "user_eq.high_shelf.frequency",
+      "user_eq.high_shelf.gain_db",
+      "user_eq.high_shelf.quality",
+      "user_eq.low_shelf",
+      "user_eq.low_shelf.frequency",
+      "user_eq.low_shelf.gain_db",
+      "user_eq.low_shelf.quality",
+      "user_eq.max_peaking_eqs",
+      "user_eq.peaking_eqs",
+      "version",
+      "wifi",
+      "wifi.bssid",
+      "wifi.has_changes",
+      "wifi.noise_level",
+      "wifi.signal_level",
+      "wifi.ssid",
+      "wifi.wpa_configured",
+      "wifi.wpa_id",
+      "wifi.wpa_state"
+    ],
+    "unique_key_names": [
+      "4k_blocked",
+      "aogh",
+      "aogh_api_version",
+      "aogh_supported",
+      "assistant_supported",
+      "audio",
+      "audio_hdr",
+      "audio_hdr_supported",
+      "audio_output_delay",
+      "audio_output_delay_hdmi",
+      "audio_output_delay_oem",
+      "audio_surround_mode",
+      "audio_surround_mode_supported",
+      "autoplay_on_signal",
+      "ble_supported",
+      "bluetooth_audio_sink_supported",
+      "bluetooth_audio_source_supported",
+      "bluetooth_supported",
+      "bssid",
+      "build_info",
+      "build_type",
+      "capabilities",
+      "cast_build_revision",
+      "cast_control_version",
+      "cast_port",
+      "certificate",
+      "channel_selection",
+      "cloud_device_id",
+      "cloud_groups_supported",
+      "cloud_ipc",
+      "cloudcast_supported",
+      "color",
+      "content_filters_supported",
+      "control_notifications",
+      "country_code",
+      "created_by_cloud",
+      "days",
+      "depth",
+      "detail",
+      "device_info",
+      "device_override_do_not_disturb",
+      "digital",
+      "disable_google_dns",
+      "disable_google_dns_supported",
+      "display_string",
+      "display_supported",
+      "do_not_disturb",
+      "dynamic_groups",
+      "elected_leader",
+      "enabled",
+      "ethernet_connected",
+      "factory_country_code",
+      "fdr_supported",
+      "frequency",
+      "gain_db",
+      "groups",
+      "has_changes",
+      "hdmi_prefer_50hz",
+      "hdmi_prefer_50hz_supported",
+      "hdmi_prefer_high_fps",
+      "hdmi_prefer_high_fps_supported",
+      "height",
+      "high_shelf",
+      "hotspot_bssid",
+      "hotspot_supported",
+      "https_setup_supported",
+      "icon_list",
+      "input_management_supported",
+      "intermediate_certs",
+      "ip_address",
+      "keep_hotspot_until_connected_supported",
+      "leader",
+      "led_brightness",
+      "length_hours",
+      "local_authorization_token_hash",
+      "locale",
+      "low_shelf",
+      "mac_address",
+      "managed_mode",
+      "manufacturer",
+      "max_peaking_eqs",
+      "max_static_groups",
+      "mimetype",
+      "mode",
+      "model_name",
+      "multi_user_supported",
+      "multichannel_group",
+      "multichannel_group_supported",
+      "multichannel_status",
+      "multiplexed_connections_supported",
+      "multizone",
+      "multizone_supported",
+      "name",
+      "net",
+      "network_standby",
+      "night_mode_params",
+      "night_mode_supported",
+      "night_mode_supported_v2",
+      "noise_level",
+      "nonce",
+      "num_check_connectivity",
+      "num_connect_wifi",
+      "num_connected_wifi_not_saved",
+      "num_initial_eureka_info",
+      "num_obtain_ip",
+      "offset",
+      "online",
+      "opencast",
+      "opencast_supported",
+      "opt_in",
+      "peaking_eqs",
+      "preview_channel",
+      "preview_channel_state",
+      "preview_channel_supported",
+      "product_name",
+      "proxy",
+      "public_key",
+      "qr_ssid_suffix",
+      "quality",
+      "reboot_supported",
+      "release_track",
+      "remote_ducking",
+      "remote_ducking_supported",
+      "renaming_supported",
+      "set_network_supported",
+      "settings",
+      "setup",
+      "setup_state",
+      "setup_supported",
+      "sign",
+      "signal_level",
+      "signed_data",
+      "signed_data2",
+      "sleep_mode_supported",
+      "ssdp_udn",
+      "ssid",
+      "ssid_suffix",
+      "start_hour",
+      "stats",
+      "stats_supported",
+      "system_build_number",
+      "system_sound_effects",
+      "system_sound_effects_supported",
+      "time_format",
+      "timezone",
+      "tos_accepted",
+      "ui_flipped",
+      "ui_flipping_supported",
+      "uptime",
+      "url",
+      "user_eq",
+      "user_eq_supported",
+      "uuid",
+      "version",
+      "volume",
+      "wake_on_cast",
+      "weave_device_id",
+      "width",
+      "wifi",
+      "wifi_auto_save_supported",
+      "wifi_supported",
+      "windows",
+      "wpa3_support_enabled",
+      "wpa_configured",
+      "wpa_id",
+      "wpa_state"
+    ],
+    "flagged_fields": [
+      {
+        "path": "detail.icon_list[0].width",
+        "key": "width",
+        "value": 98,
+        "reasons": [
+          "name_contains:id"
+        ]
+      },
+      {
+        "path": "device_info.cloud_device_id",
+        "key": "cloud_device_id",
+        "value": "EFA135F6DDA34E012169C3368634EBB9",
+        "reasons": [
+          "name_contains:id",
+          "value_looks_like_token_hash_or_id"
+        ]
+      },
+      {
+        "path": "device_info.hotspot_bssid",
+        "key": "hotspot_bssid",
+        "value": "FA:8F:CA:51:D7:65",
+        "reasons": [
+          "name_contains:bssid",
+          "name_contains:id",
+          "value_looks_like_token_hash_or_id"
+        ]
+      },
+      {
+        "path": "device_info.local_authorization_token_hash",
+        "key": "local_authorization_token_hash",
+        "value": "cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4=",
+        "reasons": [
+          "name_contains:auth",
+          "name_contains:hash",
+          "name_contains:token",
+          "value_looks_like_token_hash_or_id"
+        ]
+      },
+      {
+        "path": "device_info.mac_address",
+        "key": "mac_address",
+        "value": "38:8B:59:8C:FF:64",
+        "reasons": [
+          "name_contains:mac",
+          "value_looks_like_token_hash_or_id"
+        ]
+      },
+      {
+        "path": "device_info.public_key",
+        "key": "public_key",
+        "value": "MIIBCgKCAQEAsvvih29V5s6E9kX6AMzcL/P5evaJoXaNkGts8O5OoHfDYpAmEgV4HAbQI8LQw2+l/BrubnO7JAZKF3WJnOXn19g8xn9Hz/YGrPWX5jWDDzqUe4yzEt9Hio2cOLAuc66TLH2+U8/Vp3MA8hptp2M3EAYZ7AqoAnrP/abAj0B8MqmRXrr0i5z6fKTk7nR6iehOHsy7IfT8A9Z+kALUDZpuoGgGSk9tDVbzl+01m/XsqQxS6Ib8jEP1GCoSxPAl3/fmXF0DCq82We4d38LDih4Tw+tarNXANoMhJW9dJty+ibmlXepNJJRp+EgxxVSOb792bx8CvudbX3B87tYjHbKEMwIDAQAB",
+        "reasons": [
+          "name_contains:key"
+        ]
+      },
+      {
+        "path": "device_info.ssdp_udn",
+        "key": "ssdp_udn",
+        "value": "a6e919ab-409d-c798-3d50-60497be58234",
+        "reasons": [
+          "name_contains:udn",
+          "value_looks_like_token_hash_or_id"
+        ]
+      },
+      {
+        "path": "device_info.weave_device_id",
+        "key": "weave_device_id",
+        "value": "",
+        "reasons": [
+          "name_contains:id"
+        ]
+      },
+      {
+        "path": "multizone.groups[0].uuid",
+        "key": "uuid",
+        "value": "3ee0f09b-7d72-4b5b-b66c-4baa45325981",
+        "reasons": [
+          "name_contains:id",
+          "value_looks_like_token_hash_or_id"
+        ]
+      },
+      {
+        "path": "night_mode_params.device_override_do_not_disturb",
+        "key": "device_override_do_not_disturb",
+        "value": 0,
+        "reasons": [
+          "name_contains:id"
+        ]
+      },
+      {
+        "path": "opt_in.autoplay_on_signal",
+        "key": "autoplay_on_signal",
+        "value": true,
+        "reasons": [
+          "name_contains:sign"
+        ]
+      },
+      {
+        "path": "setup.qr_ssid_suffix",
+        "key": "qr_ssid_suffix",
+        "value": "",
+        "reasons": [
+          "name_contains:id"
+        ]
+      },
+      {
+        "path": "setup.ssid_suffix",
+        "key": "ssid_suffix",
+        "value": "o",
+        "reasons": [
+          "name_contains:id"
+        ]
+      },
+      {
+        "path": "sign",
+        "key": "sign",
+        "value": "<dict keys=['certificate', 'intermediate_certs', 'nonce', 'signed_data', 'signed_data2']>",
+        "reasons": [
+          "name_contains:sign"
+        ]
+      },
+      {
+        "path": "sign.certificate",
+        "key": "certificate",
+        "value": "-----BEGIN CERTIFICATE-----\nMIIDzzCCAregAwIBAgIGTFY4SDBZMA0GCSqGSIb3DQEBCwUAMIGKMQswCQYDVQQG\nEwJVUzETMBEGA1UECAwKQ2FsaWZvcm5pYTEWMBQGA1UEBwwNTW91bnRhaW4gVmll\ndzETMBEGA1UECgwKR29vZ2xlIEluYzENMAsGA1UECwwEQ2FzdDEqMCgGA1UEAwwh\nQ2hyb21lY2FzdCBJQ0EgNyAoQXVkaW8gQXNzaXN0IDIpMB4XDTE4MDQwNDIyNDYw\nNloXDTM4MDMzMDIyNDYwNlowfDELMAkGA1UEBhMCVVMxEzARBgNVBAgMCkNhbGlm\nb3JuaWExFjAUBgNVBAcMDU1vdW50YWluIFZpZXcxEzARBgNVBAoMCkdvb2dsZSBJ\nbmMxDTALBgNVBAsMBENhc3QxHDAaBgNVBAMME0xWOEgwWSBGQThGQ0E1MUQ3NjUw\nggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCoHHa9F87DrpkNvBwzAPVu\nUDtuaBf8h2k+ZSFepFuBSd8jC98C6UoQfVLCO7FqPlEDSAKm/hzY2fHu5iJvCxz7\nTZZyUGE6EVwyEI1hrmaWwfFBIv5ulGUYRA3Je/udWbEXFKdP9IFwZBdI7TTDen+U\nmdnqdxuMRKlq23T9CH+OcHg0fkVTLGK6k5Do9E1HpccvYoekeny2ylQO5Gjh+FY6\nQ6TEEeSAap6I9n/33NKpcCXmht32hRChKhK0zwj7xKv5DUk6heGshBUYOsiXfEgl\nOguh2NRwd9pF+5BAF2+6vXbZReaBDGYkOfXgGbyKdT5FmDrOFWvCE0RCQbB2QO8x\nAgMBAAGjSDBGMAkGA1UdEwQCMAAwCwYDVR0PBAQDAgeAMBMGA1UdJQQMMAoGCCsG\nAQUFBwMCMBcGA1UdIAQQMA4wDAYKKwYBBAHWeQIFAjANBgkqhkiG9w0BAQsFAAOC\nAQEAp3cgVQW7tfEmP6Xvsnm5bn3sgfofBWIhbIZRM0XLoiGEqJuZPS5frpX3HRDX\njHWk4KoNxT899WR2L9hKN80mynL295TsV9BobppcTfutRH0/Fyvz/3aNmzAjLda8\nzX74H2KwtTjUbKINJXVxnkJbbE94ygCk29Lm4EF/jVIJVsApJewMtZvhKdyYNImZ\n36IwQP20OElRbW70kdfuXnk4WHHwgGMbbodm4DocHmI8E3VkS423VnznWa83GAcD\nUlyIlBkSLpPYeW9zhtJ81vUntbyY1pcpe+s5I7bD2v9q0dqlMpwHcU3hITHy59+b\nnYmGSfUZPOYAIpgoL7k8VaPffA==\n-----END CERTIFICATE-----\n",
+        "reasons": [
+          "name_contains:cert"
+        ]
+      },
+      {
+        "path": "sign.nonce",
+        "key": "nonce",
+        "value": "w9FWsSy7iVEGWMup",
+        "reasons": [
+          "name_contains:nonce"
+        ]
+      },
+      {
+        "path": "sign.signed_data",
+        "key": "signed_data",
+        "value": "SDdYxByWm+tI0AZkq6i65CcrTh1zjA+89SvOj0HBErKinlyPqLQnYP+l2N0BCD1ho5z9ETwSmafJSXOVyTkB6DcuAeXmBQCG/ELb2UZRGQMg52SFsdSxmgZayxNppQ0jeH2Dng84wbVfSjcW5ZHuVmqepKVh6X5kmBSTI1OPWDb/2uk4NhXHjbnheaWaRbYK3FoNPMHLzft4lapRge2C1tfYV/2vjwf8bc3HDK615n+0vBrLaPVuiKi3i0cYcaWm9YDFdE9vJHmd4tM1uHuU7RIs8KGqAYaeM/vRPHHGu9ky2aVQ81sGZSJVEDCCAEk1R4Q6UQtV9Jj7vqSY1GXJRQ==",
+        "reasons": [
+          "name_contains:sign",
+          "value_looks_like_token_hash_or_id"
+        ]
+      },
+      {
+        "path": "sign.signed_data2",
+        "key": "signed_data2",
+        "value": "iM9TOjjdsT/13J0PwO8GbKJlqhpv7F+u3+FseCAPDPvPxbypWLznTngXxyoyp9g2yjSWluBCEtMiO3OId+nSh5y5NfETv8/ZRV68jjCXi31zcpKGsBmKQJ1UZVIZqhKfORkIRZ8pDDJRC0MflhKpwhyeALbpHoHwKjJsaHWfqP5h9oqf+ZdRVj1kfPDzqahq2BaHdPH9fPrIvdssR4f9OpJ9uHkF98AcyHS9cGgkRIP7XpARXgfgFRBMmOuTuR2jH6UjPc3SWiwnWq8G7/EpJrLwK2v8Syp9oXCfg+rM7Aa0lf6GyMkUAdHSAnkoPYi1ByeMMilQjjJSSSykoaparw==",
+        "reasons": [
+          "name_contains:sign",
+          "value_looks_like_token_hash_or_id"
+        ]
+      },
+      {
+        "path": "wifi.bssid",
+        "key": "bssid",
+        "value": "3c:7c:3f:69:d2:68",
+        "reasons": [
+          "name_contains:bssid",
+          "name_contains:id",
+          "value_looks_like_token_hash_or_id"
+        ]
+      },
+      {
+        "path": "wifi.signal_level",
+        "key": "signal_level",
+        "value": -45,
+        "reasons": [
+          "name_contains:sign"
+        ]
+      },
+      {
+        "path": "wifi.ssid",
+        "key": "ssid",
+        "value": "Kiet",
+        "reasons": [
+          "name_contains:id"
+        ]
+      },
+      {
+        "path": "wifi.wpa_id",
+        "key": "wpa_id",
+        "value": 0,
+        "reasons": [
+          "name_contains:id"
+        ]
+      }
+    ]
+  },
+  "step3": {
+    "candidates": [
+      {
+        "name": "no_header",
+        "value": null
+      },
+      {
+        "name": "cloud_device_id",
+        "value": "EFA135F6DDA34E012169C3368634EBB9"
+      },
+      {
+        "name": "mac_address",
+        "value": "38:8B:59:8C:FF:64"
+      },
+      {
+        "name": "literal_0000",
+        "value": "0000"
+      },
+      {
+        "name": "ssdp_udn",
+        "value": "a6e919ab-409d-c798-3d50-60497be58234"
+      }
+    ],
+    "probes": [
+      {
+        "url": "https://127.0.0.1:18443/setup/scan_results",
+        "method": "GET",
+        "request_headers": {},
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 583.9,
+        "error": null,
+        "endpoint": "/setup/scan_results",
+        "port": 18443,
+        "candidate_name": "no_header",
+        "candidate_value": null
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/scan_results",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "EFA135F6DDA34E012169C3368634EBB9"
+        },
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 499.8,
+        "error": null,
+        "endpoint": "/setup/scan_results",
+        "port": 18443,
+        "candidate_name": "cloud_device_id",
+        "candidate_value": "EFA135F6DDA34E012169C3368634EBB9"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/scan_results",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "38:8B:59:8C:FF:64"
+        },
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 519.8,
+        "error": null,
+        "endpoint": "/setup/scan_results",
+        "port": 18443,
+        "candidate_name": "mac_address",
+        "candidate_value": "38:8B:59:8C:FF:64"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/scan_results",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "0000"
+        },
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 789.9,
+        "error": null,
+        "endpoint": "/setup/scan_results",
+        "port": 18443,
+        "candidate_name": "literal_0000",
+        "candidate_value": "0000"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/scan_results",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "a6e919ab-409d-c798-3d50-60497be58234"
+        },
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 514.8,
+        "error": null,
+        "endpoint": "/setup/scan_results",
+        "port": 18443,
+        "candidate_name": "ssdp_udn",
+        "candidate_value": "a6e919ab-409d-c798-3d50-60497be58234"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/scan_results",
+        "method": "GET",
+        "request_headers": {},
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 189.7,
+        "error": null,
+        "endpoint": "/setup/scan_results",
+        "port": 18008,
+        "candidate_name": "no_header",
+        "candidate_value": null
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/scan_results",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "EFA135F6DDA34E012169C3368634EBB9"
+        },
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 315.1,
+        "error": null,
+        "endpoint": "/setup/scan_results",
+        "port": 18008,
+        "candidate_name": "cloud_device_id",
+        "candidate_value": "EFA135F6DDA34E012169C3368634EBB9"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/scan_results",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "38:8B:59:8C:FF:64"
+        },
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 334.9,
+        "error": null,
+        "endpoint": "/setup/scan_results",
+        "port": 18008,
+        "candidate_name": "mac_address",
+        "candidate_value": "38:8B:59:8C:FF:64"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/scan_results",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "0000"
+        },
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 206.9,
+        "error": null,
+        "endpoint": "/setup/scan_results",
+        "port": 18008,
+        "candidate_name": "literal_0000",
+        "candidate_value": "0000"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/scan_results",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "a6e919ab-409d-c798-3d50-60497be58234"
+        },
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 192.9,
+        "error": null,
+        "endpoint": "/setup/scan_results",
+        "port": 18008,
+        "candidate_name": "ssdp_udn",
+        "candidate_value": "a6e919ab-409d-c798-3d50-60497be58234"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/configured_networks",
+        "method": "GET",
+        "request_headers": {},
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 445.9,
+        "error": null,
+        "endpoint": "/setup/configured_networks",
+        "port": 18443,
+        "candidate_name": "no_header",
+        "candidate_value": null
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/configured_networks",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "EFA135F6DDA34E012169C3368634EBB9"
+        },
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 445.7,
+        "error": null,
+        "endpoint": "/setup/configured_networks",
+        "port": 18443,
+        "candidate_name": "cloud_device_id",
+        "candidate_value": "EFA135F6DDA34E012169C3368634EBB9"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/configured_networks",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "38:8B:59:8C:FF:64"
+        },
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 450.0,
+        "error": null,
+        "endpoint": "/setup/configured_networks",
+        "port": 18443,
+        "candidate_name": "mac_address",
+        "candidate_value": "38:8B:59:8C:FF:64"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/configured_networks",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "0000"
+        },
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 548.0,
+        "error": null,
+        "endpoint": "/setup/configured_networks",
+        "port": 18443,
+        "candidate_name": "literal_0000",
+        "candidate_value": "0000"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/configured_networks",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "a6e919ab-409d-c798-3d50-60497be58234"
+        },
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 474.9,
+        "error": null,
+        "endpoint": "/setup/configured_networks",
+        "port": 18443,
+        "candidate_name": "ssdp_udn",
+        "candidate_value": "a6e919ab-409d-c798-3d50-60497be58234"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/configured_networks",
+        "method": "GET",
+        "request_headers": {},
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 206.6,
+        "error": null,
+        "endpoint": "/setup/configured_networks",
+        "port": 18008,
+        "candidate_name": "no_header",
+        "candidate_value": null
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/configured_networks",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "EFA135F6DDA34E012169C3368634EBB9"
+        },
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 202.9,
+        "error": null,
+        "endpoint": "/setup/configured_networks",
+        "port": 18008,
+        "candidate_name": "cloud_device_id",
+        "candidate_value": "EFA135F6DDA34E012169C3368634EBB9"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/configured_networks",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "38:8B:59:8C:FF:64"
+        },
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 418.0,
+        "error": null,
+        "endpoint": "/setup/configured_networks",
+        "port": 18008,
+        "candidate_name": "mac_address",
+        "candidate_value": "38:8B:59:8C:FF:64"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/configured_networks",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "0000"
+        },
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 198.6,
+        "error": null,
+        "endpoint": "/setup/configured_networks",
+        "port": 18008,
+        "candidate_name": "literal_0000",
+        "candidate_value": "0000"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/configured_networks",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "a6e919ab-409d-c798-3d50-60497be58234"
+        },
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 203.5,
+        "error": null,
+        "endpoint": "/setup/configured_networks",
+        "port": 18008,
+        "candidate_name": "ssdp_udn",
+        "candidate_value": "a6e919ab-409d-c798-3d50-60497be58234"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/offer",
+        "method": "GET",
+        "request_headers": {},
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 444.4,
+        "error": null,
+        "endpoint": "/setup/offer",
+        "port": 18443,
+        "candidate_name": "no_header",
+        "candidate_value": null
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/offer",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "EFA135F6DDA34E012169C3368634EBB9"
+        },
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 444.9,
+        "error": null,
+        "endpoint": "/setup/offer",
+        "port": 18443,
+        "candidate_name": "cloud_device_id",
+        "candidate_value": "EFA135F6DDA34E012169C3368634EBB9"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/offer",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "38:8B:59:8C:FF:64"
+        },
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 585.4,
+        "error": null,
+        "endpoint": "/setup/offer",
+        "port": 18443,
+        "candidate_name": "mac_address",
+        "candidate_value": "38:8B:59:8C:FF:64"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/offer",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "0000"
+        },
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 439.6,
+        "error": null,
+        "endpoint": "/setup/offer",
+        "port": 18443,
+        "candidate_name": "literal_0000",
+        "candidate_value": "0000"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/offer",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "a6e919ab-409d-c798-3d50-60497be58234"
+        },
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 504.9,
+        "error": null,
+        "endpoint": "/setup/offer",
+        "port": 18443,
+        "candidate_name": "ssdp_udn",
+        "candidate_value": "a6e919ab-409d-c798-3d50-60497be58234"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/offer",
+        "method": "GET",
+        "request_headers": {},
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 219.8,
+        "error": null,
+        "endpoint": "/setup/offer",
+        "port": 18008,
+        "candidate_name": "no_header",
+        "candidate_value": null
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/offer",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "EFA135F6DDA34E012169C3368634EBB9"
+        },
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 210.0,
+        "error": null,
+        "endpoint": "/setup/offer",
+        "port": 18008,
+        "candidate_name": "cloud_device_id",
+        "candidate_value": "EFA135F6DDA34E012169C3368634EBB9"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/offer",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "38:8B:59:8C:FF:64"
+        },
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 224.8,
+        "error": null,
+        "endpoint": "/setup/offer",
+        "port": 18008,
+        "candidate_name": "mac_address",
+        "candidate_value": "38:8B:59:8C:FF:64"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/offer",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "0000"
+        },
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 204.7,
+        "error": null,
+        "endpoint": "/setup/offer",
+        "port": 18008,
+        "candidate_name": "literal_0000",
+        "candidate_value": "0000"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/offer",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "a6e919ab-409d-c798-3d50-60497be58234"
+        },
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 210.1,
+        "error": null,
+        "endpoint": "/setup/offer",
+        "port": 18008,
+        "candidate_name": "ssdp_udn",
+        "candidate_value": "a6e919ab-409d-c798-3d50-60497be58234"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/bluetooth/status",
+        "method": "GET",
+        "request_headers": {},
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 445.3,
+        "error": null,
+        "endpoint": "/setup/bluetooth/status",
+        "port": 18443,
+        "candidate_name": "no_header",
+        "candidate_value": null
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/bluetooth/status",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "EFA135F6DDA34E012169C3368634EBB9"
+        },
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 469.5,
+        "error": null,
+        "endpoint": "/setup/bluetooth/status",
+        "port": 18443,
+        "candidate_name": "cloud_device_id",
+        "candidate_value": "EFA135F6DDA34E012169C3368634EBB9"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/bluetooth/status",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "38:8B:59:8C:FF:64"
+        },
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 436.8,
+        "error": null,
+        "endpoint": "/setup/bluetooth/status",
+        "port": 18443,
+        "candidate_name": "mac_address",
+        "candidate_value": "38:8B:59:8C:FF:64"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/bluetooth/status",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "0000"
+        },
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 478.1,
+        "error": null,
+        "endpoint": "/setup/bluetooth/status",
+        "port": 18443,
+        "candidate_name": "literal_0000",
+        "candidate_value": "0000"
+      },
+      {
+        "url": "https://127.0.0.1:18443/setup/bluetooth/status",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "a6e919ab-409d-c798-3d50-60497be58234"
+        },
+        "request_body": null,
+        "status": 401,
+        "reason": "Unauthorized",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 685.1,
+        "error": null,
+        "endpoint": "/setup/bluetooth/status",
+        "port": 18443,
+        "candidate_name": "ssdp_udn",
+        "candidate_value": "a6e919ab-409d-c798-3d50-60497be58234"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/bluetooth/status",
+        "method": "GET",
+        "request_headers": {},
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 204.6,
+        "error": null,
+        "endpoint": "/setup/bluetooth/status",
+        "port": 18008,
+        "candidate_name": "no_header",
+        "candidate_value": null
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/bluetooth/status",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "EFA135F6DDA34E012169C3368634EBB9"
+        },
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 204.9,
+        "error": null,
+        "endpoint": "/setup/bluetooth/status",
+        "port": 18008,
+        "candidate_name": "cloud_device_id",
+        "candidate_value": "EFA135F6DDA34E012169C3368634EBB9"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/bluetooth/status",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "38:8B:59:8C:FF:64"
+        },
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 210.0,
+        "error": null,
+        "endpoint": "/setup/bluetooth/status",
+        "port": 18008,
+        "candidate_name": "mac_address",
+        "candidate_value": "38:8B:59:8C:FF:64"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/bluetooth/status",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "0000"
+        },
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 210.3,
+        "error": null,
+        "endpoint": "/setup/bluetooth/status",
+        "port": 18008,
+        "candidate_name": "literal_0000",
+        "candidate_value": "0000"
+      },
+      {
+        "url": "http://127.0.0.1:18008/setup/bluetooth/status",
+        "method": "GET",
+        "request_headers": {
+          "Cast-Local-Authorization-Token": "a6e919ab-409d-c798-3d50-60497be58234"
+        },
+        "request_body": null,
+        "status": 403,
+        "reason": "Forbidden",
+        "response_headers": {
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Cache-Control": "no-cache",
+          "Content-Length": "0"
+        },
+        "body_len": 0,
+        "body": "",
+        "elapsed_ms": 194.4,
+        "error": null,
+        "endpoint": "/setup/bluetooth/status",
+        "port": 18008,
+        "candidate_name": "ssdp_udn",
+        "candidate_value": "a6e919ab-409d-c798-3d50-60497be58234"
+      }
+    ],
+    "changes_vs_baseline": []
+  }
+}

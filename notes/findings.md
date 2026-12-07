@@ -876,3 +876,7 @@ Batched via `scripts/step2_probe.py` against `Pineapple` (`127.0.0.1:18008` HTTP
 Tested GET requests to `/setup/scan_results`, `/setup/configured_networks`, `/setup/offer`, and `/setup/bluetooth/status` on `:18443` and `:18008` with `Cast-Local-Authorization-Token` set to `cloud_device_id` (`EFA135F6DDA34E012169C3368634EBB9`), `mac_address` (`38:8B:59:8C:FF:64`), `"0000"`, and `ssdp_udn` (`a6e919ab-409d-c798-3d50-60497be58234`):
 
 - **Result (`0` changes vs no-header baseline):** All 40 requests returned identical responses—`401` (`0 B`) on `:18443` and `403` (`0 B`) on `:18008`. None of the unauthenticated `eureka_info` identifiers or `"0000"` satisfy `device_info.local_authorization_token_hash`.
+
+### F35. Step 4 raw probe evidence archive (`step2-post-probe.json`)
+
+Archived the complete batched output from `scripts/step2_probe.py` (30 POST probes + 2 reachability checks, full `:18443/setup/eureka_info` capture with 185 flattened paths and 22 flagged items, and 40 `Cast-Local-Authorization-Token` GET probes) to `notes/evidence/step2-post-probe.json`.
