@@ -19,3 +19,9 @@ Fixed verified runtime bugs in both `reconstruction/agent/` and `googlehomemini/
 - Fixed `--host <ip>` CLI parsing in [scripts/get-build-info.sh](../scripts/get-build-info.sh) (mirrored in `googlehomemini/scripts/get-build-info.sh`).
 - Added unit tests in [tests/test_agent.py](../tests/test_agent.py) and [tests/test_tooling.py](../tests/test_tooling.py) covering `MCPPool`, `llm.respond`, `tts` WAV/HTTP delivery, `voice_loop` VAD & callback overflow, `scripts/nand-decode.py`, and `scripts/decode_gatt.py`.
 - Verification run (`python3 -m unittest discover -s tests -v`): **8/8 tests passed**.
+
+## 4. Live Tunnel Identification & Probing (2026-12-07)
+- **Reachability unblocked:** Documented the active SSH tunnel (`18008/18443/18009` → `192.168.9.95` `Pineapple`; `28008/28443/28009` → `192.168.9.96` `Peter`, via `tkiethuynh@100.84.120.27`) and remaining one-way callback constraints in [notes/blockers.md](blockers.md).
+- **Target identification (`F28`):** Archived `8008` and `8443` `eureka_info` captures under `notes/evidence/` for both units; proved **both** `Pineapple` (`GB`, 2.4 GHz) and `Peter` (`US`, 5 GHz) are Gen 1 `H0A` (`mushroom`) running `3.78.540761` (designating `Pineapple` as primary target and `Peter` as spare).
+- **Live surface mapping (`F29`–`F31`):** Mapped HTTP `:8008` vs HTTPS `:8443` auth boundaries (`401` `Cast-Local-Authorization-Token` vs unauthenticated `eureka_info` and `POST /setup/assistant/check_ready_status`), dual TLS identities (`8443` factory cert vs `8009` ephemeral 48h cert + `tp.deviceauth`), and Cast V2 `RECEIVER_STATUS` / `GET_APP_AVAILABILITY`.
+- **Tooling updates:** Updated [scripts/setup_api.py](../scripts/setup_api.py) and [scripts/get-build-info.sh](../scripts/get-build-info.sh) (mirrored in `googlehomemini/scripts/`) to support tunneled ports (`--port`, `--http-port`, `--https`/`--http`).

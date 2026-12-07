@@ -1,0 +1,198 @@
+{
+  "pineapple": {
+    "tls_8443": {
+      "tls_version": "TLSv1.2",
+      "cipher": "ECDHE-RSA-AES256-GCM-SHA384",
+      "der_len": 979,
+      "sha256": "a7eb0502b424034371a608d17e2630a5fe7ce4ce53daacbab50f596e0093d4ed",
+      "openssl_info": [
+        "subject=C = US, ST = California, L = Mountain View, O = Google Inc, OU = Cast, CN = LV8H0Y FA8FCA51D765",
+        "issuer=C = US, ST = California, L = Mountain View, O = Google Inc, OU = Cast, CN = Chromecast ICA 7 (Audio Assist 2)",
+        "notBefore=Apr  4 22:46:06 2018 GMT",
+        "notAfter=Mar 30 22:46:06 2038 GMT",
+        "serial=4C5638483059",
+        "sha256 Fingerprint=A7:EB:05:02:B4:24:03:43:71:A6:08:D1:7E:26:30:A5:FE:7C:E4:CE:53:DA:AC:BA:B5:0F:59:6E:00:93:D4:ED"
+      ]
+    },
+    "tls_8009": {
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_CHACHA20_POLY1305_SHA256",
+      "der_len": 734,
+      "sha256": "32152e6719699971803cb0fe4a158e3da796e7eecb042fe427addb09192fbd9c",
+      "openssl_info": [
+        "subject=CN = a6e919ab-409d-c798-3d50-60497be58234",
+        "issuer=CN = a6e919ab-409d-c798-3d50-60497be58234",
+        "notBefore=Dec  6 09:34:50 2026 GMT",
+        "notAfter=Dec  8 09:34:50 2026 GMT",
+        "serial=1884A002",
+        "sha256 Fingerprint=32:15:2E:67:19:69:99:71:80:3C:B0:FE:4A:15:8E:3D:A7:96:E7:EE:CB:04:2F:E4:27:AD:DB:09:19:2F:BD:9C"
+      ]
+    },
+    "assistant_check_ready_status": {
+      "status": 200,
+      "body": {
+        "can_enroll": true,
+        "enrollment_state": 0,
+        "error_code": 0,
+        "ready": true,
+        "retryable": true
+      }
+    },
+    "cast_v2": {
+      "deviceauth_response_bytes": 6131,
+      "messages": [
+        {
+          "requestId": 1,
+          "status": {
+            "applications": [
+              {
+                "appId": "89EA58C1",
+                "appType": "WEB",
+                "displayName": "Bluetooth Audio",
+                "iconUrl": "",
+                "isIdleScreen": false,
+                "launchedFromCloud": false,
+                "namespaces": [
+                  {
+                    "name": "urn:x-cast:com.google.cast.media"
+                  }
+                ],
+                "senderConnected": false,
+                "sessionId": "61b673ec-5540-44f4-9de0-2d8708013509",
+                "statusText": "Bluetooth Audio",
+                "transportId": "61b673ec-5540-44f4-9de0-2d8708013509",
+                "universalAppId": "89EA58C1"
+              }
+            ],
+            "userEq": {
+              "high_shelf": {
+                "frequency": 4500.0,
+                "gain_db": 0.0,
+                "quality": 0.707
+              },
+              "low_shelf": {
+                "frequency": 150.0,
+                "gain_db": 0.0,
+                "quality": 0.707
+              },
+              "max_peaking_eqs": 0,
+              "peaking_eqs": []
+            },
+            "version": 2,
+            "volume": {
+              "controlType": "master",
+              "level": 0.492900013923645,
+              "muted": false,
+              "stepInterval": 0.019999999552965164
+            }
+          },
+          "type": "RECEIVER_STATUS"
+        },
+        {
+          "availability": {
+            "00000000": "APP_UNAVAILABLE",
+            "233637DE": "APP_UNAVAILABLE",
+            "2DB7CC49": "APP_AVAILABLE",
+            "5E81F6DB": "APP_UNAVAILABLE",
+            "B563A89C": "APP_UNAVAILABLE",
+            "CC1AD845": "APP_AVAILABLE",
+            "CC32E753": "APP_AVAILABLE",
+            "DEADBEEF": "APP_UNAVAILABLE",
+            "E8C28D3C": "APP_UNAVAILABLE",
+            "F7FD2183": "APP_UNAVAILABLE"
+          },
+          "requestId": 2,
+          "responseType": "GET_APP_AVAILABILITY"
+        }
+      ]
+    }
+  },
+  "peter": {
+    "tls_8443": {
+      "tls_version": "TLSv1.2",
+      "cipher": "ECDHE-RSA-AES256-GCM-SHA384",
+      "der_len": 979,
+      "sha256": "baa0bd0653aeaeae45a64710b834b3adce82d7c1bdfdcbd3c95efad104f53918",
+      "openssl_info": [
+        "subject=C = US, ST = California, L = Mountain View, O = Google Inc, OU = Cast, CN = LXGLZJ FA8FCA922240",
+        "issuer=C = US, ST = California, L = Mountain View, O = Google Inc, OU = Cast, CN = Chromecast ICA 7 (Audio Assist 2)",
+        "notBefore=Apr  5 00:03:58 2018 GMT",
+        "notAfter=Mar 31 00:03:58 2038 GMT",
+        "serial=4C58474C5A4A",
+        "sha256 Fingerprint=BA:A0:BD:06:53:AE:AE:AE:45:A6:47:10:B8:34:B3:AD:CE:82:D7:C1:BD:FD:CB:D3:C9:5E:FA:D1:04:F5:39:18"
+      ]
+    },
+    "tls_8009": {
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_CHACHA20_POLY1305_SHA256",
+      "der_len": 734,
+      "sha256": "4bc0e969b57becd3946359380f98a29b6a076b71a62ea4f01cf0fc1097a2eebd",
+      "openssl_info": [
+        "subject=CN = e816af37-4340-7b04-70c3-5063007490b7",
+        "issuer=CN = e816af37-4340-7b04-70c3-5063007490b7",
+        "notBefore=Dec  6 08:07:01 2026 GMT",
+        "notAfter=Dec  8 08:07:01 2026 GMT",
+        "serial=18848B6D",
+        "sha256 Fingerprint=4B:C0:E9:69:B5:7B:EC:D3:94:63:59:38:0F:98:A2:9B:6A:07:6B:71:A6:2E:A4:F0:1C:F0:FC:10:97:A2:EE:BD"
+      ]
+    },
+    "assistant_check_ready_status": {
+      "status": 200,
+      "body": {
+        "can_enroll": true,
+        "enrollment_state": 0,
+        "error_code": 0,
+        "ready": true,
+        "retryable": true
+      }
+    },
+    "cast_v2": {
+      "deviceauth_response_bytes": 6131,
+      "messages": [
+        {
+          "requestId": 1,
+          "status": {
+            "userEq": {
+              "high_shelf": {
+                "frequency": 4500.0,
+                "gain_db": 0.0,
+                "quality": 0.707
+              },
+              "low_shelf": {
+                "frequency": 150.0,
+                "gain_db": 0.0,
+                "quality": 0.707
+              },
+              "max_peaking_eqs": 0,
+              "peaking_eqs": []
+            },
+            "version": 2,
+            "volume": {
+              "controlType": "master",
+              "level": 0.0666000097990036,
+              "muted": false,
+              "stepInterval": 0.019999999552965164
+            }
+          },
+          "type": "RECEIVER_STATUS"
+        },
+        {
+          "availability": {
+            "00000000": "APP_UNAVAILABLE",
+            "233637DE": "APP_UNAVAILABLE",
+            "2DB7CC49": "APP_AVAILABLE",
+            "5E81F6DB": "APP_UNAVAILABLE",
+            "B563A89C": "APP_UNAVAILABLE",
+            "CC1AD845": "APP_AVAILABLE",
+            "CC32E753": "APP_AVAILABLE",
+            "DEADBEEF": "APP_UNAVAILABLE",
+            "E8C28D3C": "APP_UNAVAILABLE",
+            "F7FD2183": "APP_UNAVAILABLE"
+          },
+          "requestId": 2,
+          "responseType": "GET_APP_AVAILABILITY"
+        }
+      ]
+    }
+  }
+}

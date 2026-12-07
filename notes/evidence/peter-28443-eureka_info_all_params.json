@@ -1,0 +1,215 @@
+{
+  "aogh": {
+    "aogh_api_version": "3"
+  },
+  "audio": {
+    "digital": false
+  },
+  "build_info": {
+    "build_type": 2,
+    "cast_build_revision": "3.78.540761",
+    "cast_control_version": 1,
+    "preview_channel_state": 0,
+    "release_track": "stable-channel",
+    "system_build_number": "540761"
+  },
+  "detail": {
+    "icon_list": [
+      {
+        "depth": 32,
+        "height": 55,
+        "mimetype": "image/png",
+        "url": "/setup/icon.png",
+        "width": 98
+      }
+    ],
+    "locale": {
+      "display_string": "English (United States)"
+    },
+    "timezone": {
+      "display_string": "Indochina Time (Ho Chi Minh)",
+      "offset": 420
+    }
+  },
+  "device_info": {
+    "4k_blocked": 0,
+    "capabilities": {
+      "aogh_supported": true,
+      "assistant_supported": true,
+      "audio_hdr_supported": false,
+      "audio_surround_mode_supported": false,
+      "ble_supported": true,
+      "bluetooth_audio_sink_supported": true,
+      "bluetooth_audio_source_supported": true,
+      "bluetooth_supported": true,
+      "cloud_groups_supported": true,
+      "cloudcast_supported": true,
+      "content_filters_supported": true,
+      "disable_google_dns_supported": true,
+      "display_supported": false,
+      "fdr_supported": false,
+      "hdmi_prefer_50hz_supported": false,
+      "hdmi_prefer_high_fps_supported": false,
+      "hotspot_supported": true,
+      "https_setup_supported": true,
+      "input_management_supported": true,
+      "keep_hotspot_until_connected_supported": true,
+      "multi_user_supported": true,
+      "multichannel_group_supported": true,
+      "multiplexed_connections_supported": true,
+      "multizone_supported": true,
+      "night_mode_supported": true,
+      "night_mode_supported_v2": true,
+      "opencast_supported": false,
+      "preview_channel_supported": true,
+      "reboot_supported": true,
+      "remote_ducking_supported": true,
+      "renaming_supported": true,
+      "set_network_supported": true,
+      "setup_supported": true,
+      "sleep_mode_supported": true,
+      "stats_supported": true,
+      "system_sound_effects_supported": false,
+      "ui_flipping_supported": true,
+      "user_eq_supported": true,
+      "wifi_auto_save_supported": true,
+      "wifi_regulatory_domain_locked": true,
+      "wifi_supported": true
+    },
+    "cloud_device_id": "CC0D6C207E8AA914C37867DE93239E9F",
+    "color": "ANTHRACITE",
+    "factory_country_code": "US",
+    "hotspot_bssid": "FA:8F:CA:92:22:40",
+    "local_authorization_token_hash": "79NAfu2Xiv7VkLlpTgYGslbI2NhNGSGlaYp1tM37Utk=",
+    "mac_address": "7C:2E:BD:0C:2E:D5",
+    "manufacturer": "Google Inc.",
+    "model_name": "Google Home Mini",
+    "product_name": "mushroom",
+    "public_key": "MIIBCgKCAQEAz0RnLsGzsW+J4z33Put/sEjBhL/HQ8J2ppSvr+zKowpVsykqTARsGKj6SOWbDGKGAiT/AAcEej4o/Lmo/JQI0otJyvupiQ1xqd+oGmAz2ZRqPO7pdu04CO3SVJ7I9wbDCXXiq76jQ0nbbxspbFoxmyD8VzDit1zjqim4FpD7ZaH9i/RBDapUMMe0aRnee/MUbLhtybzieqze7Ct4bVQleNKyea3u7pphxaXBqd0P/nTkjheS2o2GCev/Ynhh0q2S4AC9s4i4kN3tm0HgthznL4s2GpXKPM2eMq82sXPZH/6w7SFdrHwtK6D7gWQSHX9n3yCVRjn2jRuUvYXM3/MXCwIDAQAB",
+    "ssdp_udn": "e816af37-4340-7b04-70c3-5063007490b7",
+    "uptime": 23749.45788,
+    "weave_device_id": ""
+  },
+  "multizone": {
+    "audio_output_delay": 0.0,
+    "audio_output_delay_hdmi": 0.0,
+    "audio_output_delay_oem": 0.0,
+    "dynamic_groups": [],
+    "groups": [
+      {
+        "channel_selection": "",
+        "created_by_cloud": false,
+        "elected_leader": "192.168.9.95:10001",
+        "leader": "",
+        "multichannel_group": false,
+        "name": "Them",
+        "uuid": "3ee0f09b-7d72-4b5b-b66c-4baa45325981"
+      }
+    ],
+    "max_static_groups": 100,
+    "multichannel_status": 0
+  },
+  "net": {
+    "ethernet_connected": false,
+    "ip_address": "192.168.9.96",
+    "online": true
+  },
+  "night_mode_params": {
+    "device_override_do_not_disturb": 0,
+    "do_not_disturb": false,
+    "enabled": true,
+    "led_brightness": 1.0,
+    "volume": 0.14000000059604645,
+    "windows": [
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "length_hours": 8.0,
+        "start_hour": 22.0
+      }
+    ]
+  },
+  "opt_in": {
+    "audio_hdr": false,
+    "audio_surround_mode": 0,
+    "autoplay_on_signal": true,
+    "cloud_ipc": true,
+    "disable_google_dns": false,
+    "hdmi_prefer_50hz": false,
+    "hdmi_prefer_high_fps": true,
+    "managed_mode": false,
+    "opencast": false,
+    "preview_channel": false,
+    "remote_ducking": true,
+    "stats": false,
+    "ui_flipped": false,
+    "wpa3_support_enabled": false
+  },
+  "proxy": {
+    "mode": "system"
+  },
+  "settings": {
+    "control_notifications": 1,
+    "country_code": "VN",
+    "locale": "en-US",
+    "network_standby": 0,
+    "system_sound_effects": true,
+    "time_format": 2,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "wake_on_cast": 1
+  },
+  "setup": {
+    "qr_ssid_suffix": "",
+    "setup_state": 60,
+    "ssid_suffix": "o",
+    "stats": {
+      "num_check_connectivity": 0,
+      "num_connect_wifi": 0,
+      "num_connected_wifi_not_saved": 0,
+      "num_initial_eureka_info": 0,
+      "num_obtain_ip": 0
+    },
+    "tos_accepted": true
+  },
+  "sign": {
+    "certificate": "-----BEGIN CERTIFICATE-----\nMIIDzzCCAregAwIBAgIGTFhHTFpKMA0GCSqGSIb3DQEBCwUAMIGKMQswCQYDVQQG\nEwJVUzETMBEGA1UECAwKQ2FsaWZvcm5pYTEWMBQGA1UEBwwNTW91bnRhaW4gVmll\ndzETMBEGA1UECgwKR29vZ2xlIEluYzENMAsGA1UECwwEQ2FzdDEqMCgGA1UEAwwh\nQ2hyb21lY2FzdCBJQ0EgNyAoQXVkaW8gQXNzaXN0IDIpMB4XDTE4MDQwNTAwMDM1\nOFoXDTM4MDMzMTAwMDM1OFowfDELMAkGA1UEBhMCVVMxEzARBgNVBAgMCkNhbGlm\nb3JuaWExFjAUBgNVBAcMDU1vdW50YWluIFZpZXcxEzARBgNVBAoMCkdvb2dsZSBJ\nbmMxDTALBgNVBAsMBENhc3QxHDAaBgNVBAMME0xYR0xaSiBGQThGQ0E5MjIyNDAw\nggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCjGeUrOeCVy+ggVbOdmXUv\nJXmBdTuhxL1o+D/L+S68B3IFgEL7RRFvKWiqLW+DSMX+ZV0UUQJhJpmB3dOybxa5\ndGqy+GRAZ3dElaowRdM3Yf2v0QMbXI9WWUgO0fo/7VMmjNJXOcPVuSex28nKQTb1\n3qN2Kxwl610gAs0Ma3kRU5piaDphGTOhaI/sEdnP3gJqQfDjoV5AQqCVtNyYjDMd\nOmXLtikYAFVsz180/ld+YrsazMvyWM+HV2xT3pFAyO+oXQApvfW1lFtU0+Ysagsv\nKiBl58JVTu9PHt8ZCeNDDdZhIH54+5Mz02WxbDInJ3S6ItxEVpsOtthn0c5WDG0H\nAgMBAAGjSDBGMAkGA1UdEwQCMAAwCwYDVR0PBAQDAgeAMBMGA1UdJQQMMAoGCCsG\nAQUFBwMCMBcGA1UdIAQQMA4wDAYKKwYBBAHWeQIFAjANBgkqhkiG9w0BAQsFAAOC\nAQEAmcbvwae0Ijr3oUPD0ztoMdbG6RogSWMlDteqDLRX9Gw57+Qh8MfWc+xKBs40\nZbB8XDqDQTE0h/KZ7GekGfork//3NMUKmv2do+2ULMeGovBO1n2zlbKlP+8E6Ncp\nJlrERJd6ZkQlbuY31jU6RshNr/PemUpBx5eFMQ4OYf5bE4OcxsDIEafOjVl9Q3pu\nYufMKPcNGQmRCZk5zz6b+41c3ODbLDhzvrBeR0Bd2co8V0nrssvH0hLGS1HliSei\n0pb6V2gJpONcK+JgL1tQ7N7rnaYAio7rtGa00I4iXFhAdqhkJatskgF88clSE9zd\nUkZ3LkAhz3muMzEGqypyIhTPvg==\n-----END CERTIFICATE-----\n",
+    "intermediate_certs": [
+      "-----BEGIN CERTIFICATE-----\nMIID9TCCAt2gAwIBAgICAwowDQYJKoZIhvcNAQELBQAwdTELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCkNhbGlmb3JuaWExFjAUBgNVBAcMDU1vdW50YWluIFZpZXcxEzAR\nBgNVBAoMCkdvb2dsZSBJbmMxDTALBgNVBAsMBENhc3QxFTATBgNVBAMMDENhc3Qg\nUm9vdCBDQTAeFw0xNzAxMzExOTExNDVaFw00NzAxMjQxOTExNDVaMIGKMQswCQYD\nVQQGEwJVUzETMBEGA1UECAwKQ2FsaWZvcm5pYTEWMBQGA1UEBwwNTW91bnRhaW4g\nVmlldzETMBEGA1UECgwKR29vZ2xlIEluYzENMAsGA1UECwwEQ2FzdDEqMCgGA1UE\nAwwhQ2hyb21lY2FzdCBJQ0EgNyAoQXVkaW8gQXNzaXN0IDIpMIIBIjANBgkqhkiG\n9w0BAQEFAAOCAQ8AMIIBCgKCAQEArO1k1KMsKSHSDov+FdABQ0G0uL0KJKTt4LEo\nkj1QiKqCDx3Tx3cahDpX+Bhs/knlfFJiILCKE1VruizCQbRN0xX+lp6PB+Uuf58J\nKgwrTL8m99N4ty9ZcmcCBgeCqvH4T3Jgx1EEMWkWnY6++aytlADGSaP+PGKDybkk\nrh0Z4awlz40rzt5jBO8mJDxA9kfgfBGLsJJq4Yus38spPe/VUuFtZiQoo8omuGUi\ngJVvYp+oooxviINuy54DqMGMv/tE1pUs9Vu3Ji2PDLPzpKa8TM1WPatXVRC4ywhd\nMOuJVgSDWVmQyI/Y3fOF3qmeRyZisXBuu73YfFIlidYu1A8r+wIDAQABo3kwdzAP\nBgNVHRMECDAGAQH/AgEAMB0GA1UdDgQWBBQdMmTYcYTJBg3EeEfYjUoOiu5u+DAf\nBgNVHSMEGDAWgBR8mh5933lUvNfMXsqZhkV5ZXQoGTALBgNVHQ8EBAMCAQYwFwYD\nVR0gBBAwDjAMBgorBgEEAdZ5AgUCMA0GCSqGSIb3DQEBCwUAA4IBAQB99aHj+IRc\nw9aKyj4/L0nEB2Ggy3BDMzIDfYlA92pobo7rjfNRx5Tfvf97s62KONJkS6c3Pmaw\noHSRMVo5aD/qx0akfjdar4snATblqfOTz1/s71FSSvywP0U/BOoWVo1tlNTInkrc\nzCZGwJa3gkRDCFRCCw/yPCVRumQAtZvF+dwBtOztjgcuiobfjlI9F0VgFPPbNE2p\nHFxKaIFA/+iCtjEBMndmDwBrQ7SPvSNjwMFWLHFmvP/6T1XjyuLDwV0sp4sd3WKo\nCNYDrHeGxvB8tUTVmKXv4Tqe5Cv23csgcQRglMSrKg8hkAp/p0kBdAvGenytfziw\n4nirBMgGK/sg\n-----END CERTIFICATE-----\n"
+    ],
+    "nonce": "kThyBBxBITJdEFog",
+    "signed_data": "RafuSHnjC8E+IjQL2agB4r6zJHn5PerGrD7CfIPWlKwenNigs/JVScdX4un6R35sR2ipo89bHmi/aRNJX6pORxj1CfSKOB44WM0onf+9OpVEJLVJAf9bXtjVrgkHZaxUk3fvMgl3ZujGKlMmObvbaCNvQu33z0PJt2Assh3RM4zbBbDvMtFopvCbk7G0JJlCEtu4C+1I42QwBX2xvvE2szz55jL28p03mXX/nv0zXIjJBCjvY/Gy9nFdrCpRJchjTkrhXRRQegKM41GgGEJHJ4oNntcGYGcSoUZqTm8smD11MCb93LHnPuOt4bkCvPeXgW5yhKFIhdbt5EK0Ri15Bw==",
+    "signed_data2": "MWQ0khcmRjDNglWsOeSROPdEQa0QnnfqT82ZA6Y1Z/8hyMGgfjyVaspzhUem99lUyg7jEfjMMPm8Jvl6e2irgrB9shHnC1+GnYtynSAsEq67SgENwZ4nZXQQor8dZlWhKcaukCgZsKdmsIU1uatpGomsGX7nNWEzhFi60JvB8hNZTs+0qEpqwmn/fUq/pBqVFo5jiXkLXVjbpH0Hbz7TXsjF3quLcGsMEXIKYFVdukPifnZcxEcNvVkv/72aZchoGymP2XPXcrcd0tMAeBgK70Cx1S91FTv6Cr0ZNoK2U34z1iPowjF1q4ah3boMOt/JGPJIh+mRUFhnmESGxDtdJQ=="
+  },
+  "user_eq": {
+    "high_shelf": {
+      "frequency": 4500.0,
+      "gain_db": 0.0,
+      "quality": 0.707
+    },
+    "low_shelf": {
+      "frequency": 150.0,
+      "gain_db": 0.0,
+      "quality": 0.707
+    },
+    "max_peaking_eqs": 0,
+    "peaking_eqs": []
+  },
+  "version": 13,
+  "wifi": {
+    "bssid": "3c:7c:3f:69:d2:6c",
+    "has_changes": false,
+    "noise_level": -89,
+    "signal_level": -19,
+    "ssid": "Kiet",
+    "wpa_configured": true,
+    "wpa_id": 0,
+    "wpa_state": 10
+  }
+}

@@ -786,3 +786,72 @@ available to an arbitrary Cast receiver for further attack surface research.
   embedded Cast `3.78.540761` builds may backport patches while keeping a `.0` UA
   string; without `cast_shell` binary extraction, patch status on `3.78.540761` is
   unverified.
+
+---
+
+## Live tunnel verification & target identification (2026-12-07)
+
+> Two provisioned Google Home Minis on home LAN `192.168.9.0/24` were probed live via
+> SSH port-forwarding from `oracle` (`127.0.0.1:18008/18443/18009` → `192.168.9.95`
+> `Pineapple`; `127.0.0.1:28008/28443/28009` → `192.168.9.96` `Peter`; see
+> `notes/blockers.md`). All raw captures are archived under `notes/evidence/`.
+
+### F28. Target identification verdict — **BOTH `Pineapple` (.95) and `Peter` (.96) are Gen 1 `H0A` (`mushroom`)**
+
+Contrary to the initial hypothesis that Gen 1 `mushroom` only supports 2.4 GHz (which
+would have ruled out 5 GHz `Peter`), full `eureka_info` queries over HTTPS `:8443`
+(`notes/evidence/pineapple-18443-eureka_info_full.json`,
+`notes/evidence/peter-28443-eureka_info_full.json`) prove **both** units are Gen 1
+Google Home Minis (`product_name: "mushroom"`, `model_name: "Google Home Mini"`),
+demonstrating that `H0A` supports both 2.4 GHz and 5 GHz Wi-Fi.
+
+| Trait | `Pineapple` (`192.168.9.95`, `18xxx`) | `Peter` (`192.168.9.96`, `28xxx`) | Earlier unprovisioned unit (`E1`/`E3`, 2026-10-26) |
+| --- | --- | --- | --- |
+| `product_name` / `model_name` | **`mushroom`** / **`Google Home Mini`** | **`mushroom`** / **`Google Home Mini`** | `mushroom` / `Google Home Mini` |
+| `mac_address` | `38:8B:59:8C:FF:64` | `7C:2E:BD:0C:2E:D5` | `44:07:0B:D2:6F:36` |
+| `hotspot_bssid` | `FA:8F:CA:51:D7:65` | `FA:8F:CA:92:22:40` | `FA:8F:CA:35:5C:46` |
+| `cloud_device_id` | `EFA135F6DDA34E012169C3368634EBB9` | `CC0D6C207E8AA914C37867DE93239E9F` | `009CCF5F2B42B8E54BD50F2BB713692D` |
+| `ssdp_udn` | `a6e919ab-409d-c798-3d50-60497be58234` | `e816af37-4340-7b04-70c3-5063007490b7` | `ad8442f8-f004-f4f4-44cb-ac11eb2d26f6` |
+| `cast_build_revision` / `build_version` | `3.78.540761` / `540761` | `3.78.540761` / `540761` | `3.75.468362` / `468362` (at capture) |
+| `factory_country_code` | `GB` | `US` (`wifi_regulatory_domain_locked: true`) | `FR` |
+| Wi-Fi BSSID / band | `3c:7c:3f:69:d2:68` (2.4 GHz, `-41 dBm`) | `3c:7c:3f:69:d2:6c` (5 GHz, `-19 dBm`) | Unprovisioned (`wpa_configured: false`) |
+| Device cert CN / `notBefore` | `LV8H0Y FA8FCA51D765` / `2018-04-04T22:46:06Z` | `LXGLZJ FA8FCA922240` / `2018-04-05T00:03:58Z` | `L39IRU ...` / `2018-09-05` (unarchived) |
+| Multizone `"Them"` (`3ee0f09b-...`) | Elected leader (`self`, `:32220`) | Member (`elected_leader: 192.168.9.95:10001`) | None |
+| Raw `8008` & `8443` captures | `pineapple-18008-eureka_info.json`, `pineapple-18443-eureka_info_all_params.json` | `peter-28008-eureka_info.json`, `peter-28443-eureka_info_all_params.json` | `evidence/20261026-133839-*` |
+
+**Verdict:**
+- **Both `Pineapple` and `Peter` are valid Gen 1 `H0A` (`mushroom`) targets** running `3.78.540761`, and both are distinct hardware units from the original `FR` unit (`44:07:0B:D2:6F:36`).
+- **`Pineapple` (`192.168.9.95`, `18008/18443/18009`)** is selected as the **primary target** (2.4 GHz, `GB` unit without `wifi_regulatory_domain_locked`, elected multizone leader), while **`Peter` (`192.168.9.96`, `28008/28443/28009`)** provides an identical-firmware Gen 1 `mushroom` spare (useful when `Pineapple` is playing `Bluetooth Audio`).
+
+### F29. `3.78.540761` HTTP (`:8008`) vs HTTPS (`:8443`) setup API & auth boundary
+
+Probed read-only across `18008`/`28008` and `18443`/`28443` (`notes/evidence/pineapple-18008-setup-api.json`, `peter-28008-setup-api.json`, `pineapple-18443-setup-api.json`, `peter-28443-setup-api.json`, `tunnel-probe-summary.json`):
+
+1. **HTTP `:8008` strips `options=detail` and `params=...`:** Regardless of query params (`params=details,name,version,mac,build_version,zone,wifi` or `params=build_info,device_info,...`), `:8008/setup/eureka_info` returns only the 1256–1260 B unauthenticated summary (omitting `product_name`, `model_name`, `capabilities`, `sign`, and `local_authorization_token_hash`).
+   - Open on `:8008`: `/setup/eureka_info` (`200`), `/setup/supported_timezones` (`200`, 15209 B), `/setup/icon.png` (`200`, 7921 B).
+   - Blocked (`403`) on `:8008`: `/setup/scan_results`, `/setup/offer`.
+   - Absent (`404`) on `:8008`: DIAL endpoints (`/ssdp/device-desc.xml`, `/apps`, `/apps/YouTube`, `/apps/Netflix`), `/eureka_info`.
+2. **HTTPS `:8443` still serves full `eureka_info` unauthenticated:** `GET /setup/eureka_info?options=detail&params=...` returns `200 OK` (up to 7999 B) with zero authentication for sections `aogh`, `audio`, `build_info`, `detail`, `device_info`, `multizone`, `name`, `net`, `night_mode_params`, `opt_in`, `proxy`, `settings`, `setup`, `sign`, `user_eq`, `version`, and `wifi`.
+   - Unrecognized/ignored `params` on `3.78.540761`: `ota`, `ble`, `bluetooth`, `cast`, `system`, `timezone`, `locale`, `device`, `mac`, `build_version`, `zone`, `details`, `network_info`, `uptime` (all return `{}` alone).
+   - Open `POST` on `:8443` without auth: `POST /setup/assistant/check_ready_status` returns `200` (`{"can_enroll":true,"enrollment_state":0,"error_code":0,"ready":true,"retryable":true}`).
+   - Open `GET` on `:8443`: `/setup/supported_timezones` (`200`, 15209 B), `/setup/supported_locales` (`200`, 3553 B).
+3. **`Cast-Local-Authorization-Token` boundary (`401` on `:8443`):**
+   - `device_info.local_authorization_token_hash` is populated on both units (`cq3g/45so+YLYkwigLS4EpshfFGVnHKPyAihIPqz9w4=` on Pineapple; `79NAfu2Xiv7VkLlpTgYGslbI2NhNGSGlaYp1tM37Utk=` on Peter).
+   - Endpoints returning `401` (with empty body and no `WWW-Authenticate` header) on `:8443`: `/setup/scan_results`, `/setup/configured_networks`, `/setup/offer`, `/setup/bluetooth/status`, `/setup/bluetooth/get_bonded`, `/setup/bluetooth/scan_results`, `/setup/assistant/alarms`.
+   - `405` on GET (POST-only endpoints): `/setup/scan_wifi`, `/setup/get_app_device_id` (`404` on minimal `POST {"app_id":"CC1AD845"}`), `/setup/bluetooth/discovery`, `/setup/assistant/notifications`, `/setup/reboot`, `/setup/set_eureka_info`.
+
+### F30. Dual TLS identity model (`:8443` factory cert vs `:8009` ephemeral Cast cert)
+
+Verified via `notes/evidence/tunnel-probe-summary.json`:
+
+- **Port `8443`:** Serves **TLSv1.2** (`ECDHE-RSA-AES256-GCM-SHA384`) using the permanent 20-year device certificate from `factory_store` (`mtd10`), signed by `Chromecast ICA 7 (Audio Assist 2)` — identical byte-for-byte to `sign.certificate` in `eureka_info` (`CN=LV8H0Y FA8FCA51D765` serial `4C5638483059` on Pineapple; `CN=LXGLZJ FA8FCA922240` serial `4C58474C5A4A` on Peter).
+- **Port `8009`:** Serves **TLSv1.3** (`TLS_CHACHA20_POLY1305_SHA256`) using an ephemeral 48-hour self-signed certificate whose `CN` and `issuer` equal `ssdp_udn` (`a6e919ab-409d-c798-3d50-60497be58234` on Pineapple; `e816af37-4340-7b04-70c3-5063007490b7` on Peter). Hardware identity on `:8009` is instead proven via `urn:x-cast:com.google.cast.tp.deviceauth` (`AuthChallenge {}` → 6131-byte `AuthResponse` carrying the Google ICA chain and signature).
+
+### F31. Cast V2 runtime & app availability (`18009` / `28009`)
+
+Verified silently via `CONNECT` + `GET_STATUS` + `GET_APP_AVAILABILITY` (`notes/evidence/tunnel-probe-summary.json`):
+
+- **`APP_AVAILABLE` (audio receivers):** `CC1AD845` (Default Media Receiver), `2DB7CC49` (YouTube Music), `CC32E753` (Spotify).
+- **`APP_UNAVAILABLE` (video/screen/unknown IDs):** `233637DE` (YouTube), `E8C28D3C` (Backdrop), `5E81F6DB`, `B563A89C`, `F7FD2183`, `00000000`, `DEADBEEF`.
+- **Live session state:** `Pineapple` (`18009`) was observed in an active `Bluetooth Audio` session (`appId: 89EA58C1`, `appType: WEB`, `INPUT_STATUS` active=`bluetooth`) and acts as leader for multizone group `"Them"` (`3ee0f09b-7d72-4b5b-b66c-4baa45325981`, `cast_port: 32220`). `Peter` (`28009`) was idle (`userEq` + `volume` only).
+- **Tooling fix:** `scripts/setup_api.py` and `scripts/get-build-info.sh` (mirrored in `googlehomemini/scripts/`) were updated so tunneled HTTPS/HTTP ports (`18443`/`28443`, `18008`/`28008`) work without hardcoding `:8443`/`:8008`.

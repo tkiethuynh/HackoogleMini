@@ -2,12 +2,24 @@
 
 Recorded blockers encountered while verifying and advancing the project on this host (`oracle`, `10.0.0.207`).
 
-## 1. Physical Device & LAN Unreachable from Current Environment
-- **Blocked items:** Live verification of `192.168.1.29` (`F19`–`F26`), Cast port `8009` / HTTP `8008` probing (`scripts/get-build-info.sh`, `scripts/cast_scan.py`), OTA check-in capture (`scripts/fetch-ota-payload.sh`, `scripts/lab-ap.sh`), `dash_media_fuzz.py`, `launch_unknown_appid.py`, and BLE/Setup-AP re-testing (`scripts/ble_dump.py`, `scripts/join-setup-ap.sh`).
-- **Observed cause:**
-  - This workspace is running on a remote cloud VM (`oracle`, interface `enp0s6` `10.0.0.207/24`), not on the target home LAN (`192.168.1.0/24` / `Livebox-C5C0`).
-  - `socket.connect_ex(('192.168.1.29', 8009))` fails (code `11`, unreachable/timeout).
-  - No Wi-Fi (`iw`, `nmcli`) or Bluetooth (`bluetoothctl`) hardware/utilities exist on this host.
+## 1. Physical Device & LAN Unreachable from Current Environment — **RESOLVED (SSH Tunnel, 2026-12-07)**
+- **Previous block:** `192.168.1.29` (`F19`–`F26`) was unreachable from `oracle` (`10.0.0.207/24`).
+- **Resolution:** Devices are now on home LAN `192.168.9.0/24` (router `192.168.9.1`) and reachable from `oracle` via a persistent SSH port-forward tunnel through Tailscale jump host `tkiethuynh@100.84.120.27`:
+  - **Pineapple** (`192.168.9.95`, MAC `38:8B:59:8C:FF:64`, 2.4 GHz): `127.0.0.1:18008` → `8008` (HTTP), `127.0.0.1:18443` → `8443` (HTTPS), `127.0.0.1:18009` → `8009` (Cast V2 TLS).
+  - **Peter** (`192.168.9.96`, MAC `7C:2E:BD:0C:2E:D5`, 5 GHz): `127.0.0.1:28008` → `8008` (HTTP), `127.0.0.1:28443` → `8443` (HTTPS), `127.0.0.1:28009` → `8009` (Cast V2 TLS).
+  - Also on LAN: Chromecast at `192.168.9.100` (not forwarded in current tunnel).
+- **Command to recreate the tunnel from `oracle`:**
+  ```bash
+  ssh -f -N -o BatchMode=yes -o ExitOnForwardFailure=yes \
+    -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
+    -L 18008:192.168.9.95:8008 -L 18443:192.168.9.95:8443 -L 18009:192.168.9.95:8009 \
+    -L 28008:192.168.9.96:8008 -L 28443:192.168.9.96:8443 -L 28009:192.168.9.96:8009 \
+    tkiethuynh@100.84.120.27
+  ```
+- **Remaining tunnel/environment constraints:**
+  - **One-way forwarding (`-L` only):** `oracle` can initiate connections to `:8008`/`:8443`/`:8009`, but the Minis cannot initiate HTTP/HTTPS callbacks back to `oracle` without either an `-R` reverse forward on `100.84.120.27` (with LAN bind) or running `exfil_server.py` / `dash_media_fuzz.py` / `fetch-ota-payload.sh` directly on the LAN jump host (`100.84.120.27`).
+  - **Local auth gate on `:8443` (`401`):** Sensitive setup endpoints (`/setup/scan_results`, `/setup/configured_networks`, `/setup/offer`, `/setup/bluetooth/get_bonded`, `/setup/bluetooth/scan_results`, `/setup/bluetooth/status`, `/setup/assistant/alarms`) require a `Cast-Local-Authorization-Token` matching `device_info.local_authorization_token_hash`.
+  - **Provisioned state & host hardware:** Both units are provisioned (`wpa_configured: true`, `setup_state: 60`), so the unprovisioned BLE/Open-AP surface is closed, and `oracle` still has no local Wi-Fi/BLE hardware (`iw`, `nmcli`, `bluetoothctl`).
 
 ## 2. Missing Firmware Image and Physical NAND Dump
 - **Blocked items:** Static binary analysis of `cast_shell` (`scripts/fw-analyze.sh`, `scripts/ghidra-headless.sh`), kernel version/kallsyms verification (`scripts/find_kernel_sym.py`), YAFFS2 `cache` (`mtd8`) verification (`Piste 2`), and `postbootloader` binary inspection.

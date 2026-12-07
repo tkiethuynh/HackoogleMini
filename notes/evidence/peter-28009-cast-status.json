@@ -1,0 +1,40 @@
+[
+  {
+    "requestId": 1,
+    "status": {
+      "userEq": {
+        "high_shelf": {
+          "frequency": 4500.0,
+          "gain_db": 0.0,
+          "quality": 0.707
+        },
+        "low_shelf": {
+          "frequency": 150.0,
+          "gain_db": 0.0,
+          "quality": 0.707
+        },
+        "max_peaking_eqs": 0,
+        "peaking_eqs": []
+      },
+      "version": 2,
+      "volume": {
+        "controlType": "master",
+        "level": 0.0666000097990036,
+        "muted": false,
+        "stepInterval": 0.019999999552965164
+      }
+    },
+    "type": "RECEIVER_STATUS"
+  },
+  {
+    "availability": {
+      "00000000": "APP_UNAVAILABLE",
+      "233637DE": "APP_UNAVAILABLE",
+      "CC1AD845": "APP_AVAILABLE",
+      "DEADBEEF": "APP_UNAVAILABLE",
+      "E8C28D3C": "APP_UNAVAILABLE"
+    },
+    "requestId": 2,
+    "responseType": "GET_APP_AVAILABILITY"
+  }
+]

@@ -68,10 +68,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", required=True)
     ap.add_argument("--port", type=int, default=8443)
+    scheme_grp = ap.add_mutually_exclusive_group()
+    scheme_grp.add_argument("--https", action="store_true", help="force HTTPS")
+    scheme_grp.add_argument("--http", action="store_true", help="force HTTP")
     ap.add_argument("--out")
     args = ap.parse_args()
 
-    scheme = "https" if args.port == 8443 else "http"
+    if args.https:
+        scheme = "https"
+    elif args.http:
+        scheme = "http"
+    else:
+        scheme = "https" if (args.port == 8443 or str(args.port).endswith("443")) else "http"
     base = f"{scheme}://{args.host}:{args.port}"
     print(f"# probing {base} (GET only)")
 
