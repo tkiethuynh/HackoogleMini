@@ -26,6 +26,10 @@ Research and implement replacing Google Assistant on a Google Home Mini Gen 1 (`
    - Package contains: `system.img` (SquashFS 4.0, 90.3 MB, `cast_shell` Chrome/92.0.4515.0 ARMv7), `boot.img` (Linux 3.8.13+ ARM zImage, YAFFS2), `bootloader.joplin-b4`, `post-bootloader.joplin-b4`, `tz_en.joplin-b4`.
    - Reproducible fetch: `scripts/fetch-fw-378.sh`.
    - Blocked: static binary analysis (`cast_shell` Ghidra, kernel kallsyms, YAFFS2 `cache` on `mtd8`, postbootloader) still requires running analysis scripts on the extracted images or reading the NAND chip directly (no UART/JTAG on H0A).
+5. **Chain D — Root shell via V8 + kernel LPE (`F40` superseded by `F41`, 2026-12-09):**
+   - **CVE-2014-3153/towelroot: CLOSED.** OTA kernel carries both same-futex guards (`futex_requeue` `0xC012C278`); Dirty COW likewise patched. `futex_path_exercised` only proved ordinary Atomics wait/wake; `towelroot` was never executed. Do not revive `work/exploit/towelroot.c`.
+   - **Current best static candidates:** GhostLock `CVE-2026-43499` (present in OTA `remove_waiter` `0xC012E8CC`; PI-futex ops likely allowed in renderer) + V8 renderer RCE (`CVE-2021-30563`/`30588`/`30632+30633`, backport unresolved). Neither demonstrated at runtime; `execve` seccomp deny means cred-LPE alone still ≠ shell.
+   - Live Minis confirmed alive 2026-12-09 via `msi-ubuntu` (Peter/Pineapple `3.78.540761`, CDP `9222` closed while receiver idle; OTA blocked at router). No root, no shell.
 
 ## Recheck & Progress Notes
 - See [notes/recheck.md](recheck.md) for the full audit of confirmations and corrections.

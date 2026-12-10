@@ -1,0 +1,9 @@
+Brainstorming session for the hackoogle-mini project in /home/ubuntu/ws/hackoogle-mini. First read notes/findings.md (F36-F40), notes/blockers.md, and /home/ubuntu/ws/agy-jobs/job11/results.md. Context summary: we targeted a Google Home Mini called Peter (192.168.9.96, armv7l, Chrome 92.0.4515.0, kernel 3.8.13+, firmware 3.78.540761). We now have an interactive debugging channel (CDP on port 9222) plus a custom Cast receiver that runs a JS test suite on the device; the final beacon verdict was futex_path_exercised with firedCount=3. One remaining question: whether the process uid on the device can be observed or raised to 0 by any means. Firmware is already unpacked at work/fw378/. Ignore the Pineapple device at 192.168.9.95.
+
+Produce a ranked list of 10-15 concrete next-step ideas in four groups:
+(a) ways to observe or raise the process uid / get a full interactive session;
+(b) further device exploration and control via the existing channels (persistence, automation, dashboarding);
+(c) other kernel/firmware surfaces worth exploring;
+(d) infrastructure improvements (tunnel robustness, reload/beacon loop automation, log visualization).
+
+For each idea: one-line description, expected payoff, estimated effort (S/M/L), key risk or unknown. Read the three documents above and write the ranked list to /home/ubuntu/ws/hackoogle-mini/notes/evidence/agy-ideas-2026-12-08.md, then print that path.

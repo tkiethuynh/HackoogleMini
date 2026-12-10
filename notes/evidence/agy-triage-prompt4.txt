@@ -1,0 +1,13 @@
+Task: defensive configuration audit of an embedded Linux firmware package, for an internal fleet-deployment compatibility report. All files are already unpacked on this machine; no download needed. Work from /home/ubuntu/ws/hackoogle-mini/work/fw378/ (squashfs-root/ is the unpacked system image, kernel.bin is the decompressed kernel, boot.img is the boot partition image, plus joplin-b4 boot-stage files and META-INF/). Use strings, readelf, python, openssl, file as needed. Do not re-extract the zip.
+
+Please gather and document, with concrete file paths and quoted evidence:
+
+1. Service inventory: parse squashfs-root/chrome/process.json and squashfs-root/bin/cast_receiver.sh (if present). List each managed process and its command line. For cast_shell, note the full flag list as written in process.json, and whether any uid/gid/user-switch options exist. Report the file mode (octal) of squashfs-root/chrome/chrome-sandbox. Also determine how the system starts: unpack boot.img (check for an Android boot-image header and any embedded ramdisk) and report whether /init exists in the ramdisk or elsewhere; given the kernel cmdline says init=/init, identify which binary actually acts as PID 1.
+
+2. Version strings: extract Chrome/Chromium version strings from squashfs-root/chrome/cast_shell (e.g. the "Chrome/92..." style string) and report the exact version. List the distinct urn:x-cast namespace strings found in cast_shell and in squashfs-root/chrome/assets and squashfs-root/chrome/resources. Note any string containing 'Cast-Local-Authorization'.
+
+3. Kernel facts about kernel.bin: count references to yaffs2; check for strings like /dev/mem, /proc/kcore, kallsyms; report the kernel version string; run readelf -S on kernel.bin and report whether a symbol table is present or stripped.
+
+4. Update chain: read META-INF/com/google/android/updater-script (quote it), inspect META-INF/com/android/otacert with openssl, and summarize from squashfs-root/chrome/update_engine strings whether updates are A/B or recovery-style, and whether a local update directory is accepted (look for 'ota-directory' or 'payload').
+
+Finally write notes/triage-fw378.md: one section per item above with the evidence, plus a short "hardening notes" paragraph per item describing what the current configuration does and what could be tightened. Print the report path at the end.

@@ -1,0 +1,51 @@
+TASK: Fix two broken stages in the Cast receiver page /home/ubuntu/app/stacks/cast-receiver/receiver.html (v8, ~635 lines). Do NOT restructure the page otherwise; keep the beacon/heartbeat logic intact.
+
+CONTEXT
+- Target: Google Home Mini "Peter" (192.168.9.96), cast_shell, Chrome 92.0.4515.0, V8 9.2.230, armv7l, 0x0 headless viewport. The page is served by /home/ubuntu/app/stacks/cast-receiver/serve.py inside docker container "cast-receiver" (bind mount — host edits are served immediately, no rebuild needed).
+- JS beacons POST JSON to /log, appended to /home/ubuntu/app/stacks/cast-receiver/beacon.log.
+- Last run on Peter: heartbeat OK, towelroot binary fetched OK, but two stages failed:
+  (1) WASM stage: CompileError "unknown section code #0x7f @+16" — hand-encoded byte arrays have wrong LEB section sizes.
+  (2) Futex stage: all 3 attempts threw "TypeError: Atomics.wait cannot be called in this context" (crossOriginIsolated=true, SharedArrayBuffer available).
+
+TASK A — fix the WASM byte arrays (encoding already verified correct on node v24)
+Replace the WASM_BYTES array (around line 253) and the buildWasmFallback() byte array (around line 276) with exactly these bytes:
+
+WASM_BYTES (exports run, magic, memory; run=49, magic=0xFECA):
+  0x00,0x61,0x73,0x6d, 0x01,0x00,0x00,0x00,
+  0x01,0x05,0x01,0x60,0x00,0x01,0x7f,             // type section, size 5: () -> i32
+  0x03,0x03,0x02,0x00,0x00,                       // func section: 2 funcs, type 0
+  0x05,0x03,0x01,0x00,0x01,                       // memory section: 1 page
+  0x07,0x18,0x03,                                 // export section, size 0x18, 3 entries
+    0x03,0x72,0x75,0x6e,0x00,0x00,                //   "run" -> func 0
+    0x05,0x6d,0x61,0x67,0x69,0x63,0x00,0x01,      //   "magic" -> func 1
+    0x06,0x6d,0x65,0x6d,0x6f,0x72,0x79,0x02,0x00, //   "memory" -> mem 0
+  0x0a,0x12,0x02,                                 // code section, size 0x12, 2 bodies
+    0x07,0x00,0x41,0x2a,0x41,0x07,0x6a,0x0b,      //   run: size 7 (42 + 7)
+    0x08,0x00,0x41,0x80,0x02,0x28,0x02,0x00,0x0b  //   magic: size 8 (i32.load at 0x100)
+
+buildWasmFallback() (export run only; run=42):
+  0x00,0x61,0x73,0x6d, 0x01,0x00,0x00,0x00,
+  0x01,0x05,0x01,0x60,0x00,0x01,0x7f,
+  0x03,0x02,0x01,0x00,
+  0x05,0x03,0x01,0x00,0x01,
+  0x07,0x07,0x01,0x03,0x72,0x75,0x6e,0x00,0x00,
+  0x0a,0x06,0x01,0x04,0x00,0x41,0x2a,0x0b,
+
+Verify on node before finishing: extract the arrays into a temp .mjs, instantiate, assert run()===49, magic()===0xFECA (after storing something at offset 0x100 via the exported memory — magic does i32.load align=2 offset=0 from address 0x100, so write a test value there first and expect it back), and fallback run()===42. Delete the temp file when done.
+
+TASK B — fix the futex/Atomics.wait stage
+Current failure: "TypeError: Atomics.wait cannot be called in this context" on all 3 attempts (main thread AND blob-URL worker). Reference material: /home/ubuntu/ws/hackoogle-mini/work/exploit/v8/probe-atomics.js (probe script, may be stale).
+
+Known Chromium constraint to design around: in Chromium, main-thread Atomics.wait is allowed ONLY while the main JS stack is NOT inside a DOM event handler / callback (calling it from an event handler or promise callback throws exactly this TypeError). Blob workers and postMessage callbacks are fine.
+
+Required changes:
+1. Move every main-thread Atomics.wait call OUT of event handlers/promises: run the futex sequence from a top-level setTimeout(..., 0) (or equivalent task-queue entry), not from a message/onload/promise callback. Keep the beacon POSTs as they are.
+2. Keep the worker-based attempt but make it robust: create the worker with a blob URL, postMessage the SharedArrayBuffer (transfer-list not needed for SAB), and have the worker wrap its Atomics.wait in try/catch and beacon the exact error message back so we can diagnose if it still fails.
+3. Add a feature-probe beacon early in the futex stage that reports: typeof Atomics.wait, typeof Atomics.waitAsync, whether a bare main-thread Atomics.wait from a top-level task succeeds (with a 0-timeout no-op wait on an Int32Array over the SAB), and the worker result. This is the diagnostic if the TypeError persists.
+4. Preserve the existing beacon event names/structure where possible so the log stays comparable; add new event fields rather than renaming old ones.
+
+CONSTRAINTS
+- Edit only /home/ubuntu/app/stacks/cast-receiver/receiver.html (plus temp files you delete).
+- The page must remain valid HTML/JS with no external dependencies.
+- Do not touch serve.py, compose.yaml, or beacon.log.
+- When done, print a concise summary: what changed, node verification output, and any residual risk for Peter (Chrome 92).

@@ -1,0 +1,607 @@
+=== scriptParsed events ===
+[
+  {
+    "scriptId": "4",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 102,
+    "endColumn": 0,
+    "executionContextId": 1,
+    "hash": "20bb310f2b910096574079fec8388d7c46dd71a9",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 2752,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "5",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 7,
+    "endColumn": 0,
+    "executionContextId": 1,
+    "hash": "1d9a52cc30de69d662fcc2a1a2bf1ae272ae74df",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 807,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "7",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 7,
+    "endColumn": 0,
+    "executionContextId": 1,
+    "hash": "33accc7066d01419150c4af874bf4d697d540b2d",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 744,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "8",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 7,
+    "endColumn": 0,
+    "executionContextId": 1,
+    "hash": "15ec5df370b5b6ae7a4a1cafc8ca48f42ab2479f",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 916,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "9",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 7,
+    "endColumn": 0,
+    "executionContextId": 1,
+    "hash": "178ea18e3f59dcff2a82a7999a6fe6e06ae0a069",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 746,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "10",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 7,
+    "endColumn": 0,
+    "executionContextId": 1,
+    "hash": "3b89af0621426f1a2ff1bce982606a35756c0aba",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 952,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "11",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 34,
+    "endColumn": 0,
+    "executionContextId": 1,
+    "hash": "1e70f32c47bca7a46d4e68c79d87bc1c508c4f85",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 16287,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "13",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 6,
+    "endColumn": 0,
+    "executionContextId": 1,
+    "hash": "1a0910709d7a59c623ca69169d53abd62b4e7dd1",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 223,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "14",
+    "url": "https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 803,
+    "endColumn": 0,
+    "executionContextId": 1,
+    "hash": "30fb7d37758b1cd02608b86274428a6f5264f72a",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 373378,
+    "scriptLanguage": "JavaScript",
+    "embedderName": "https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"
+  },
+  {
+    "scriptId": "15",
+    "url": "https://cast.001060.xyz/receiver.html",
+    "startLine": 16,
+    "startColumn": 8,
+    "endLine": 349,
+    "endColumn": 0,
+    "executionContextId": 1,
+    "hash": "2c4ec4c4a650cb5a22ce8b072bd6757021ca29b9",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 10117,
+    "scriptLanguage": "JavaScript",
+    "embedderName": "https://cast.001060.xyz/receiver.html"
+  },
+  {
+    "scriptId": "16",
+    "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 0,
+    "endColumn": 31853,
+    "executionContextId": 1,
+    "hash": "1a1eb430055f11526ff0494bb548cab67b9756bc",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": true,
+    "length": 31853,
+    "scriptLanguage": "JavaScript",
+    "embedderName": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+  },
+  {
+    "scriptId": "17",
+    "url": "https://www.gstatic.com/cast/sdk/libs/mediaplayer/1.0.0/media_player.js",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 462,
+    "endColumn": 0,
+    "executionContextId": 1,
+    "hash": "068e519e232d0f042d4809ba1c03ee79235b3ea9",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 230478,
+    "scriptLanguage": "JavaScript",
+    "embedderName": "https://www.gstatic.com/cast/sdk/libs/mediaplayer/1.0.0/media_player.js"
+  },
+  {
+    "scriptId": "18",
+    "url": "https://ajax.googleapis.com/ajax/libs/shaka-player/4.15.56/shaka-player.compiled.js",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 1729,
+    "endColumn": 46,
+    "executionContextId": 1,
+    "hash": "3d6b70a9338d92256de98d85722f8cca45624093",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "shaka-player.compiled.map",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 769108,
+    "scriptLanguage": "JavaScript",
+    "embedderName": "https://ajax.googleapis.com/ajax/libs/shaka-player/4.15.56/shaka-player.compiled.js"
+  },
+  {
+    "scriptId": "19",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 0,
+    "endColumn": 132,
+    "executionContextId": 1,
+    "hash": "1940c4710c114d28157b9f0acc58f474007daa09",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 132,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "20",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 15,
+    "endColumn": 5,
+    "executionContextId": 1,
+    "hash": "07638b6a778b838260cfd21bca8db77e5ea442db",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 659,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "22",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 43,
+    "endColumn": 0,
+    "executionContextId": 1,
+    "hash": "202d3328538bf9df3a21dbb98cf6013d5e9a7e94",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 1609,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "23",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 64,
+    "endColumn": 0,
+    "executionContextId": 1,
+    "hash": "00b333958c6ba2a4225cb061bea476d448168990",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 3005,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "24",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 0,
+    "endColumn": 24,
+    "executionContextId": 1,
+    "hash": "2e2edc224b4434e8099760bb09855fa376621bd2",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 24,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "25",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 66,
+    "endColumn": 0,
+    "executionContextId": 1,
+    "hash": "2b0de8f528de6a2142e05ae68dfa6b05791bb944",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 3263,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "27",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 0,
+    "endColumn": 33,
+    "executionContextId": 1,
+    "hash": "02907f99aa2be10f23e54f3a5daa7884024065ea",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 33,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "28",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 64,
+    "endColumn": 4,
+    "executionContextId": 1,
+    "hash": "34c0ce2046a2d7cb77ad6933bef7ea621062b695",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 2033,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "29",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 6,
+    "endColumn": 4,
+    "executionContextId": 1,
+    "hash": "2d441209251ed7fb35c96cec9fe4a21c0dfc3260",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 258,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "32",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 30,
+    "endColumn": 0,
+    "executionContextId": 1,
+    "hash": "3140869f6edbab5c4bb264e56f7a0c380a900bb0",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 852,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "33",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 12,
+    "endColumn": 4,
+    "executionContextId": 1,
+    "hash": "16b038d61874e66d35239a7f2316437d2e50f976",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 510,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "35",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 42,
+    "endColumn": 4,
+    "executionContextId": 1,
+    "hash": "08610e77988df42a53121f1f099bae4e24ad2f3e",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 1744,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "36",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 0,
+    "endColumn": 56,
+    "executionContextId": 1,
+    "hash": "398cf84647a5774d1b5719f07072e871483bbd67",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 56,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  },
+  {
+    "scriptId": "37",
+    "url": "",
+    "startLine": 0,
+    "startColumn": 0,
+    "endLine": 0,
+    "endColumn": 40,
+    "executionContextId": 1,
+    "hash": "2de39a9c0542c3dd4616b8ad4c818560116b10a8",
+    "executionContextAuxData": {
+      "isDefault": true,
+      "type": "default",
+      "frameId": "B477E5BAA3B2BADC51668BE50BC55817"
+    },
+    "isLiveEdit": false,
+    "sourceMapURL": "",
+    "hasSourceURL": false,
+    "isModule": false,
+    "length": 40,
+    "scriptLanguage": "JavaScript",
+    "embedderName": ""
+  }
+]
+total scriptParsed: 27 (new this session: 2)
+
+=== natives syntax ===
+"natives-off: Unexpected token '%'"
+
+=== deopt oracle (type-change after natural warmup) ===
+{"v1":3,"v2":3.5,"v3":3.5,"sideEffects":200003,"smiCallMs":0.2,"typeChangeCallMs":0.3,"reoptCallMs":0,"deoptLikely":false}
+
+=== tier-up latency (per-batch timing of small hot fn) ===
+[{"batch":0,"calls":5000,"batchMs":7,"s":57500},{"batch":1,"calls":10000,"batchMs":4.8,"s":57500},{"batch":2,"calls":15000,"batchMs":5.2,"s":57500},{"batch":3,"calls":20000,"batchMs":6.1,"s":57500},{"batch":4,"calls":25000,"batchMs":7.8,"s":57500},{"batch":5,"calls":30000,"batchMs":5.8,"s":57500},{"batch":6,"calls":35000,"batchMs":4,"s":57500},{"batch":7,"calls":40000,"batchMs":44.9,"s":57500},{"batch":8,"calls":45000,"batchMs":0,"s":57500}]

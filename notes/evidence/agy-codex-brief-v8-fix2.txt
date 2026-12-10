@@ -1,0 +1,28 @@
+TASK: Second fix pass on /home/ubuntu/app/stacks/cast-receiver/receiver.html. The WASM fix from the previous pass WORKS on-device (native_exec: wasmCompiled=true, run=49, magic=0xFECA). The remaining failure is the futex stage. Do not touch the WASM section, heartbeat, regression suite, oracle, or towelroot fetch code.
+
+NEW ON-DEVICE EVIDENCE (measured via CDP on Peter's renderer, Chrome 92.0.4515.0 / V8 9.2.230, cast_shell):
+- Main thread: Atomics.wait THROWS "TypeError: Atomics.wait cannot be called in this context" even from a plain setTimeout callback task. Atomics.waitAsync works: returns {async:true, value:Promise}, resolves to "timed-out". So synchronous main-thread blocking waits are unavailable on this build; waitAsync is the only main-thread blocking primitive.
+- Blob workers: ALL of these work fine — sync Atomics.wait inside the message handler, Atomics.waitAsync inside the handler, Atomics.waitAsync at worker top level, sync Atomics.wait at worker top level (all return "timed-out" correctly). The worker itself is NOT the problem.
+- A verbatim copy of the receiver's OWN makeWorker worker source, run in a blob worker on the same page, passed all three modes: probe mode -> "worker-done r=timed-out" in 2619ms; plain mode -> same in 2609ms; wait_requeue_pi_analog -> "worker-done wakes=1" in 1531ms with a main-side notify sequence (store futex1=1, go-gate=1, notify(0), futex2=1, notify(1), futex1=0) followed by main-thread Atomics.waitAsync(i32,3,0,3000) which resolved "ok". So the worker source is correct and the full PI-dance flow works end-to-end IF the main thread uses waitAsync instead of sync Atomics.wait.
+- Conclusion: the current code's "worker probe timeout" and "cannot be called in this context" on attempts come from the receiver's own code paths (main-thread sync wait throws; probe timing/wiring), not from Chrome refusing workers. The fix below restructures accordingly.
+
+REQUIRED CHANGES
+
+1. Replace the synchronous main-thread Atomics.wait usage with an async restructure using Atomics.waitAsync:
+   - runFutexStage becomes async.
+   - Each of the 3 attempts: create SAB + worker as today; wait for the worker to signal it has entered its wait (add an explicit worker "armed" postMessage BEFORE it calls Atomics.wait); then main thread does Atomics.waitAsync(i32, 3, 0, 3500).value and awaits it (or the PI-dance notify sequence) with a Promise.race timeout guard of ~5s so a hung await can never stall the chain.
+   - Keep the store/notify PI-dance sequence (futex1 acquire/release, go-gate, requeue target notifies) but perform the notifies AFTER awaiting the worker's armed message, so the notify actually lands on a blocked waiter.
+   - Preserve the per-attempt beacon fields (run, mode, status fired/no-fire/error, waitResult, wakeCounter, durationMs) and the futex_stage/uid/trigger_result event names. firedCount/verdict semantics unchanged.
+
+2. Fix the worker probe in runFutexStage so its result is always captured: the current code posts mode:"probe" but makeWorker's onmessage handler only exists when onResult is passed — check the code path and make the probe worker's result deterministic (it currently beacons "worker probe timeout" even though a direct CDP probe showed blob workers answer in <200ms). Likely the probe SAB/mode mismatch or an exception swallowed before postMessage. Ensure the probe worker posts a final message for mode "probe" (worker should do a short Atomics.wait(i,0,0,200) then post {ok:true,result:'probe-ok'}).
+
+3. Add one diagnostic beacon event "futex_diag" before the attempts with: typeof Atomics.waitAsync, whether a top-level waitAsync(…,50) resolves (await it inside the async function), and navigator.userAgent. This is cheap insurance if something still misbehaves.
+
+4. Keep everything else byte-identical where possible. The page is served live from the bind-mounted file; no rebuild needed.
+
+CONSTRAINTS
+- Edit only /home/ubuntu/app/stacks/cast-receiver/receiver.html (plus temp files you delete).
+- Valid HTML/JS, no external dependencies.
+- Do not touch serve.py, compose.yaml, beacon.log.
+- Verify: node --check the extracted script, plus a node-based smoke test of the new async futex function logic if feasible (at least confirm no syntax/runtime errors in a jsdom-free simulation is NOT required — syntax check + careful read is enough).
+- Print a concise summary: exact changes, and what you expect the new beacons to show on Peter.

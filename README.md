@@ -2,9 +2,7 @@
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,30:1a0a2e,70:0a1628,100:0d1117&height=240&section=header&text=HackoogleMini&fontSize=72&fontColor=58a6ff&animation=twinkling&fontAlignY=42&desc=Google%20Home%20Mini%20Gen%201%20%E2%80%94%20Software-Only%20Shell%20Access%20Research&descAlignY=62&descSize=18&descColor=8b949e" width="100%" />
 
-<a href="https://git.io/typing-svg">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&size=14&duration=2600&pause=1200&color=58A6FF&center=true&vCenter=true&width=680&lines=Marvell+Armada+1500+%C2%B7+Cortex-A7+%C2%B7+Chrome%2F92.0.4515.0+pre-release;CVE-2021-30563+V8+type+confusion+%E2%80%94+UNPATCHED+on+fw+3.78.540761;Cast+registry+MITM+via+DNS+injection+%E2%80%94+no+hardware+required;BLE+setup+protocol+fully+mapped+%C2%B7+38+GATT+characteristics;YAFFS2+cache-partition+exploit+%C2%B7+NAND+toolchain+ready" alt="Typing SVG" />
-</a>
+<a href="notes/agent-status.md">Current project status: firmware acquired; root shell not yet verified</a>
 
 <br/><br/>
 
@@ -19,103 +17,66 @@
 
 ---
 
-**Software-only research project** to gain shell access to a Google Home Mini gen 1 (H0A) and replace its Google Assistant agent with a local LLM that can call arbitrary [MCP](https://modelcontextprotocol.io/) servers — zero hardware modifications. The device runs Chrome/92.0.4515.0 (a pre-release Chromium build that never received the [CVE-2021-30563](https://nvd.nist.gov/vuln/detail/CVE-2021-30563) V8 patch), making the Cast receiver a live exploit surface reachable via Cast registry DNS MITM. Toolchain: [REA](https://github.com/morluto/rea), Ghidra 12 headless, Python BLE/Cast scripts, Claude Code.
+Software-only research project to gain shell access to a Google Home Mini gen 1 (H0A), then assess replacing its Google Assistant agent with a local LLM that can call [MCP](https://modelcontextprotocol.io/) servers. The exact `3.78.540761` OTA firmware has been acquired and unpacked. A custom Cast receiver runs JavaScript on the device, but the proposed V8-to-kernel exploit chain has **not** been demonstrated: no V8 sandbox escape, successful privilege escalation, or root shell is verified. See [current status](notes/agent-status.md) and the detailed [F40 evidence](notes/findings.md#f40-root-shell-track-cve-2014-3153-lpe--cve-2021-30563-v8-chain-on-peter-2026-12-08).
 
 ---
 
-## Attack surface
+## Current research state
 
 ```mermaid
-flowchart TD
-    subgraph DEVICE["🔴 Google Home Mini gen 1 · H0A · Marvell Armada 1500 · fw 3.78.540761"]
-        CS["cast_shell\nChrome/92.0.4515.0 pre-release"]
-        SQLITE["SQLite embedded\nmfg 2018-09-05"]
-        NAND["NAND/YAFFS2\nflash storage"]
-    end
-
-    subgraph ATTACKER["💻 Attacker LAN"]
-        DNS["DNS MITM\nclients3.google.com → us"]
-        REG["Fake Cast Registry\nmitm_https_server.py"]
-        PROBE["probe.html\nWebSQL + V8 shellcode"]
-        EX["exfil_server.py\nPOST /log callback"]
-    end
-
-    CS -->|"queries Cast registry\n(TLS :443)"| DNS
-    DNS --> REG
-    REG -->|"{'url': tunnel/probe.html}"| CS
-    CS -->|"fetches + executes"| PROBE
-    PROBE -->|"CVE-2021-30563\nV8 type confusion"| SHELL["🏆 SHELL"]
-    PROBE -->|"CVE-2018-20346\nMagellan SQLite RCE"| SQLITE
-    SQLITE --> SHELL
-    PROBE -->|"exfil"| EX
-
-    NAND -->|"YAFFS2 cache-partition\n(hardware fallback)"| SHELL
-
-    style SHELL fill:#238636,color:#fff,stroke:#2ea043
-    style DEVICE fill:#1a0a2e,color:#c9d1d9,stroke:#58a6ff
-    style ATTACKER fill:#0d1117,color:#c9d1d9,stroke:#30363d
-    style CS fill:#1f3a5f,color:#79c0ff,stroke:#388bfd
-    style DNS fill:#3d2b00,color:#ffa657,stroke:#d29922
-    style REG fill:#3d2b00,color:#ffa657,stroke:#d29922
-    style PROBE fill:#3d2b00,color:#ffa657,stroke:#d29922
+flowchart LR
+    OTA["Exact OTA acquired\n3.78.540761"] --> TRIAGE["Firmware unpacked\nstatic triage recorded"]
+    CAST["Custom Cast receiver\nJavaScript runs"] --> V8["V8 exploit\nunconfirmed"]
+    V8 --> LPE["Kernel privilege escalation\nunconfirmed"]
+    LPE --> ROOT["Root shell\nnot achieved"]
+    OTA -. "not a physical NAND dump" .-> NAND["YAFFS2 cache path\nrequires NAND acquisition"]
 ```
 
 ## Status
 
 | Area | State | Notes |
 | --- | --- | --- |
-| Device discovered | ✅ | `GoogleHome4983` — BLE + open setup AP, unprovisioned at start |
-| Device identity | ✅ | `product_name: mushroom` — gen 1 H0A confirmed (findings E1) |
-| BLE setup service | ✅ | 38 characteristics dumped without pairing |
-| Setup API mapped | ✅ | `eureka_info`, `scan_results`, `scan_wifi`, `get_app_device_id`, `offer` |
-| Device provisioned to LAN | ✅ | 192.168.1.29 · firmware 3.78.540761 · Chrome/92.0.4515.0 |
-| Cast reachability | ✅ | port 8009 · Default Media Receiver CC1AD845 confirmed |
-| **CVE-2021-30563 surface** | 🎯 | Chrome/92 pre-release — patch never shipped to this fw track |
-| **Cast registry MITM** | 🔬 | DNS injection via AdGuard → fake registry → `cast_shell` loads probe |
-| **Magellan (CVE-2018-20346)** | 🔄 | Mfg date 2018-09-05 → SQLite 3.26.0 not patched — re-evaluating |
-| Firmware pipeline | ✅ | Verified end-to-end on synthetic image |
-| NAND decode tooling | ✅ | `scripts/nand-decode.py` selftest green |
-| UART / JTAG | ❌ | None on H0A (BGA pads) — NAND-only hardware path |
-| Firmware image | ❌ | Blocking prerequisite for YAFFS2 path |
-| **Shell access** | ⏳ | Active — DNS injection chain ready to execute |
+| Target | ✅ | Peter and Pineapple are Google Home Mini gen 1 (`mushroom` / H0A), firmware 3.78.540761 |
+| OTA firmware | ✅ | Exact official package acquired and hash-verified; unpacked under `work/fw378/` |
+| Firmware triage | ✅ | Kernel, initramfs, Cast process, services, and update layout documented in `work/` |
+| Custom Cast receiver | ✅ | Receiver JavaScript executes on Peter; this does not establish a V8 escape |
+| V8 exploit | ⏳ | CVE-2021-30563 applicability is suspected; exploit success is unverified |
+| Kernel LPE | ⏳ | Ordinary futex wake path observed; no credential change or successful LPE demonstrated |
+| **Root shell** | ❌ | Not achieved or verified |
+| Registry HTTPS MITM | ❌ | Rejected by device certificate validation (F26) |
+| Magellan | Closed | Current evidence says CVE-2018-20346 does not apply to the later software build |
+| Physical NAND dump | ❌ | No dump; separate from the acquired OTA image |
+| Local LLM + MCP agent | ✅ | Host-side reconstruction is documented as runnable; see `reconstruction/agent/` |
 
-**Short version:** Chrome/92 on the Cast receiver is unpatched for CVE-2021-30563. The attack chain is: DNS rewrite on AdGuard → `clients3.google.com` resolves to our MITM server → `cast_shell` fetches and executes our probe page → V8 exploit → shell. NAND + YAFFS2 is the hardware fallback.
+**Current stopping point:** JavaScript runs in a custom Cast receiver and firmware analysis is available. The logged `futex_path_exercised` result means the test reached ordinary futex wait/wake operations; it does not prove CVE-2014-3153 triggered. The receiver did not obtain or report root credentials. The next milestone is an independently verifiable privilege change or shell, not another successful JavaScript beacon.
 
 ---
 
 ## Attack chains
 
-### Chain A — Chrome n-day via Cast registry MITM (active)
+### Chain A — Cast registry HTTPS MITM (blocked)
 
 ```mermaid
 sequenceDiagram
     participant Mini as 🔴 cast_shell<br/>(Chrome/92.0.4515.0)
-    participant DNS as DNS MITM<br/>(AdGuard / iptables)
-    participant Reg as Fake Cast Registry<br/>mitm_https_server.py :4443
-    participant Probe as probe.html<br/>(Cloudflare/Serveo tunnel)
-    participant Exfil as exfil_server.py<br/>:8081 /log
-
-    Mini->>DNS: DNS lookup clients3.google.com
-    DNS-->>Mini: → 192.168.1.24 (us)
-    Mini->>Reg: GET /cast/v2/receiver?appId=CC1AD845
-    Reg-->>Mini: {"url": "https://tunnel/probe.html"}
-    Mini->>Probe: fetch probe.html (valid TLS)
-    Note over Mini,Probe: CVE-2021-30563 V8 type confusion<br/>+ Magellan WebSQL SQLite RCE
-    Mini->>Exfil: POST /log (SQLite ver, UA, shell callback)
-    Exfil-->>Mini: 200 OK
+    participant DNS as Lab DNS redirect
+    participant MITM as Fake registry TLS server
+    Mini->>DNS: Resolve Cast registry host
+    DNS-->>Mini: Redirect to lab server
+    Mini->>MITM: TLS handshake
+    MITM-->>Mini: Self-signed certificate
+    Note over Mini,MITM: Certificate rejected (F26)<br/>No registry HTTP request reaches the server
 ```
 
-Scripts: `reconstruction/exploit/magellan/mitm_https_server.py` · `scripts/mitm-attack.sh`
+The device rejects the self-signed certificate before sending an HTTP request. The documented Cast receiver route is therefore not established. See F26.
 
-### Chain B — Magellan SQLite RCE (revisiting)
+### Chain B — Magellan SQLite RCE (closed)
 
-Device manufactured **2018-09-05** (evidence E3). The [Magellan](https://lab.tencent.com/en-us/articles/zhuque-lab-en/magellan-web-sql-remote-code-execution-vulnerability-cve-2018-20346-cve-2018-20505-cve-2018-20506.html) vulnerability affects SQLite ≤ 3.26.0 — reachable from JavaScript via WebSQL in Chrome. The firmware shipped before the December 2018 disclosure; patch status in this fw build is under re-investigation.
+The current project notes mark CVE-2018-20346 as not applicable to the later software build. The 2018 manufacturing date alone does not establish the SQLite version in the acquired firmware. See [agent status](notes/agent-status.md).
 
-Scripts: `reconstruction/exploit/magellan/probe.html` · `scripts/magellan-full.sh`
+### Chain C — YAFFS2 cache partition (requires physical NAND)
 
-### Chain C — YAFFS2 cache-partition exploit (hardware)
-
-The [published YAFFS2 exploit](https://ioactive.com/hacking-google-home-mini/) requires a NAND dump. No UART/JTAG on gen 1 H0A — board access means desoldering the NAND chip. Full toolchain is ready; blocked only on acquiring the dump.
+The acquired OTA contains system and boot images, not a physical NAND dump with the writable `cache` partition. H0A has no exposed UART/JTAG in the documented inspection. NAND analysis remains unavailable until that partition is acquired.
 
 Scripts: `scripts/nand-decode.py` · `scripts/fw-analyze.sh` · `scripts/ghidra-headless.sh`
 

@@ -1,0 +1,9 @@
+I'm working on a small Linux-based smart speaker (ARM, Chrome 92 browser engine, Linux kernel 3.8). I currently reach it through a browser debugging protocol over a network tunnel, plus a custom web page I load onto it that runs JavaScript tests and posts results back to a server. Everything so far works; the last test run passed 3 of 3 checks.
+
+Brainstorm 12 concrete next ideas, ranked, in four groups:
+(a) ways to see more about what the tests run as and get a fuller interactive session on the device;
+(b) further exploration and control via the existing channels (persistence, automation, dashboards);
+(c) other system surfaces worth exploring;
+(d) infrastructure improvements (tunnel robustness, test-loop automation, log visualization).
+
+For each: one-line description, expected payoff, effort (S/M/L), key risk or unknown. Write the list to /home/ubuntu/ws/hackoogle-mini/notes/evidence/agy-ideas-2026-12-08.md and print that path.

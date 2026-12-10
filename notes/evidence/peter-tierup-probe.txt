@@ -1,0 +1,79 @@
+{
+  "durationMs": 118,
+  "result": {
+    "type": "object",
+    "value": {
+      "medianFirst5PerCallNs": 900,
+      "tierUpBatch": -1,
+      "tierUpCalls": null,
+      "lastBatchPerCallNs": 800,
+      "trace": [
+        {
+          "calls": 1000,
+          "ms": 2.1,
+          "perCallNs": 2100
+        },
+        {
+          "calls": 2000,
+          "ms": 0.9,
+          "perCallNs": 900
+        },
+        {
+          "calls": 3000,
+          "ms": 0.8,
+          "perCallNs": 800
+        },
+        {
+          "calls": 4000,
+          "ms": 1.2,
+          "perCallNs": 1200
+        },
+        {
+          "calls": 5000,
+          "ms": 0.8,
+          "perCallNs": 800
+        },
+        {
+          "calls": 6000,
+          "ms": 1,
+          "perCallNs": 1000
+        },
+        {
+          "calls": 7000,
+          "ms": 0.9,
+          "perCallNs": 900
+        },
+        {
+          "calls": 8000,
+          "ms": 0.9,
+          "perCallNs": 900
+        },
+        {
+          "calls": 9000,
+          "ms": 0.9,
+          "perCallNs": 900
+        },
+        {
+          "calls": 10000,
+          "ms": 1.7,
+          "perCallNs": 1700
+        },
+        {
+          "calls": 11000,
+          "ms": 0.9,
+          "perCallNs": 900
+        },
+        {
+          "calls": 12000,
+          "ms": 0.9,
+          "perCallNs": 900
+        },
+        {
+          "calls": 13000,
+          "ms": 0.8,
+          "perCallNs": 800
+        }
+      ]
+    }
+  }
+}
