@@ -1108,3 +1108,34 @@ Task 2 conclusion stands (F47/F49): all RCE-class V8 vectors patched or unreacha
 - CDP keepalive: `work/keep_receiver.py` now sends Cast heartbeat `PING` every 5 s; the receiver connection still drops occasionally and needs a relaunch (`pkill -f keep_receiver.py; setsid nohup python3 work/keep_receiver.py 3600 …`).
 
 **Open leads (next session):** (1) get one exec as `chrome` — V8 renderer RCE (30632 negative; TheHole too heavy; consider 32-bit-tuned TheHole trigger or other V8 9.2 bugs) or another chrome-context command path; (2) then run setuid `/chrome/dumpstate` for uid 0, or restart watchdog with an injected `/tmp/watchdog/watchdog.conf`; (3) verify with an independent beacon and update notes.
+
+### F55. Session 2026-12-20 (cont.): CVE-2022-1134 renderer RCE verified; seccomp map; `execveat` static-binary path; watchdog/property-service blockers
+
+**Renderer code execution (CVE-2022-1134 super-IC type confusion, V8 9.2.230, via CDP):**
+- Fully developed on Peter: leak `data_u8` via `SubImg extends ImageData` + `domMatrixImg.m13`; arbitrary read via `SubMatrix extends DOMMatrix` `super.interval` + `DeviceMotionEvent` prototype; fake `JSTypedArray` at `store` offset 0 + fake `ScriptWrappable` at `backing+0x3c` returned via `super.signal` + `Request` prototype; `addrof` via `arr`/`objArr` elements-pointer swap; WASM chain `funcObj+12 → shared+4 → fd+16 → inst+0x40` = RWX jump table; write ARM shellcode and call `wasmFunc()`.
+- **Verified:** `work/shell/ret1234.bin` (`push {r4-r11,lr}; mov r0,#0x1234; pop {r4-r11,pc}`) written to the jump table made `wasmFunc()` return `4660` (`0x1234`). Jump-table readback before/after: `e7f000f1e59ff000` → `e3010234e92d4ff0`. Artifacts: `/tmp/exploit.js`, `/tmp/exploit_ret.js`, `/tmp/exploit_execveat*.js`, `work/shell/*.s|.bin`.
+
+**Renderer seccomp map (empirical shellcode syscall probes):**
+- `open`, `openat`, `execve`, `socket`, `connect`, `symlinkat`, `linkat`, `mkdirat`, `unlinkat`, `renameat`, `chmod`, `access`, `readlink`, `prlimit64` → `-1` (`EPERM`).
+- `execveat` (387) is **allowed**; `memfd_create` → `-38` (`ENOSYS`, kernel 3.8.13); `getpid`/`gettid` allowed.
+- `setrlimit`, `getrlimit`, and `ptrace` probes caused renderer death/restart (fatal under the seccomp filter).
+- `execveat` can execute **static** binaries from `/data/chrome` (verified with `/data/chrome/testbin`, `testcrash`, `testcore2`, `testsetrlimit`). Dynamic binaries fail under the inherited filter: `execveat("/chrome/dumpstate", ...)` produced no `/data/chrome/ds_test` output because the dynamic linker needs `openat` (denied).
+- Renderer runs in a **PID namespace**: `getpid()` (e.g. 104) is not present in the browser process's `/proc/` listing; `/proc/<renderer_pid>` is not visible to the browser.
+
+**Coredump / `live_crash_reporter` path:**
+- `/data/coredump` does not exist and chrome cannot create it (`/data` is not writable; `mkdirat` denied). Renderer crashes produce Chromium `chromium-renderer-minidump-*` files, not `live_crash_reporter` `minidump-*` files; likely `RLIMIT_CORE=0` and `setrlimit` is fatal. `/data/chrome/minidumps/metadata` shows `ratelimit.period_dumps=9`.
+- `dumpstate` checks `/tmp/gallium/launcher_dumpstate`, `/tmp/gallium/gallium_dumpstate`, and `/tmp/modular_updater/modular_updater_dumpstate` via `access` (PLT `0x7890`) and prints section headers if present; each path string is referenced only once and is not executed.
+
+**Watchdog config injection attempt:**
+- Created `/tmp/watchdog/watchdog.conf` via browser download with `log-dir = /tmp/x;id>/data/chrome/root_id;#` (watchdog `log-dir` is interpolated unquoted into `system("/chrome/dumpstate -z -w watchdog -o <log-dir>/dumpstate.log")`).
+- Could not restart watchdog: `/dev/socket/property_service` exists, but `socket`/`connect` are denied from the renderer; setup API `reboot` validates `params` (only `now`, `ota foreground`, `ota foreground fake` → 200; `AAAA`, `set OTA`, `ota foreground fdr`, 4000-char strings → 400). `reboot now` triggers watchdog dumpstate + reboot, but `/tmp` is tmpfs and `/data/watchdog/watchdog.conf` is overwritten at boot by `watchdog_setup.sh`.
+- `/data/watchdog/` contains `log`, `pid_files`, `watchdog.conf` (no `run` dir). `process.json` does not manage `watchdog`.
+
+**Setup API / platform-channel probes:**
+- `set_eureka_info` with `name="x;id>/data/chrome/root_id;"` → 200, no root file. `play_sound` payload shapes (`sound_key`, `key`, `sound`, `name`, `resource_id`, `id`, with/without volume/muted) all → 400.
+- `job73` confirmed `set_system_property` expects JSON dict with string `key`/`value`, no allowlist, but returns 404 because `DeviceInfoImpl::GetBuildType()` == 2 gate; `platform_setting/set|get` not registered; inbound set/get unhandled; outbound `platform_setting/set` and local reads enforce integer `base::Value::Type::INTEGER`.
+- Receiver JS exposes `cast.__platform__.channel` (`open`/`close`/`send`/`onMessage`). `setSystemVolumeLevel(0.5)` sends Cast V2 `{"namespace":"urn:x-cast:com.google.cast.system","senderId":"SystemSender","data":"{\"type\":\"setvolume\",\"level\":0.5}"}`. System-namespace message types in `cast_shell` include `startheartbeat`, `showremotecontroloverlay`, `showsleeptimeroverlay`, `cast2smartdisplaymessage`, `smartdisplay2castmessage`, `screenresolutionchanged`, `senderconnected`, `senderdisconnected`, `setappstate`, `setvolume`, `standbychanged`, `ready`, `visibilitychanged`, `volumechanged`, `feedbackstarted`, `hdroutputtypechanged`, `maxvideoresolutionchanged`, `proximitychanged`, `sendfeedbackmessage`, `groupcapabilities`, `allowgroupchange`, `allowgroupchangeresponse`, `showmediacontrols`, `playbackdevicestatus`; no property setter or reboot.
+
+**Device state:** Peter is up and reachable; CDP `:9222` was restored after a normal reboot and the receiver page is active. `ota foreground` / `ota foreground fake` caused reboots; a normal `reboot now` restored CDP. No bricking/factory reset.
+
+**Open leads:** need a chrome-context command path or a watchdog restart. Remaining candidates: browser-process setup-API command injection, `cast.__platform__.channel` messages to setup/system namespaces, `live_crash_reporter` if RLIMIT_CORE can be enabled, or static-binary/`execveat` interaction with root services.

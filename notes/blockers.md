@@ -53,3 +53,12 @@ Recorded blockers encountered while verifying and advancing the project on this 
 - **Chrome-writable dirs (verified):** `/data/chrome`, `/data/watchdog/log`, `/data/share/chrome`, `/data/wifi`, `/cache`, `/tmp`; NOT `/data/lhp` (root-owned).
 - **CDP:** `:9222` only lives while a Cast sender connection is open — run `work/keep_receiver.py` (now sends Cast heartbeat PING); relaunch if it drops.
 - **EMBA** default scan finished on msi-ubuntu (`~/emba-logs`, ~463 MB); container/image cleanup pending.
+
+### 6.1 Session 3 update (2026-12-20, F55)
+- **Renderer RCE is solved:** CVE-2022-1134 gives arbitrary R/W + ARM shellcode execution in the renderer (verified `wasmFunc()` returns `0x1234` from injected shellcode).
+- **Remaining sandbox blocker:** renderer seccomp denies `open`/`openat`/`execve`/`socket`/`connect`/`symlinkat`/`linkat`/`mkdirat`/`unlinkat`/`renameat`/`chmod`/`access`/`readlink`/`prlimit64` with `EPERM`; `execveat` is allowed. Static binaries can be run via `execveat` from `/data/chrome`, but dynamic binaries (including setuid `/chrome/dumpstate`) fail because the dynamic linker needs `openat`.
+- **Renderer is in a PID namespace:** its `getpid()` is not visible in the browser's `/proc/`.
+- **Watchdog restart blocked:** `/tmp/watchdog/watchdog.conf` can be written (with `log-dir` injection), but the property-service socket is unreachable from the renderer (`socket`/`connect` denied), and setup API `reboot` validates `params` (only `now`, `ota foreground`, `ota foreground fake` accepted). `/tmp` is tmpfs and `/data/watchdog/watchdog.conf` is overwritten at boot.
+- **Coredump path blocked:** `/data/coredump` cannot be created by chrome; renderer crashes produce Chromium minidumps, not `live_crash_reporter` minidumps (likely `RLIMIT_CORE=0`; `setrlimit` is fatal under seccomp).
+- **Useful lead:** receiver JS `cast.__platform__.channel` can send Cast V2 messages to `urn:x-cast:com.google.cast.system`; system namespace message types are enumerated in F55, but no property setter/reboot.
+- **Device state:** Peter up, CDP `:9222` restored after normal reboot, receiver active.
