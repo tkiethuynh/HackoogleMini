@@ -2,26 +2,25 @@
   "version": 3,
   "id": "mxvwzjh8-saop9d",
   "objective": "Obtain a verified root shell (uid=0 with a command channel) on Google Home Mini \"Peter\" (192.168.9.96, MAC 7C:2E:BD:0C:2E:D5, fw 3.78.540761, Chrome 92 / V8 9.2.230, Linux 3.8.13+, board joplin-b4, product mushroom). Continue the HackoogleMini root-shell investigation from commit c85831b / F54: get one exec as user chrome (e.g. 32-bit-tuned CVE-2021-38003 TheHole trigger, another V8 9.2 bug, or any chrome-context command path), then run setuid /chrome/dumpstate for uid 0 or restart watchdog with injected /tmp/watchdog/watchdog.conf; verify uid=0 with an independent beacon/shell output; update notes/findings.md, notes/agent-status.md, notes/blockers.md and commit. Do not stop until achieved; report progress hourly. Do not brick or factory-reset either Mini. Use the antigravity agy CLI on oracle as main worker with small neutral tasks and constraints, mido for LAN-side work, msi-ubuntu only for high-compute work and clean up.",
-  "status": "paused",
-  "autoContinue": false,
+  "status": "active",
+  "autoContinue": true,
   "usage": {
-    "tokensUsed": 2166580,
-    "activeSeconds": 8555
+    "tokensUsed": 3034662,
+    "activeSeconds": 11828
   },
   "sisyphus": false,
-  "revision": 795,
+  "revision": 1034,
   "createdAt": "2026-12-20T14:01:24.572Z",
-  "updatedAt": "2026-12-20T16:40:04.793Z",
+  "updatedAt": "2026-12-20T20:42:52.287Z",
   "scheduler": {
     "version": 1,
-    "owner": "01a293c1-c470-7302-8d78-2afcd2e6fb84",
-    "generation": "c85d8e4a-c9c0-4286-a3ea-36c2b0398a46",
-    "used": 1,
+    "owner": "01a29454-1725-7302-8d78-2b0939c7c225",
+    "generation": "c48bcc5d-edba-4e21-a03f-fdcf2d94e6a4",
+    "used": 14,
     "phase": "idle",
     "repairUsed": false
   },
-  "activePath": ".pi/goals/active_goal_2026122021012457_mxvwzjh8-saop9d.md",
-  "stopReason": "user"
+  "activePath": ".pi/goals/active_goal_2026122021012457_mxvwzjh8-saop9d.md"
 }
 
 # Goal Prompt
@@ -30,8 +29,8 @@ Obtain a verified root shell (uid=0 with a command channel) on Google Home Mini 
 
 ## Progress
 
-- Status: paused
-- Auto-continue: off
+- Status: running
+- Auto-continue: on
 - Sisyphus mode: no
-- Time spent: 2h22m35s
-- Tokens used: 2.2M (2,166,580) tokens
+- Time spent: 3h17m08s
+- Tokens used: 3M (3,034,662) tokens

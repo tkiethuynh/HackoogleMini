@@ -32,3 +32,5 @@
 {"type":"goal_paused","goalId":"mxvwzjh8-saop9d","reason":"Scheduling paused","source":"agent","at":"2026-12-20T16:37:33.770Z"}
 {"type":"goal_paused","goalId":"mxvwzjh8-saop9d","reason":"Scheduling paused","source":"agent","at":"2026-12-20T16:38:24.844Z"}
 {"type":"goal_paused","goalId":"mxvwzjh8-saop9d","reason":"Scheduling paused","source":"agent","at":"2026-12-20T16:40:04.794Z"}
+{"type":"goal_focused","goalId":"mxvwzjh8-saop9d","reason":"selected","at":"2026-12-20T20:08:34.101Z"}
+{"type":"goal_resumed","goalId":"mxvwzjh8-saop9d","reason":"user","at":"2026-12-20T20:08:34.108Z"}
