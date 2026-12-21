@@ -1279,3 +1279,11 @@ The endgame question ("does the `popen(dumpstate …)` ever run?") is now answer
 5. Consequently there is a **second, independent precondition** beyond P == G: the kernel must actually deliver a non-empty core to the helper's stdin. If the core is empty (`RLIMIT_CORE=0` in the crashing process, or the dump is suppressed), LCR bails and the `popen` never runs.
 
 **Why this matters for the two gap=0 fires:** both produced **no `/tmp/minidump-*` at all**, i.e. the observable signature of the chain stopping at or before LCR's core read. P == G was genuinely satisfied both times (`P=G=2816`, then `P=G=819`), so alignment is no longer the open question — the open question is whether a core image reaches the helper.
+
+### F70. Renderer is **not dumpable** (PR_GET_DUMPABLE=0) — a hard gate ahead of the pipe helper (2026-12-22, session 7)
+
+- Measured on the live renderer via the WASM shellcode: `prctl(PR_GET_DUMPABLE)` → **0**. Then `prctl(PR_SET_DUMPABLE, 1)` → **1**, and a readback returns **1**. So the renderer starts non-dumpable but the payload *can* set it.
+- Why this matters: in Linux 3.8 `fs/coredump.c:492` is `if (!__get_dumpable(cprm.mm_flags)) goto fail;` — it sits **before** `format_corename()` and before the `ispipe` branch, so a non-dumpable task never forks the `core_pattern` helper at all. That is consistent with every missing artefact after the two gap=0 fires (no `/tmp/minidump-*`, empty `/data/share/chrome/metrics/`).
+- **Caveat (do not overclaim):** at `P != G` the helper also produces no artifact, so dumpable=0 is a *candidate* cause, not a proven one. It must be tested by crashing a renderer with dumpable=1.
+- **Correction to an earlier inference:** absence of `/tmp/lockfile` does **not** prove "LCR never ran". Verified locally: LCR run under qemu with a core on stdin creates **no** lockfile in `--minidump-dir` and writes nothing to `--metrics-dir` either. So neither directory is a usable "did LCR run" signal.
+- **Local LCR oracle recap (F69):** LCR reads an ELF core on **stdin**; empty stdin → `Unexpected end of file, size is 0` → `Could not read the ELF header` → `Failed to read the core file for binary: , pid: N` → `dumpstate` never called. It also rejects `NT_PRPSINFO` ≠ 124 bytes and cross-checks the core's PID against `--pid`.
