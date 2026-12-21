@@ -1313,7 +1313,7 @@ This corrects F68/F70's pessimism. At the 4th aligned hit the coredump helper pr
 
 **Conclusion:** the chain is now known to reach LCR at P==G. The remaining gap is a *race*: the crashing PID must still be resolvable in `/proc` when LCR looks. That is a timing problem, not an alignment or permissions problem.
 
-### F73. Session-7 cap result: 4 × P==G, helper reached, **no root** — honest negative (2026-12-22, 6 h cap reached)
+### F73. Session-7 result: 4 × P==G, helper reached, **no root** — honest negative (2026-12-22; hunt ended at 315.7 of the 360 min cap)
 
 **Alignment hits (all fired, all with `set_dumpable: ret=1` first):**
 
@@ -1324,7 +1324,11 @@ This corrects F68/F70's pessimism. At the 4th aligned hit the coredump helper pr
 | 3 | 2359 | 3720 | 3720 | 0 | `timeout Runtime.evaluate` | none |
 | 4 | 1073 | 3122 | 3122 | 0 | `timeout Runtime.evaluate` | none |
 
-Totals: **12,133 hunter cycles** at ~1.94 s/cycle, 4 alignments in ~6 h. Meridian rate ≈ 1 alignment per ~30–45 min, consistent with the F67 model (`E[dgap]≈3.7`, hit ≈18%/pass, ~910 cycles/pass).
+Totals: **6,787 unique hunter cycles** at ~1.94 s/cycle (corrected 2026-12-22: `hunter.log` double-writes every line because `log()` does `console.log` *and* `appendFileSync` while `runhunt.sh` also redirects to the same file; a naive `grep -c` therefore returns 12,133 — **exactly double**. Verified by summing per-run cycle maxima across the 8 runs: 6,787).
+
+Hunting ran 15:10:25 UTC → 20:26:06 UTC = **315.7 min (5 h 16 min)** of the user-extended 360 min cap, i.e. it ended *inside* the cap rather than at it.
+
+Rate check with the corrected total: 6,787 / ~910 cycles-per-pass ≈ **7.5 passes**, giving ≈**53% hit probability per pass**, not the 18% predicted by the F67 `1/E[dgap]` model. The model's expected value (`E[dgap]≈3.7`) is still what drives the ~910-cycle pass length, but the empirical hit rate is ~3× better than that model predicts — the simulation in F67 under-estimates because it assumes an independent-step walk, whereas the real `dgap` sequence is autocorrelated (long runs of `dgap=2`/`0`).
 
 **What the fires did (established, not guessed):**
 - `execveat` **does** execute: an A/B probe built to *return* `execveat`'s result instead of crashing still killed CDP, which is only possible if the exec took effect.

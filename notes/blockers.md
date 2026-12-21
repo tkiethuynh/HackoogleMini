@@ -99,3 +99,25 @@ Recorded blockers encountered while verifying and advancing the project on this 
 - **ALSO: the `Runtime.evaluate` timeout is ambiguous.** Both fires returned `timeout Runtime.evaluate` after 90 s; if `execveat` succeeded the renderer is replaced and the eval callback can never return. CDP died immediately afterwards in both cases (observed `ECONNREFUSED :9222`), which is consistent with the payload having actually executed. So "timeout" may mean *success*, not failure — the missing piece is the minidump, not the renderer exec.
 - **Operational:** old listers returned **stale DOM** and produced false readings (reported `/data/chrome/` as 14 entries when it had 104). Use `/tmp/raw.mjs`, which verifies `location.href` before parsing. `/data/chrome/minidumps` is **not** a stable count (181 → 4 observed).
 - **Device left clean:** `table ip mini_mitm` deleted, `arp_spoof.py` stopped, `setup_state: 60`, `wpa_configured: true`, CDP 200. Payloads `;cd data;cd chrome;sh r #` (724 B) and `r` (81 B) still staged.
+
+## 12. Root-Shell Track — Session 7 FINAL (2026-12-22, F68–F73)
+
+This section supersedes §11 where the two disagree. §11 was written mid-session and its stated blocker was **later disproven by direct evidence** (see F72); it is retained only as session history.
+
+### Corrections to §11
+- **§11's "new blocker" is WRONG.** §11 claimed the blocker was that "the kernel must deliver a non-empty core to the helper's stdin" / that `live_crash_reporter` never ran. **F72 disproved this**: at the 4th aligned hit (P=G=3122, fired 20:26:06 UTC) the ratelimit counter went `period_dumps` **0 → 1** and the `minidumps/` directory mtime moved to 20:26:50 UTC, i.e. **44 s after the fire**. `live_crash_reporter` therefore *did* run, *did* pass the "too many crash dumps" gate, and *did* increment its counter. The minidump-count threshold question flagged as "unresolved" in §10/§11 is also moot for this path — LCR ran and counted.
+- **The real remaining blocker is a `/proc` race.** LCR executes ~44 s after the crash and then needs `/proc/<pid>/{stat,status,maps,auxv,mem}` (F71) for `--pid`, resolved in the **outer** namespace. By the time it looks, the crashing renderer's outer TGID has been reaped, so those opens fail and LCR bails before writing the minidump and therefore before the `popen(dumpstate …)`. This is a timing problem — not alignment, not permissions, not dumpability.
+
+### Status of each previous blocker
+- **Alignment (old §9/F61):** CLOSED. P == G was reached 4 times on hardware — `P=G=2816` (c119), `819` (c422), `3720` (c2359), `3122` (c1073) — in **6,787 unique hunter cycles** (the log double-writes lines; a naive `grep -c` doubles it to 12,133) over 315.7 min.
+- **`execveat` primitive:** CLOSED. Proven to execute: a probe built to *return* `execveat`'s value instead of crashing still killed CDP, which only happens if the exec took effect.
+- **Dumpability (F70, `PR_GET_DUMPABLE=0`):** mitigable, and was mitigated. `prctl(PR_SET_DUMPABLE,1)` returned 1 and the hunter applied it immediately before every fire (`set_dumpable: ret=1` in the log). It is no longer the suspected blocker since LCR provably ran afterwards.
+- **`/proc` race for the reaped TGID:** **OPEN — this is the blocker.**
+
+### Levers for the next session (untried)
+1. Make the crashing process **long-lived** so its outer TGID survives LCR's lookup: a payload that, as the P==G process, pauses after `prctl(PR_SET_DUMPABLE,1)` and only crashes later — or keeps the TGID alive via a dumpable child — so `/proc/<pid>` still resolves when LCR runs ~44 s on.
+2. Shorten the pre-LCR latency in `coredump.sh` (`ps`, `cat /proc/<ueventd>/environ`, `readlink`, `log`, `exists` all run before LCR).
+3. Note `chromium-renderer-minidump-*.dmp.txt.gz` (813 kB) in `/data/chrome/` is the **Chromium/crashpad** path, not `coredump.sh`; it is not the delivery channel for the root `popen`.
+
+### Device/mido state at close
+`table ip mini_mitm` absent (mido ruleset matches `snap/ruleset.pre-run.220909.nft`), `arp_spoof.py` not running, `nft` references to 192.168.9.96 = 0, Peter `setup_state: 60` / `wpa_configured: true` / CDP 200, payloads `;cd data;cd chrome;sh r #` (724 B) and `r` (81 B) intact, Pineapple untouched, no `/data/root_id`.

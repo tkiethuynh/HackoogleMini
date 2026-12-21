@@ -133,10 +133,10 @@ Research and implement replacing Google Assistant on a Google Home Mini Gen 1 (`
 - **Tooling:** `work/wip-2026-12-21/hunter.mjs` (2 s/cycle aligner), `runhunt.sh` (resilient wrapper, recovery ladder that only uses the MITM as a last resort and reverts it), `raw.mjs` (reliable directory lister that verifies `location.href`).
 - **Device left clean for user access:** MITM removed, `arp_spoof` stopped, `setup_state: 60`, CDP 200, payloads still staged.
 
-## FINAL — Session 7 outcome (2026-12-22, 6 h cap reached; F68–F73)
+## FINAL — Session 7 outcome (2026-12-22; hunt ended 315.7 of 360 min; F68–F73)
 - **Root NOT achieved.** `/data/root_id` does not exist (verified independently via raw listing).
-- **P == G was achieved 4 times** by the nav-boundary hunter (12,133 cycles @ ~1.94 s/cyc):
-  `P=G=2816` (c119), `819` (c422), `3720` (c2359), `3122` (c1073).
+- **P == G was achieved 4 times** by the nav-boundary hunter (**6,787 unique cycles** @ ~1.94 s/cyc — the log double-writes every line, so a naive `grep -c` reads 12,133; that is exactly 2× and is wrong):
+  `P=G=2816` (c119), `819` (c422), `3720` (c2359), `3122` (c1073). Hunting ran 15:10:25→20:26:06 UTC = 315.7 min of the 360 min cap.
 - **The chain now provably reaches `live_crash_reporter`**: at hit #4 the ratelimit counter went
   `period_dumps` 0→1 and `minidumps/` mtime moved +44 s. So alignment, dumpability
   (`set_dumpable ret=1`) and the helper all work.
