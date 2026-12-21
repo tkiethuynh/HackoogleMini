@@ -132,3 +132,18 @@ Research and implement replacing Google Assistant on a Google Home Mini Gen 1 (`
 - **Implication:** the chain needs the kernel to deliver a real core, i.e. the crashing payload must be dumpable AND actually crash. `execveat`-ing the injection-named ELF is not sufficient on its own.
 - **Tooling:** `work/wip-2026-12-21/hunter.mjs` (2 s/cycle aligner), `runhunt.sh` (resilient wrapper, recovery ladder that only uses the MITM as a last resort and reverts it), `raw.mjs` (reliable directory lister that verifies `location.href`).
 - **Device left clean for user access:** MITM removed, `arp_spoof` stopped, `setup_state: 60`, CDP 200, payloads still staged.
+
+## FINAL — Session 7 outcome (2026-12-22, 6 h cap reached; F68–F73)
+- **Root NOT achieved.** `/data/root_id` does not exist (verified independently via raw listing).
+- **P == G was achieved 4 times** by the nav-boundary hunter (12,133 cycles @ ~1.94 s/cyc):
+  `P=G=2816` (c119), `819` (c422), `3720` (c2359), `3122` (c1073).
+- **The chain now provably reaches `live_crash_reporter`**: at hit #4 the ratelimit counter went
+  `period_dumps` 0→1 and `minidumps/` mtime moved +44 s. So alignment, dumpability
+  (`set_dumpable ret=1`) and the helper all work.
+- **Remaining gap = a `/proc` race, not alignment/permissions:** LCR runs ~44 s after the crash and
+  then needs `/proc/<pid>/{stat,status,maps,auxv,mem}` for the outer TGID, which has already been
+  reaped, so it bails before generating the minidump and before `popen`.
+- **Next lever:** make the crashing process's outer TGID outlive that 44 s (payload that pauses as
+  the P==G process then crashes), or shorten `coredump.sh`'s pre-LCR latency.
+- **Device left clean for user access:** MITM deleted, `arp_spoof` stopped, `setup_state: 60`,
+  `wpa_configured: true`, CDP 200, payloads still staged.
