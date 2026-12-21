@@ -1139,3 +1139,34 @@ Task 2 conclusion stands (F47/F49): all RCE-class V8 vectors patched or unreacha
 **Device state:** Peter is up and reachable; CDP `:9222` was restored after a normal reboot and the receiver page is active. `ota foreground` / `ota foreground fake` caused reboots; a normal `reboot now` restored CDP. No bricking/factory reset.
 
 **Open leads:** need a chrome-context command path or a watchdog restart. Remaining candidates: browser-process setup-API command injection, `cast.__platform__.channel` messages to setup/system namespaces, `live_crash_reporter` if RLIMIT_CORE can be enabled, or static-binary/`execveat` interaction with root services.
+
+### F56. Session 2026-12-21 (session 3): CDP `:9222` gating solved — connectivity false→true edge calls `CastWebService::EnableRemoteDebugging`
+
+- **Two gates in `RemoteDebuggingServer` (`0xdfb67c`):** `byte[this+24] != 0` **and** `observers_.size() > 0` (`[this+16]`). `0xdfb73c` sets `byte[+24]=1`, `0xdfb5b0` clears it; both call `UpdateServer`. `StartIfNeeded` (`0xdfb5dc`) starts TCP 9222; `StopIfNeeded` (`0xdfb628`) stops it.
+- **Only caller of `byte[+24]`:** `CastWebService` ordinals 4/5 (`EnableRemoteDebugging` / `DisableRemoteDebugging`; stub vtable file offset `0x3c37d9c`, methods `0xdf9ebc` / `0xdf9ec6`). The 6-method interface is `chromecast::CastWebService` (ordinals per agy job87: `CreateWebView`, `RegisterWebUiClient`, `FlushDomLocalStorage`, `ClearLocalStorage`, `EnableRemoteDebugging`, `DisableRemoteDebugging`).
+- **Trigger:** `ChromecastService::OnConnectivityChanged(bool)` (`0x1d227c8`) calls ordinal 4 when connected, ordinal 5 when disconnected. `ConnectivityCheckerImpl::SetConnected` requires network connected **and** `TimeSyncTracker::IsTimeSynced()`; a false→true edge is required. After reboot `byte[+24]` resets to 0, and STOP+LAUNCH alone does not create the edge.
+- **Proven on Peter:** patched mido `proxy3.py` with a `fail_conn` flag that returns HTTP 500 for `connectivitycheck.gstatic.com/generate_204`; after 4 consecutive 500s (device sees offline) and restoring 204, `OnConnectivityChanged(true)` fired and 9222 opened within 2 s. Reopen sequence: trigger the edge if needed, then Cast V2 STOP+LAUNCH `BA43060D` (fresh `enabled_for_dev` WebContents adds the observer).
+- **Caveats:** destroying the receiver WebContents removes the observer and stops 9222; a connectivity flap (false) clears `byte[+24]`. `CastWebService` is exposed only on `ExternalConnector` service `"cast_browser"` to the Cast runtime, not to renderers; `window.Mojo` is undefined and no page JS/Cast V2 path sets `byte[+24]`.
+- **mido state:** `proxy3.py` (root, pid 27647) is the patched copy; `~/mitm/proxy3.py.bak` is the original; `ssh root@mido` works.
+
+### F57. Root-beacon basename verified (`live_crash_reporter` `popen`)
+
+- Exact root command: `/system/chrome/dumpstate -w crash-request -z -o /tmp/minidump-<basename30>-pid-<pid>-started-<t>-crashed-<t>.dmp.txt.gz` — **no quoting** (single `popen` call site `0x281d0`).
+- Basename is `basename(readlink(/proc/<pid>/exe))`, truncated to 30 chars; must be **slash-free** (last `/` wins). Spaces/`;`/`#` preserved.
+- `/bin/sh` is `ash`; `#` after a space starts a comment. Slash-free basename **`;cd data;cd chrome;sh r #`** (25 chars) runs `/data/chrome/r` as root and comments out the `-pid-...` suffix.
+- Device has no `wget`/`curl`/`nc`/`busybox`; shortest beacon is ICMP `ping -c 1 -W 1 192.168.9.72` (or `toybox traceroute -4 -U -m 1 -p 9999 -q 1 192.168.9.72`). `/data/random_seed` is a 512 B root-only boot seed; `/data/chrome` is chrome-writable; `/data` is root-only write.
+- `/data/chrome/r` cannot be created by a page-only download without CDP (`CastDownloadManagerDelegate` cancels it).
+
+### F58. CDP-free receiver crash loop prepared
+
+- `work/wip-2026-12-21/receiver_loop.html` — self-contained CAF receiver page with inlined PID/TID, crash, and execveat-thread routines; POSTs `page_loaded`/`pid`/`thread_start`/`thread_ret` beacons to `/log`; mode from `?mode=` or `GET /mode`.
+- `work/wip-2026-12-21/cast_crash_loop.py` — Cast V2 STOP+LAUNCH loop + mido access.log beacon parser; supports `--mode crash|thread|none|pid`. Not deployed to mido/Peter yet; mido `server.py` returns 404 for `/mode` (use `?mode=` or add route).
+
+### F59. PID alignment status (session 3)
+
+- Inner PID progression observed: 994 → 1071 → 1134 → 1227 after crashes/relaunches (inner advances ~77 per crash+relaunch when the 500-thread payload ran; plain crash loop measured ~20–25 previously).
+- Outer PID counter: ~3433 at cycle 0, ~4081 at cycle 10; outer advances ~80 per crash. `/tmp/align_and_exploit.py` reached cycle 10 (`inner 1227 new_min 3963 new_max 4081`) before being stopped; log in `/tmp/align.log`.
+- Thread-payload attempt at inner PID 994 / outer TGID 994 (29 threads in `/proc/994/task/`) produced no `/data/x-pid-*`; outer TGID 994 was not the renderer (or alignment failed).
+- `/proc/<pid>/task/` directory listings via CDP work; `/proc/<pid>/status` is empty via `file://` navigation (proc pseudo-file size 0). Multi-threaded outer PIDs seen: 3159 (10), 3245 (10), 3274 (12), 3290 (13).
+- Scripts copied to `work/wip-2026-12-21/`: `align_and_exploit.py`, `align_boot.py`, `fast_crash2.py`, `get_outer_pids.mjs`, `exploit_pidtid.js`, `exploit_crash_udf.js`, `exploit_execveat_thread.js`, `cast_relaunch.py`, `cdp_eval.mjs`, `cdp_nav_html.mjs`, `cdp_dirlist.mjs`, `cdp_taskcounts.mjs`, `cdp_fetch_proc.mjs`.
+- Subagent/agy reports: `notes/subagent-beacon-basename.md`, `notes/subagent-page-loop.md`, `notes/subagent-9222-trigger.md`, `notes/subagent-cdp-enable.md`, `notes/agy-job90-9222-trigger.md`.

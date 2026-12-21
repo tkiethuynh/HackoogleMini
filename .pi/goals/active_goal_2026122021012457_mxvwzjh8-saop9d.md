@@ -5,18 +5,18 @@
   "status": "active",
   "autoContinue": true,
   "usage": {
-    "tokensUsed": 3034662,
-    "activeSeconds": 11828
+    "tokensUsed": 3760015,
+    "activeSeconds": 13541
   },
   "sisyphus": false,
-  "revision": 1034,
+  "revision": 1200,
   "createdAt": "2026-12-20T14:01:24.572Z",
-  "updatedAt": "2026-12-20T20:42:52.287Z",
+  "updatedAt": "2026-12-21T00:47:44.411Z",
   "scheduler": {
     "version": 1,
-    "owner": "01a29454-1725-7302-8d78-2b0939c7c225",
-    "generation": "c48bcc5d-edba-4e21-a03f-fdcf2d94e6a4",
-    "used": 14,
+    "owner": "01a29532-b5d7-7302-8d78-2b22874af161",
+    "generation": "7a7f8d6f-5798-4190-8cf9-3e1568d495f6",
+    "used": 0,
     "phase": "idle",
     "repairUsed": false
   },
@@ -32,5 +32,5 @@ Obtain a verified root shell (uid=0 with a command channel) on Google Home Mini 
 - Status: running
 - Auto-continue: on
 - Sisyphus mode: no
-- Time spent: 3h17m08s
-- Tokens used: 3M (3,034,662) tokens
+- Time spent: 3h45m41s
+- Tokens used: 3.8M (3,760,015) tokens

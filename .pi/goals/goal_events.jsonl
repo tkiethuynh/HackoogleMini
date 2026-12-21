@@ -34,3 +34,10 @@
 {"type":"goal_paused","goalId":"mxvwzjh8-saop9d","reason":"Scheduling paused","source":"agent","at":"2026-12-20T16:40:04.794Z"}
 {"type":"goal_focused","goalId":"mxvwzjh8-saop9d","reason":"selected","at":"2026-12-20T20:08:34.101Z"}
 {"type":"goal_resumed","goalId":"mxvwzjh8-saop9d","reason":"user","at":"2026-12-20T20:08:34.108Z"}
+{"type":"goal_paused","goalId":"mxvwzjh8-saop9d","reason":"user","status":"paused","at":"2026-12-20T20:43:58.984Z"}
+{"type":"goal_focused","goalId":"mxvwzjh8-saop9d","reason":"selected","at":"2026-12-21T00:14:25.128Z"}
+{"type":"goal_resumed","goalId":"mxvwzjh8-saop9d","reason":"user","at":"2026-12-21T00:14:59.165Z"}
+{"type":"goal_paused","goalId":"mxvwzjh8-saop9d","reason":"user","status":"paused","at":"2026-12-21T00:29:04.297Z"}
+{"type":"goal_paused","goalId":"mxvwzjh8-saop9d","reason":"Scheduling paused","source":"agent","at":"2026-12-21T00:29:06.524Z"}
+{"type":"goal_resumed","goalId":"mxvwzjh8-saop9d","reason":"user","at":"2026-12-21T00:29:53.344Z"}
+{"type":"goal_resumed","goalId":"mxvwzjh8-saop9d","reason":"user","at":"2026-12-21T00:41:01.396Z"}
