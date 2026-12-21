@@ -1287,3 +1287,12 @@ The endgame question ("does the `popen(dumpstate …)` ever run?") is now answer
 - **Caveat (do not overclaim):** at `P != G` the helper also produces no artifact, so dumpable=0 is a *candidate* cause, not a proven one. It must be tested by crashing a renderer with dumpable=1.
 - **Correction to an earlier inference:** absence of `/tmp/lockfile` does **not** prove "LCR never ran". Verified locally: LCR run under qemu with a core on stdin creates **no** lockfile in `--minidump-dir` and writes nothing to `--metrics-dir` either. So neither directory is a usable "did LCR run" signal.
 - **Local LCR oracle recap (F69):** LCR reads an ELF core on **stdin**; empty stdin → `Unexpected end of file, size is 0` → `Could not read the ELF header` → `Failed to read the core file for binary: , pid: N` → `dumpstate` never called. It also rejects `NT_PRPSINFO` ≠ 124 bytes and cross-checks the core's PID against `--pid`.
+
+### F71. Correction: the minidump basename does NOT come from `readlink(/proc/<pid>/exe)` (2026-12-22, session 7)
+
+- `live_crash_reporter` contains **no `/proc/%d/exe` string at all** (only `/proc/self/exe`). The `/proc/<pid>/*` paths it actually opens are:
+  `/proc/%d/auxv`, `/proc/%d/stat`, `/proc/%d/status`, `/proc/%d/maps`, `/proc/%d/mem`.
+  So the executable name it uses for `minidump-<basename30>-pid-…` comes from the **core's own mappings** (`NT_FILE` / `/proc/<pid>/maps`), not from a `readlink` of the exe.
+- The `readlink /proc/$3/exe` in `coredump.sh:36` (`EXECUTABLE=$(/bin/basename $(/bin/readlink /proc/$3/exe))`) is used **only for the log line**, not for the minidump filename. F57 conflated the two.
+- **This does not weaken the P == G requirement** — it just relocates the reason: LCR opens `/proc/<pid>/maps`, `/stat`, `/status`, `/auxv`, `/mem` with `<pid>` = the inner-namespace `%p`, so those reads only resolve to the crashing process when P == G.
+- Local qemu oracle note: LCR runs far enough to emit real diagnostics, but a hand-built core still fails at `NT_PRSTATUS` size validation (`live_crash_connection.cc(198)`), so a synthetic core has not yet been driven all the way to the `popen`. The `popen` command template from F57 therefore remains **unverified**.
