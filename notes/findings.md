@@ -1312,3 +1312,28 @@ This corrects F68/F70's pessimism. At the 4th aligned hit the coredump helper pr
 **Notable artefacts in `/data/chrome/`:** `chromium-renderer-minidump-cd2e18c56e3ddcc7.dmp.txt.gz` (813 kB, 09:59:06 local) exists — that is a **Chromium** renderer minidump, a different pipeline from `live_crash_reporter`, and it does not go through `coredump.sh`.
 
 **Conclusion:** the chain is now known to reach LCR at P==G. The remaining gap is a *race*: the crashing PID must still be resolvable in `/proc` when LCR looks. That is a timing problem, not an alignment or permissions problem.
+
+### F73. Session-7 cap result: 4 × P==G, helper reached, **no root** — honest negative (2026-12-22, 6 h cap reached)
+
+**Alignment hits (all fired, all with `set_dumpable: ret=1` first):**
+
+| # | cycle | P | G | gap | fire result | minidump |
+|---|-------|---|---|-----|-------------|----------|
+| 1 | 119 | 2816 | 2816 | 0 | `timeout Runtime.evaluate` | none |
+| 2 | 422 | 819 | 819 | 0 | `timeout Runtime.evaluate` | none |
+| 3 | 2359 | 3720 | 3720 | 0 | `timeout Runtime.evaluate` | none |
+| 4 | 1073 | 3122 | 3122 | 0 | `timeout Runtime.evaluate` | none |
+
+Totals: **12,133 hunter cycles** at ~1.94 s/cycle, 4 alignments in ~6 h. Meridian rate ≈ 1 alignment per ~30–45 min, consistent with the F67 model (`E[dgap]≈3.7`, hit ≈18%/pass, ~910 cycles/pass).
+
+**What the fires did (established, not guessed):**
+- `execveat` **does** execute: an A/B probe built to *return* `execveat`'s result instead of crashing still killed CDP, which is only possible if the exec took effect.
+- At hit #4, `live_crash_reporter` **provably ran**: `period_dumps` went 0→1 and `minidumps/` mtime moved to 44 s after the fire (F72).
+- No `minidump-*` file and no `dumpstate` execution → the `popen` never ran → no `/data/root_id`.
+
+**Why (best-supported explanation):** LCR ran ~44 s after the crash and then needs `/proc/<pid>/{stat,status,maps,auxv,mem}` for `--pid` in the *outer* namespace (F71). By then the crashing renderer's TGID had been reaped, so those reads fail and LCR bails before minidump generation and before the `popen`. This is a **race**, not an alignment or permission failure.
+
+**Open levers for a future session (not attempted):**
+1. Make the crashing process **long-lived** so its outer TGID survives LCR's lookup — e.g. a payload that pauses after `prctl(PR_SET_DUMPABLE,1)` while still being the process at outer PID `P`, then crashes; or one that keeps the TGID alive via a dumpable child.
+2. Reduce the 44 s latency: the delay comes from `coredump.sh` doing `ps`, `cat /proc/<ueventd>/environ`, `readlink`, `log`, `exists` before LCR. Shortening it (or pre-warming) may keep the PID visible.
+3. Note `chromium-renderer-minidump-*.dmp.txt.gz` (813 kB) exists in `/data/chrome/` — the Chromium crashpad path, distinct from `coredump.sh`.
