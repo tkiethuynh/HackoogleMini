@@ -1296,3 +1296,19 @@ The endgame question ("does the `popen(dumpstate …)` ever run?") is now answer
 - The `readlink /proc/$3/exe` in `coredump.sh:36` (`EXECUTABLE=$(/bin/basename $(/bin/readlink /proc/$3/exe))`) is used **only for the log line**, not for the minidump filename. F57 conflated the two.
 - **This does not weaken the P == G requirement** — it just relocates the reason: LCR opens `/proc/<pid>/maps`, `/stat`, `/status`, `/auxv`, `/mem` with `<pid>` = the inner-namespace `%p`, so those reads only resolve to the crashing process when P == G.
 - Local qemu oracle note: LCR runs far enough to emit real diagnostics, but a hand-built core still fails at `NT_PRSTATUS` size validation (`live_crash_connection.cc(198)`), so a synthetic core has not yet been driven all the way to the `popen`. The `popen` command template from F57 therefore remains **unverified**.
+
+### F72. **`live_crash_reporter` DOES run at a P==G hit** — ratelimit counter proves it (2026-12-22, session 7)
+
+This corrects F68/F70's pessimism. At the 4th aligned hit the coredump helper provably executed.
+
+**Evidence (independent of the fire's return value):**
+- I reset `/data/chrome/minidumps/metadata` to `period_dumps: 0` at 19:50:51 UTC (`period_start` 1797882651).
+- 4th aligned hit: `c1073 P=3122 G=3122 gap=0`, fired 20:26:06 UTC (`set_dumpable: ret=1` then the fire).
+- After that hit: `metadata` reads **`period_dumps: 1`** (was 0), and the `minidumps/` directory mtime is **20:26:50 UTC — 44 s after the fire**.
+- So `live_crash_reporter` started, **passed** the "too many crash dumps" gate, and incremented its ratelimit counter. The helper runs; P==G genuinely reaches it.
+
+**Where it then stops:** no `minidump-*` file is produced. Per F69 the next thing LCR does is read `/proc/<pid>/{stat,status,maps,auxv,mem}` for `--pid=3122` in the **outer** namespace, and/or read the ELF core from stdin. At `gap==0` the crashing renderer's outer TGID *was* 3122, but LCR ran ~44 s **after** the crash, by which time the kernel had reaped that PID — so the `/proc` reads fail and LCR bails before generating the minidump, hence before the `popen`.
+
+**Notable artefacts in `/data/chrome/`:** `chromium-renderer-minidump-cd2e18c56e3ddcc7.dmp.txt.gz` (813 kB, 09:59:06 local) exists — that is a **Chromium** renderer minidump, a different pipeline from `live_crash_reporter`, and it does not go through `coredump.sh`.
+
+**Conclusion:** the chain is now known to reach LCR at P==G. The remaining gap is a *race*: the crashing PID must still be resolvable in `/proc` when LCR looks. That is a timing problem, not an alignment or permissions problem.
