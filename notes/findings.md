@@ -1315,7 +1315,7 @@ This corrects F68/F70's pessimism. At the 4th aligned hit the coredump helper pr
 
 ### F73. Session-7 result: 4 × P==G, helper reached, **no root** — honest negative (2026-12-22; hunt ended at 315.7 of the 360 min cap)
 
-**Alignment hits (all fired, all with `set_dumpable: ret=1` first):**
+**Alignment hits.** Note the two hunter versions: hits #1–#2 were fired by the pre-patch hunter (**20 s** eval timeout, **no** `set_dumpable` step); the `PR_SET_DUMPABLE` fix landed at 18:09 UTC and hits #3–#4 show `set_dumpable: ret=1` (**90 s** eval timeout). So only #3–#4 could have cleared the F70 dumpability gate, and the ratelimit reset at 19:50:51 UTC sits in front of hit #4 only.
 
 | # | cycle | P | G | gap | fire result | minidump |
 |---|-------|---|---|-----|-------------|----------|
@@ -1324,11 +1324,19 @@ This corrects F68/F70's pessimism. At the 4th aligned hit the coredump helper pr
 | 3 | 2359 | 3720 | 3720 | 0 | `timeout Runtime.evaluate` | none |
 | 4 | 1073 | 3122 | 3122 | 0 | `timeout Runtime.evaluate` | none |
 
-Totals: **6,787 unique hunter cycles** at ~1.94 s/cycle (corrected 2026-12-22: `hunter.log` double-writes every line because `log()` does `console.log` *and* `appendFileSync` while `runhunt.sh` also redirects to the same file; a naive `grep -c` therefore returns 12,133 — **exactly double**. Verified by summing per-run cycle maxima across the 8 runs: 6,787).
+**Cycle accounting (corrected twice on 2026-12-22 after independent audit; use these numbers and this derivation):**
+
+| quantity | value | how measured |
+|---|---|---|
+| log lines carrying a measured `P` | **12,120** | `grep` over `/tmp/hunter.log` |
+| distinct `(run, cycle)` rows with a measured `P` | **6,783** | de-duplicated per run |
+| cycles started (sum of per-run `max_cycle + 1`) | **6,787** | runs of 1446, 394, 808, 120, 423, 162, 2360, 1074 |
+
+The duplication is **not uniform**: run 0 was written **once** (1,446 lines = 1,446 distinct cycles), runs 1–7 were written **exactly twice** (10,674 lines = 5,337 distinct). Overall the log is therefore **1.787×**, not 2×. Cause: `log()` does both `console.log` and `appendFileSync`, and `runhunt.sh` also redirects node's stdout into the same file, so later runs get both copies while the first run — started differently — got one. An earlier revision of this note said "exactly double", which its own numbers contradicted; that was wrong and is retracted. The headline figure is **6,787 cycles started / 6,783 with a measured P**, at ~1.94 s/cycle.
 
 Hunting ran 15:10:25 UTC → 20:26:06 UTC = **315.7 min (5 h 16 min)** of the user-extended 360 min cap, i.e. it ended *inside* the cap rather than at it.
 
-Rate check with the corrected total: 6,787 / ~910 cycles-per-pass ≈ **7.5 passes**, giving ≈**53% hit probability per pass**, not the 18% predicted by the F67 `1/E[dgap]` model. The model's expected value (`E[dgap]≈3.7`) is still what drives the ~910-cycle pass length, but the empirical hit rate is ~3× better than that model predicts — the simulation in F67 under-estimates because it assumes an independent-step walk, whereas the real `dgap` sequence is autocorrelated (long runs of `dgap=2`/`0`).
+Rate check with the corrected total: 6,783 / ~910 cycles-per-pass ≈ **7.45 passes** for 4 hits, giving ≈**54% hit probability per pass**, not the 18% predicted by the F67 `1/E[dgap]` model. The model's expected value (`E[dgap]≈3.7`) is still what drives the ~910-cycle pass length, but the empirical hit rate is ~3× better than that model predicts — the simulation in F67 under-estimates because it assumes an independent-step walk, whereas the real `dgap` sequence is autocorrelated (long runs of `dgap=2`/`0`).
 
 **What the fires did (established, not guessed):**
 - `execveat` **does** execute: an A/B probe built to *return* `execveat`'s result instead of crashing still killed CDP, which is only possible if the exec took effect.

@@ -135,8 +135,8 @@ Research and implement replacing Google Assistant on a Google Home Mini Gen 1 (`
 
 ## FINAL — Session 7 outcome (2026-12-22; hunt ended 315.7 of 360 min; F68–F73)
 - **Root NOT achieved.** `/data/root_id` does not exist (verified independently via raw listing).
-- **P == G was achieved 4 times** by the nav-boundary hunter (**6,787 unique cycles** @ ~1.94 s/cyc — the log double-writes every line, so a naive `grep -c` reads 12,133; that is exactly 2× and is wrong):
-  `P=G=2816` (c119), `819` (c422), `3720` (c2359), `3122` (c1073). Hunting ran 15:10:25→20:26:06 UTC = 315.7 min of the 360 min cap.
+- **P == G was achieved 4 times** by the nav-boundary hunter (**6,787 cycles started / 6,783 with a measured P**, @ ~1.94 s/cyc). Log accounting: 12,120 lines carry a measured `P`, but run 0 was written once (1,446 lines = 1,446 cycles) while runs 1–7 were written exactly twice (10,674 lines = 5,337 cycles), so the log is **1.787×** duplicated overall — *not* 2×. An earlier revision claimed "exactly double"; that was wrong and is retracted. Per-run run lengths: 1446, 394, 808, 120, 423, 162, 2360, 1074.
+  Hits: `P=G=2816` (c119), `819` (c422), `3720` (c2359), `3122` (c1073). Hunting ran 15:10:25→20:26:06 UTC = 315.7 min of the 360 min cap.
 - **The chain now provably reaches `live_crash_reporter`**: at hit #4 the ratelimit counter went
   `period_dumps` 0→1 and `minidumps/` mtime moved +44 s. So alignment, dumpability
   (`set_dumpable ret=1`) and the helper all work.
