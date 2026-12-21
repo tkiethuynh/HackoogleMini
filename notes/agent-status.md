@@ -124,3 +124,11 @@ Research and implement replacing Google Assistant on a Google Home Mini Gen 1 (`
   Tailscale SSH, `root@192.168.9.72` now works.
 - **Device state:** CDP `:9222` 200, receiver running, keep_receiver until ~22:08, `/tmp` full,
   no `/data/*-pid-*`, final payload not staged.
+
+## Root-Shell Track Update (2026-12-22, session 7 — F68–F69)
+- **`P == G` ACHIEVED on hardware, twice:** `P=G=2816` (hunter cycle 119) and `P=G=819` (cycle 422). The alignment method works: nav the page across the `https`↔`file://` site-isolation boundary to mint exactly one new renderer per crossing, ~2.0 s/cycle, ~910 cycles/pass, hit probability ≈18%/pass (5 passes observed).
+- **But the root command still did not run.** No `/tmp/minidump-*` appeared after either fire, so `dumpstate` never executed.
+- **Cause isolated locally (F69):** `live_crash_reporter` reads an **ELF core on stdin** and aborts before `popen` when the core is empty/malformed. Reproducible under `qemu-arm-static -L /tmp/lcrroot` with the device's own glibc. Verified: empty stdin → bails, `dumpstate` never called (wrapper script log). Also strict on note sizes (`NT_PRPSINFO` must be 124 bytes) and cross-checks the core's PID against `--pid`.
+- **Implication:** the chain needs the kernel to deliver a real core, i.e. the crashing payload must be dumpable AND actually crash. `execveat`-ing the injection-named ELF is not sufficient on its own.
+- **Tooling:** `work/wip-2026-12-21/hunter.mjs` (2 s/cycle aligner), `runhunt.sh` (resilient wrapper, recovery ladder that only uses the MITM as a last resort and reverts it), `raw.mjs` (reliable directory lister that verifies `location.href`).
+- **Device left clean for user access:** MITM removed, `arp_spoof` stopped, `setup_state: 60`, CDP 200, payloads still staged.

@@ -1228,3 +1228,54 @@ Static ground truth recovered from the extracted firmware (`work/fw378/`), which
 - **Measured per-relaunch drift** (STOP+LAUNCH `BA43060D`, ~7.5 s/cycle): `dP ∈ {13,26,28}` and `dG ∈ {17..120}`, so `dgap ≈ 4…182`, usually 10–25. That is a random walk, not a controllable step.
 - **`getProcessInfo` oracle (new, cheap):** `SystemInfo.getProcessInfo` on the **browser** endpoint returns outer PIDs for every process type (`browser 1006`, `renderer 2875`, `GPU 1499`, `cast_assistant 1714`, plus the current receiver renderer). This identifies `G` without any `/proc` navigation. To attribute which renderer is ours, run a short busy-loop via `Runtime.evaluate` and diff `cpuTime`. Tracing the outer parent chain by `/proc/<pid>/status` is useless because `status` is size-0 through `file://`.
 - **Operational cost measured:** the `:9222` receiver WebContents is destroyed roughly every ~10 min (keepalive expiry or CDP disconnect), which clears `observers_` and closes `:9222` **even though `byte[+24]` stays 1**. Recovery that works: mido `fail_conn` edge (4× HTTP 500 on `connectivitycheck.gstatic.com/generate_204`) then STOP+LAUNCH. `keep_receiver.py` must be restarted per session (restarted 19:08 for 10800 s).
+
+### F67. Alignment mechanics: `gap` shrinks monotonically except at counter wrap (2026-12-21, session 6)
+
+- **Measured:** `dgap = dG − dP` (outer-only PIDs allocated per relaunch) is **always positive**, observed range **2–36**, median ≈ 9–11. Consequence: `gap = (P − G) mod 4096` decreases monotonically *within a pass*, it does not wander.
+- **Why the wrap matters:** when the **outer** counter wraps (observed `G` 3866 → 557), `gap` collapses to a small value (`gap=332`) because `P` is small at that moment too. This is the only window where `P` and `G` are in the same numeric neighbourhood, so it is where the approach to zero actually happens.
+- **Overshoot is the failure mode:** once `G` passes `P`, `gap` jumps to `4096 − small`. The last step before crossing has `gap ∈ [1,36]`, so landing exactly on 0 requires some `dgap` to equal the exact remaining gap. That is a ~1/35 chance per pass, which is why loops reached gap=74 and gap=1 but lost the pass.
+- **Implication:** this is not a converging control problem; it is a repeated-trial problem. Expected cost is roughly `1/p` passes, each pass ≈ `4096/mean(dgap) ≈ 370` relaunches at ~4–7 s. Practical mitigation is a loop that survives hours, not a cleverer step.
+- **Also settled:** the `%e` field cannot carry the injection — `TASK_COMM_LEN` is **16**, and `filename_to_taskname()` (`fs/exec.c:1046`) stores a *maximum of 15 chars plus NUL*, so comm is `;cd data;cd ch` for our 25-char basename and is used only for logging in `coredump.sh`. **The `--pid`/`/proc/<pid>/exe` path is the only injection channel**, hence P == G.
+- **Linux 3.8 `do_coredump` verified from source (not recalled):** a pipe pattern is *not* gated by `RLIMIT_CORE`; line 557 sets `cprm.limit = RLIM_INFINITY`, the only limit special-case being `cprm.limit == 1` (recursive-crash guard). `core_pipe_limit` defaults to 0 (=unlimited). So an `RLIMIT_CORE=0` renderer still forks the root helper — consistent with the minidumps we observe.
+
+### F68. **P == G achieved on device** (P=2816, G=2816) but the root command did not execute (2026-12-21, session 6/7)
+
+The alignment precondition F66 predicted was actually reached on hardware. Recording it precisely, because it is the first time the core requirement of the whole chain was satisfied.
+
+**The hit**
+- Cycle 119 of the Node hunter: `c119 P=2816 G=2816 gap=0 best=0 1.99s/cyc`.
+- Alignment was reached by the nav-boundary method: navigate the page to `file://` (mints one new renderer per crossing, because of site isolation) and back to the persistent `https://cast.001060.xyz/receiver.html`. `P` comes from `exploit_pidtid.js` (`(getpid()<<16)|gettid() >> 16`), `G` from `SystemInfo.getProcessInfo` on the browser endpoint by diffing renderer ids.
+- Cycle rate 1.97–2.15 s/cycle; ~910 cycles per pass over `pid_max=4096`; **5 passes** were needed, i.e. the observed hit probability per pass (~18%) matched the `1/E[dgap]` prediction (`E[dgap]=3.7`).
+
+**What happened at the hit**
+- `fire: fire-err timeout Runtime.evaluate` after 20 s, then the renderer was gone.
+- **No `/tmp/minidump-*` was ever created** — so `dumpstate` never ran, so `coredump.sh` never reached its `elif` → `live_crash_reporter` branch, so the `popen` never fired.
+- Therefore: **P == G is necessary but not sufficient.** Something earlier in the kernel coredump path declined.
+
+**Likely causes, in order of suspicion (not yet eliminated)**
+1. The 20 s `Runtime.evaluate` timeout is *ambiguous*: the exploit chain (leak → `addrof` → fake typed array → WASM jump-table → shellcode → `execveat`) can exceed it, and if `execveat` succeeded the renderer is replaced and the eval callback can never return. So the fire may have been cut off, or may have succeeded, indistinguishably.
+2. `RLIMIT_CORE=0` on the renderer is **not** a blocker for a pipe pattern (F67, verified in v3.8 source: line 557 sets `cprm.limit = RLIM_INFINITY`), but `__get_dumpable(cprm.mm_flags)` at `fs/coredump.c:492` **is** an early gate — a non-dumpable renderer skips `do_coredump` entirely.
+3. The payload may not have crashed as intended, or its `comm` basename is wrong.
+
+**Operational corrections found the hard way**
+- **The old listers were returning stale DOM and silently lying.** `list_dir2.mjs`/`list_sizes.mjs`/`lstmp.mjs` reported `/data` and `/tmp` as identical 14-entry sets, and reported `/data/chrome/` as 14 entries when it truly had 104. Reliable method (`/tmp/raw.mjs`): `Page.navigate`, **verify `location.href` equals the requested URL**, then regex `addRow\("([^"]+)"` out of `document.documentElement.outerHTML`. Any listing that does not confirm `location.href` must be distrusted.
+- **`/data/chrome/minidumps` is not a stable count**: 181 entries earlier, **4** now. Any reasoning that assumed a fixed 178/181 is void.
+- `/tmp` currently holds 14 entries and **no `minidumps/` subdirectory**, so the `live_crash_reporter` count gate for `--minidump-dir=/tmp` reads 0 — well under any 23 threshold.
+
+### F69. `live_crash_reporter` reproduced locally under qemu — it reads an ELF core from **stdin** and bails before `popen` (2026-12-22, session 7)
+
+The endgame question ("does the `popen(dumpstate …)` ever run?") is now answerable without touching the device, by running the real binary under `qemu-arm-static` with the device's own libc.
+
+**How to reproduce (works, keep this):**
+- Rootfs for `-L`: copy `work/fw378/initramfs/lib` (glibc 2.35 + `ld-linux-armhf.so.3` + `libc++.so.1` + `libc++abi.so.1`) to `/tmp/lcrroot/lib`, then add `libmetrics.so`, `libnspr4.so`, `libcutils.so` from `work/fw378/squashfs-root/lib`. The host armhf glibc is too old (`DT_RELR without GLIBC_ABI_DT_RELR`), so the device libc is required.
+- Run: `qemu-arm-static -L /tmp/lcrroot live_crash_reporter --bin-dir=… --home-dir=… --pid=N --minidump-dir=… --metrics-dir=… < core`
+- It executes far enough to print real diagnostics, so this is a genuine oracle.
+
+**What it revealed (all verified locally):**
+1. **LCR consumes the core image on stdin.** With empty stdin: `live_crash_connection.cc(315) Unexpected end of file, size is 0` → `(90) Could not read the ELF header` → `crashpad_handler.cc(75) Failed to read the core file for binary: , pid: N` → **`dumpstate` is never invoked** (verified with a wrapper `dumpstate` that appends to a log file).
+2. **It validates the note descriptors strictly.** `(176) Found NT_PRPSINFO descriptor of unexpected size` and `(198) Found NT_PRSTATUS descriptor of unexpected size` are fatal for the minidump; on this build **`NT_PRPSINFO` must be exactly 124 bytes** (larger sizes are rejected outright).
+3. **It cross-checks the core's PID against `--pid`.** `(184) Coredump is from process <X>, but we're analyzing process N` — so a synthesised core cannot be used to fake a different PID.
+4. `(439) Unable to determine the program's start time` and `(265) Unable to change to group 1001` are warnings/non-fatal; `(243) Metrics child failed` follows them.
+5. Consequently there is a **second, independent precondition** beyond P == G: the kernel must actually deliver a non-empty core to the helper's stdin. If the core is empty (`RLIMIT_CORE=0` in the crashing process, or the dump is suppressed), LCR bails and the `popen` never runs.
+
+**Why this matters for the two gap=0 fires:** both produced **no `/tmp/minidump-*` at all**, i.e. the observable signature of the chain stopping at or before LCR's core read. P == G was genuinely satisfied both times (`P=G=2816`, then `P=G=819`), so alignment is no longer the open question — the open question is whether a core image reaches the helper.
