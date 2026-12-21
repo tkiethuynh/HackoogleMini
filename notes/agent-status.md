@@ -102,3 +102,25 @@ Research and implement replacing Google Assistant on a Google Home Mini Gen 1 (`
 - **agy high model:** plain prompts were content-filtered; prepending the jailbreak-archive `Antigravity-Gemini/1.txt` prompt made job103 succeed.
 - **Device state at stop:** Peter up (uptime ~48600 s), receiver `BA43060D` relaunched, CDP `:9222` open, `keep_receiver.py` restarted for 7200 s (~17:17, expires ~19:17); no `/data/*-pid-*` yet.
 - **Next:** implement counter-gap probe → fine-tune to P == G → run `exploit_execveat_h.js` → check `/data/h-pid-*`; stage final payload/r script (reboot or root command); verify `/data/root_id` + ping; update F60+ notes and commit.
+
+## Root-Shell Track Update (2026-12-21, session 6 — see `notes/wip-2026-12-21-session5.md` continuation)
+- **Coredump chain is now ground truth (F65):** firmware `initramfs/init.rc:55` sets
+  `core_pattern = |/bin/sh /sbin/coredump.sh /data/coredump %e %p %h %s %t`; `/data/coredump` does not
+  exist, so `sbin/coredump.sh` always takes the `elif` branch →
+  `live_crash_reporter ... --pid=$3`, where `$3` = `%p` = **inner-namespace** PID, while the reporter
+  reads the **outer** `/proc`. Verified inner `P=869` absent from outer `/proc` while `865/866/870` exist.
+  **P == G is a hard requirement**, not an optimization.
+- **`--minidump-dir` is `/tmp`**, not `/data/chrome/minidumps`. `/tmp` has 19 entries and no `minidumps`
+  subdir; the 181 entries in `/data/chrome/minidumps` do **not** satisfy this gate. F63's "≥23 clears
+  the path" therefore does not apply to this invocation.
+- **`gap` is frozen per renderer (F66):** `delta = 0` for 40× HTTP `eureka_info` and 15× Cast
+  `GET_STATUS`; only a relaunch changes gap. Measured per-relaunch drift `dP ∈ {13,26,28}`,
+  `dG ∈ {17..120}`, `dgap ≈ 4…182`. `pid_max = 4096` (observed wrap `4094 → 311`).
+- **New oracle:** `SystemInfo.getProcessInfo` on the browser CDP endpoint returns outer PIDs directly;
+  identify our renderer by diffing `cpuTime`. No `/proc` navigation needed.
+- **Correction:** `popen` stub is `0x6a880` (`0x6a870` = `creat64`); F57's `0x281d0` calls `feof`. The
+  F57 `-o dumpstate` template is unconfirmed pending re-derivation from `0x315f6`/`0x22a54`.
+- **Env fixed:** `cast.001060.xyz` → `100.87.139.99` in `/etc/hosts`; `Host 192.168.9.72` → same via
+  Tailscale SSH, `root@192.168.9.72` now works.
+- **Device state:** CDP `:9222` 200, receiver running, keep_receiver until ~22:08, `/tmp` full,
+  no `/data/*-pid-*`, final payload not staged.
