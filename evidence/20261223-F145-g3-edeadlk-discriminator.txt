@@ -1,0 +1,4 @@
+  [g3-1] first_bad=4.119339466094971 last_good=1.88s out=<empty>
+  [g3-2] first_bad=1.3370084762573242 last_good=1.01s out=<empty>
+  [g3-3] first_bad=2.1309375762939453 last_good=1.70s out=<empty>
+[g3] survived=0 died=3 skip=0  obs=25s  times: 4.119339466094971 1.3370084762573242 2.1309375762939453

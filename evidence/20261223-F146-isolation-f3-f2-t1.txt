@@ -1,0 +1,9 @@
+=== f3 ===
+[f3-1] first_bad=never last_good=15.03s out=<empty>
+[f3-2] first_bad=never last_good=15.02s out=<empty>
+=== f2 ===
+[f2-1] first_bad=never last_good=15.17s out=<empty>
+[f2-2] first_bad=never last_good=15.05s out=<empty>
+=== t1 ===
+[t1-1] first_bad=never last_good=1.00s out="base=0xb2ccc000 c=-1295204352 10=1381 14=1 18=153 1c=-559038737 20=265868 24=0 28=0 2c=0 30=0 34=0"
+[t1-2] first_bad=never last_good=1.00s out="base=0xb2ccc000 c=-1295204352 10=1395 14=1 18=153 1c=0 20=0 24=0 28=0 2c=0 30=0 34=0"

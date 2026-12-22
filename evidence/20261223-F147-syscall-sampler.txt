@@ -1,0 +1,4 @@
+[s1] first_bad=never last_good=1.01s out="base=0xb2ccc000 c=0 10=0 14=0 18=-1 1c=0 20=0 24=0 28=0 2c=0 30=0 34=0"
+[s2] first_bad=never last_good=1.01s out="base=0xb2ccc000 c=0 10=0 14=0 18=0 1c=0 20=0 24=0 28=0 2c=0 30=0 34=0"
+[s3] first_bad=1.6417961120605469 last_good=1.41s out=<empty>
+[s4] first_bad=never last_good=1.00s out="base=0xb2ccc000 c=0 10=0 14=0 18=0 1c=0 20=0 24=0 28=0 2c=0 30=0 34=0"

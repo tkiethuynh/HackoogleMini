@@ -3078,3 +3078,70 @@ Evidence: `evidence/20261223-F144-f1-pi-clone-park.txt` (6/6 survive, 25 s windo
 **What is still not available.** The step that converts "pending requeue" (fatal when parked) into "resolved requeue" (sabrina's stable state) is the **interrupt that lets the waiter's `FUTEX_WAIT_REQUEUE_PI` return into its cleanup path** — sabrina does it with a thread-directed `SIGUSR1`. Our `kill`/`tgkill` is SIGSYS-fatal from the renderer (F86), so that specific interrupt source is unavailable as written. This is the same blocker the handoff already names; F144 does not remove it, it *localises* it: everything up to and including arming the bug is survivable; the gap is resolving the waiter without a signal.
 
 **Not claimed:** no kernel write, no `core_pattern` overwrite, no uid-0 effect. Measured and claimed: `f1` survives 6/6; therefore F117's "PI + clone always dies" is retracted as stated and replaced by the table above.
+
+### F145. **MEASUREMENT-HARNESS DEFECT (load-bearing).** A *parked* probe wedges the renderer's JS thread; CDP `/json` keeps returning 200, so `batch.sh`/`probe_named2.py` recorded it as "survived" and every later run in the batch never executed. **This session's multi-run survival counts were phantom.** Harness fixed. (2026-12-23)
+
+**The defect, measured.** `p0` (`/tmp/p0.s`; one thread, `for(;;)` increment, no clone, no futex) is the simplest possible "park forever". Under the old harness it reports `first_bad=never` — i.e. "survived" — for the full window:
+```
+[p0-1] first_bad=never last_good=15.15s out=<empty>
+[p0-2] first_bad=never last_good=15.22s out=<empty>
+```
+That is indistinguishable from a genuine 15 s survival. But a parked probe leaves `cast_shell`'s renderer main thread blocked inside `Runtime.evaluate` forever. The *process* stays alive, so `:9222/json` stays `200`, so `batch.sh` never restarts it. From run 2 onward, each `node /tmp/cdp_eval.mjs` **enqueues behind the still-running run-1 evaluate and never executes** — its `first_bad` stays `never` purely because the harness is waiting on a wedged queue, not because the probe survived.
+
+**Proof the harness was wedged, not the probes healthy.** A trivial `Runtime.evaluate("1+1")` hung forever (exit 124) after any parked-probe batch, while `:9222/json` still returned 200:
+```
+timeout 20 node /tmp/cdp_eval.mjs "1+1"   ->  EXIT=124   (no output)
+curl :9222/json                            ->  200
+```
+
+**Signatures that separate the two states, now measured:**
+| probe | meaning | harness reading |
+|---|---|---|
+| `p0` pure park | wedges JS thread, process alive | `first_bad=never`, `out=<empty>`, **and `1+1` afterwards hangs** |
+| `p1` minimal returning (`/tmp/p1.s`: `data+0x18=0x41`, then `return`) | eval completes | `first_bad=never`, **`out="...18=65..."`**, `1+1` returns `2` |
+| `nz` deliberate NULL store | real renderer crash | `first_bad≈1.6–4.1s`, `out=<empty>` |
+| `nc` `kill(0,SIGKILL)` | SIGSYS-fatal (F86) | `first_bad≈2.4–3.6s` |
+| `s3` `perf_event_open` | SIGSYS-fatal | `first_bad≈1.6s` |
+
+**Invariant: a run is only meaningful if its `out=` field is non-empty (it returned and delivered data) OR its `first_bad` is a finite number (it truly died).** `first_bad=never` with `out=<empty>` means *parked/wedged* and proves **nothing about execution** — which is exactly the shape `e2`/`c12`-style "survival" claims took.
+
+**Harness fix (in place).** `work/force_restart.py` unconditionally `STOP`s any running receiver session and `LAUNCH`es `BA43060D`, then confirms a real `1+1`-returns-`2` eval before returning. `/tmp/batch2.sh` calls it and **gates on `node /tmp/cdp_eval.mjs '1+1' == 2` before every single run**, and reports `SKIP` when the gate fails instead of silently counting a phantom run. Every result below uses `batch2.sh`.
+
+**Consequences (records to be corrected, see F146):** F143's "`e2` 0/4, 2/8 lifetime" and F144's "`f1` 6/6 survive ⇒ F117 narrowed" were both measured on the broken harness and are **withdrawn** below. F142's two 60 s "survivors" are likewise unexplained-by-measurement now.
+
+**Device health during all of this:** eureka `uptime` climbed monotonically 1404 s → 8236 s across the session, `setup_state 60`, `build_version 540761`, `wpa_configured true`, no reboot. The "deaths" are renderer-only crashes, recovered each time by `force_restart.py`; the device never rebooted and `/data` was never touched.
+
+### F146. **RETRACTION of F143 and F144** (both measured on the broken F145 harness), and the corrected, re-measured per-probe picture. (2026-12-23)
+
+**F143 is withdrawn.** F143's headline — "e2 survives ~1 in 3, 2/8 lifetime, so the handshake is not reproducible" — rested on batch runs where at most the first run executed and the rest were phantoms (F145). In addition, F143 repeated e2's op numbers without checking them: **e2 used `FUTEX_WAIT_REQUEUE_PI = 9` and `FUTEX_CMP_REQUEUE_PI = 13`, but on arm EABI the correct numbers are 11 and 12** (9 is `FUTEX_WAIT_BITSET`; 13 is invalid → `EINVAL`). So `e2` never performed a requeue-PI handshake at all — it called `WAIT_BITSET` with an absolute monotonic deadline that was already decades in the past (immediate `ETIMEDOUT`) and an invalid `13`. **`e2` is not evidence about GhostLock in any direction.** F143's mechanism note ("fatality tracks PI-futex use, e2 reproduces F115–F117") is therefore also withdrawn.
+
+**F144 is withdrawn.** F144 claimed `f1` survives 6/6 and used that to narrow F117 ("PI + clone survivable; only a pending requeue is fatal"). `f1` was run on the broken harness. **Re-measured on the fixed harness, `f1` (hold `FUTEX_LOCK_PI` on the main thread, clone one `CLONE_THREAD` child that parks, both park) DIES 3/3** at 1.7 s / 2.0 s / 4.0 s:
+```
+[f1real-1] first_bad=3.97  [f1real-2] first_bad=1.98  [f1real-3] first_bad=1.66   out=<empty>
+```
+So F117's core claim ("PI use + a live created thread ⇒ death") is **re-instated**, not narrowed. F144's table is wrong and must not be cited.
+
+**Corrected probe matrix (fixed harness, `batch2.sh`, each run gated on `1+1==2`):**
+
+| probe | what it does | result | evidence |
+|---|---|---|---|
+| `p0` | one thread, park forever | `never`, out empty, wedges → **phantom** | F145 |
+| `p1` | one thread, store `0x41`, **return** | `never`, **`out` has `18=65`**, 3/3 | this entry |
+| `nz` | one thread, NULL store (crash) | **died** 1.6 / 4.1 s | this entry |
+| `nc` | `kill(0,SIGKILL)` | **died** 2.4 / 3.6 s (F86 confirmed) | this entry |
+| `e1` | clone `CLONE_THREAD`, child parks, parent parks (no futex) | `never`, out empty — **but is this phantom?** see below | `/tmp/x_e1.js` |
+| `f1` | `LOCK_PI` held + clone child parks + park | **died 3/3** (1.7–4.0 s) | `f1real-*` |
+| `f3` | single thread `LOCK_PI`, **no clone**, park | `never`, out empty | `evidence/20261223-F146-isolation-f3-f2-t1.txt` |
+| `f2` | `LOCK_PI`, clone, **`UNLOCK_PI`**, both park | `never`, out empty | same |
+| `f4` | `LOCK_PI` held, clone child **exits**, parent parks | `never`, out empty | `evidence/20261223-F147-f4-s5-pipe.txt` |
+| `t1` | clone child parks, **main stores + returns** | `never`, **`out` has `18=153`** (returned!), 2/2 | `evidence/20261223-F146-isolation-f3-f2-t1.txt` |
+| `g1` | canonical 3-thread GhostLock trigger, **park** | **died 3/3** (~1.4–2.2 s) | `evidence/20261223-F145-g1-single-real-runs.txt` |
+| `g3` | g1 + die-if-not-EDEADLK | **died 3/3** | `evidence/20261223-F145-g3-edeadlk-discriminator.txt` |
+| `g4` | canonical trigger, main **returns** | **died 3/3** (~1.2–4.4 s) | `evidence/20261223-F145-g4-requeue-readout.txt` |
+
+**What the corrected data says, stated carefully:**
+1. `p1` and `t1` prove the **readout channel works**: when the exploit chain returns, the data page is delivered (`out=` non-empty). `t1` also shows a returning main survives **even with a live parked cloned child** — so "return with a live child" is *not* automatically fatal (contra F141's framing).
+2. `f1` dying while `f2` (unlock before park) and `f3` (no clone) survive says the fatal combination is specifically **holding a PI lock while a cloned sibling exists and both park** — i.e. the *held* PI ownership plus the live sibling, not "any PI use" and not "any clone". `f4` (child exits first) also survives, supporting "the sibling must be **alive**".
+3. `g1`/`g3`/`g4` all die. `g3`'s discriminator (die unless `ret == -EDEADLK`) also died, so **either the trigger does not return `-EDEADLK`, or reaching the EDEADLK state is itself lethal**. `g4` (which returns the raw ret) also died before readback, so we could not read the value. **We do not yet know `CMP_REQUEUE_PI`'s return value on Peter** — that is the next measurement, and it needs a readout path that survives.
+
+**Method lesson, now enforced:** "survived" is only accepted if `out=` is non-empty (it returned) — `first_bad=never` with `out=<empty>` is treated as **parked/unknown**, never as success. This is why `e1`, `f2`, `f3`, `f4` rows above are labelled "never, out empty" and **not** claimed as "proven safe"; they may be genuine parks (which is itself the expected outcome for those shapes) or phantoms. The rows that carry a proof are the ones with `out=` data (`p1`, `t1`) or a finite `first_bad` (`nz`, `nc`, `f1`, `g1`, `g3`, `g4`).
