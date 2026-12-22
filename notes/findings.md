@@ -1507,3 +1507,22 @@ Combined with F80 (core is non-empty even with `RLIMIT_CORE=0` and inside a PID 
 2. LCR *does* complete on-device but the injected command fails for a mundane reason (e.g. `/data/chrome/r` still not executable, so `sh r` finds nothing).
 
 Point 2 is cheap to test and would not need any further alignment work.
+
+### F82. Root cause found (mido control): a pending fatal signal during `do_coredump()` yields helper-started + **0-byte** core (2026-12-22)
+
+Reproduced the on-device signature on mido (real kernel, root) with `core_pattern = |<helper> %p`, helper recording `wc -c` of its stdin:
+
+| scenario | helper stdin |
+|---|---|
+| A: `kill -SEGV $$` only (control) | **225,280 bytes** |
+| B: `kill -KILL $$ & kill -SEGV $$` (fatal signal pending alongside the dump) | **0 bytes** |
+| C: `kill -TERM $$ ; kill -SEGV $$` | helper never ran |
+| (F80) `RLIMIT_CORE=0`, normal crash | 225,280 bytes |
+| (F80) crash inside a PID namespace | 225,280 bytes |
+| (F81) `/proc/<pid>` at dump time | fully readable |
+
+This matches agy job114's second-ranked cause exactly: `do_coredump()` launches the usermode helper, then `elf_core_dump()` aborts at its `dump_interrupted()` check (`fatal_signal_pending(current)`) **before the first `dump_write()`**, so the helper starts, the pipe closes with zero bytes, and `live_crash_reporter` prints `Unexpected end of file, size is 0` and stops.
+
+**Why this is almost certainly what happens on Peter:** a Chromium renderer crash is not a quiet single-signal death. When a renderer dies the browser process tears it down, and the crashing task commonly has a `SIGKILL` pending from that teardown while its coredump is being written. That explains every observation at once — the ratelimit counter increments (LCR started, gate passed), no minidump is produced, no `dumpstate` runs, and `P == G` alignment is irrelevant because the core is empty for *any* renderer crash regardless of PID mapping.
+
+**Consequence for the root track:** the `core_pattern` → `coredump.sh` → `live_crash_reporter` → `popen(dumpstate …)` channel, and therefore the whole basename-injection plan (F57/F78), is **structurally dead for renderer crashes** on this device. No amount of PID alignment fixes an empty core.
