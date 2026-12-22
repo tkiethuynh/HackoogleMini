@@ -2071,3 +2071,24 @@ Both probes use identical `clone(0x003D0F00, childsp)` and identical mappings. T
 **Therefore the previous four "the handshake kills it" results were not evidence about the handshake at all** — they were evidence that a blocking PI wait in a thread-group member is fatal, and we could not see past the death to learn anything.
 
 **Next probe (c3): create the child with `CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND` (`0x00000F00`) and *without* `CLONE_THREAD`.** Shared memory is all the futex handshake needs, and a separate thread group means a fatal signal to the child leaves the parent alive to report which slot the child reached. That converts "process dies, no data" into an observable result, which is what `debug-clone` needs.
+
+### F110. `debug-clone` bisect matrix: only one of four variants survives — and it is the *least* useful one (2026-12-23)
+
+All probes taken on Peter, each isolated by a `cast_relaunch.py` cycle between attempts.
+
+| probe | clone flags | CLONE_THREAD? | child does | renderer |
+|---|---|---|---|---|
+| `c1` | `0x003D0F00` | **yes** | `nanosleep` loop | **survives** (`cdp:200`) |
+| `c2` | `0x003D0F00` | yes | blocks in `FUTEX_WAIT_REQUEUE_PI` | dies |
+| `c3` | `0x00000F00` | no | blocks in `FUTEX_WAIT_REQUEUE_PI` | dies |
+| `c5` | `0x00000F00` | no | `nanosleep` loop | dies |
+
+**What this rules out.** My F109 hypothesis was that the death was thread-group signal propagation (`CLONE_THREAD` means a fatal signal to the child kills the whole group). `c3` and `c5` omit `CLONE_THREAD` and still die, so **that hypothesis is wrong**. Equally, `c2` vs `c1` shows the PI wait is fatal, and `c5` vs `c1` shows dropping `CLONE_THREAD` is fatal by itself.
+
+**Honest reading of the matrix.** `c1` — `CLONE_THREAD` *plus* a plain sleeping child — is the only survivable configuration, and it is also the one that tells us least. Every probe that could carry information about the PI wait (needs the child actually to block there) ends with `cdp:000` and **no result block**, because the whole renderer process is gone before the harness can read the scratch page.
+
+**The measurement problem is now the actual blocker**, and it is structural rather than a specific syscall: our result channel is the renderer's own memory, read by the same renderer. When the renderer dies, the evidence dies with it. This is why `debug-clone` cannot be completed by more variants of the same design — every informative variant is precisely the fatal one.
+
+**What the next design must do instead (not yet run):** persist results *outside* the dying process before the fatal call. Concretely: the child writes its state into a file under `/data/chrome` (chrome-writable, and downloads/`file://` reads already work) *before* entering the PI wait, and the parent's last act is to write a "reached N" marker. Then the renderer's death costs nothing — the evidence is on disk and can be read back after relaunch. Without that, further bisect variants are uninformative by construction.
+
+Device verified healthy after the series: uptime increasing, `setup_state` 60, `wpa_configured` true.
