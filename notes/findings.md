@@ -3145,3 +3145,23 @@ So F117's core claim ("PI use + a live created thread ⇒ death") is **re-instat
 3. `g1`/`g3`/`g4` all die. `g3`'s discriminator (die unless `ret == -EDEADLK`) also died, so **either the trigger does not return `-EDEADLK`, or reaching the EDEADLK state is itself lethal**. `g4` (which returns the raw ret) also died before readback, so we could not read the value. **We do not yet know `CMP_REQUEUE_PI`'s return value on Peter** — that is the next measurement, and it needs a readout path that survives.
 
 **Method lesson, now enforced:** "survived" is only accepted if `out=` is non-empty (it returned) — `first_bad=never` with `out=<empty>` is treated as **parked/unknown**, never as success. This is why `e1`, `f2`, `f3`, `f4` rows above are labelled "never, out empty" and **not** claimed as "proven safe"; they may be genuine parks (which is itself the expected outcome for those shapes) or phantoms. The rows that carry a proof are the ones with `out=` data (`p1`, `t1`) or a finite `first_bad` (`nz`, `nc`, `f1`, `g1`, `g3`, `g4`).
+
+### F148. `pipe(2)` is **permitted and fully usable** from renderer shellcode; `perf_event_open` is SIGSYS-fatal; `socket` returns EPERM. F117's "pipe denied" is **retracted**. (2026-12-23)
+
+Evidence: `evidence/20261223-F147-syscall-sampler.txt` (sampler `s1`–`s4`, all returning probes read back through the data page) and `evidence/20261223-F147-f4-s5-pipe.txt` (`s5`).
+
+| syscall | probe | raw return read back | renderer |
+|---|---|---|---|
+| `socket(AF_UNIX, SOCK_SEQPACKET, 0)` (281) | `s1` | **`18=-1`** (EPERM) | alive |
+| `select(0,NULL,NULL,NULL,&tv0)` (142) | `s2` | **`18=0`** | alive |
+| `perf_event_open(…)` (364) | `s3` | — (no readback) | **died 1.6 s** (SIGSYS-fatal) |
+| `pipe(&fds)` (42) | `s4` | **`18=0`** (success) | alive |
+| `pipe` → `write` 4 B → `read` 4 B | `s5` | `18=0`, `1c=4`, `20=4`, `24=0xABCD1234` (**byte-exact round-trip**) | alive |
+
+**This directly refutes a load-bearing sentence in F117/F84-era reasoning.** That text said: *"`open`/`openat`/`socket`/`connect`/`msgget`/`pipe` are all denied, so the usual kernel heap-spray vehicles (msg_msg, pipe buffers, socket buffers, setsockopt) are unavailable."* Measured now (fixed harness, F145): **`pipe` is not denied.** `s5` opens a pipe, writes `0xABCD1234`, reads it back unchanged — the fds are real and the pipe buffer is a genuine kernel allocation.
+
+**Why this matters for GhostLock.** The 5.15 sabrina port uses `sendmsg` on a `SOCK_SEQPACKET` socket for its kernel-stack overlay (that needs `socket`, which here is EPERM). But **`pipe` buffers are a first-class kernel heap-spray / reclaim vehicle too**, and `s5` proves they exist here. `select`/`pselect6` being permitted (s2, and F85's `FUTEX_LOCK_PI` EFAULT) is the other half: the sabrina port's *secondary* overlay vehicle is `pselect`'s stack frame (`do_pselect_fake_lock_route`), which needs no socket at all. So the two things F117 said were missing — a spray vehicle and a stack-overlay vehicle — are, at the syscall layer, **present**: `pipe` (buffer spray) and `select`/`pselect` (stack overlay).
+
+**What is NOT yet shown.** Having `pipe` and `select` does not mean the overlay works; it means the syscall-availability objection in F117 is **wrong** and must be re-examined rather than cited. Whether a `pipe` buffer or a `pselect` frame can actually be made to carry a fake `rt_mutex_waiter` at the address the dangling `pi_blocked_on` points to is the open engineering question. This finding removes a stated blocker; it does not complete the route.
+
+**Scope of the retraction.** F117's sentence listing `pipe` among denied syscalls is withdrawn. Its conclusion ("route blocked") was also premised on the broken harness (F145) and on `e2`'s invalid op numbers (F146), so the *conclusion* is not reinstated by this either — the route is simply **open again at the syscall layer**, with the real remaining problem being the waiter-lifetime / overlay-to-dangling-pointer mapping.
