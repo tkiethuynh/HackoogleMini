@@ -1918,3 +1918,23 @@ The waiter handed to the PI code is the automatic **`struct rt_mutex_waiter rt_w
 **What the real requirement is instead:** the *task whose stack holds the waiter* must be the one whose `pi_blocked_on` is corrupted, or the stack lifetime must outlive the PI walk. With `remove_waiter` setting `current->pi_blocked_on = NULL` (F99), the exploitable sequence is about **which thread** is `current` at rollback time versus which thread owns the waiter — i.e. a cross-thread lifetime/scheduling problem, not a heap-spray problem. That is a materially different (and more tractable) direction than §15 implied, and it is where a future attempt should start.
 
 Also measured this session and closing an alternative fork: a procfs file can be *listed* but not *downloaded* from the renderer (`file:///proc/1022/status` → `browser_status.txt` never appeared), consistent with `/tmp`-staged downloads failing and with the browser doing the I/O rather than the renderer.
+
+### F103. agy (job121) pins the exact thread inversion; F102's framing refined (2026-12-23)
+
+Source reference obtained from the worker (`agy --model gemini-4-neon --effort high`, job121, 738 words, upstream `v3.8` `kernel/futex.c` + `kernel/rtmutex.c`).
+
+**Confirmed from source** (matches our disassembly F102): `futex_wait_requeue_pi()` declares `struct rt_mutex_waiter rt_waiter;` as a **stack local**, stores it in `q.rt_waiter`, and `futex_requeue()` passes it down:
+
+```c
+rt_mutex_start_proxy_lock(&pi_state->pi_mutex, this->rt_waiter, this->task, 1)
+```
+
+**The refinement that matters.** `rt_mutex_start_proxy_lock()` is executed by the **requeuing thread**, so `current` = requeuer, while `waiter->task` = the **sleeping** thread. Pre-fix `remove_waiter()` clears `current->pi_blocked_on`, i.e. the requeuer's field, and leaves the *sleeping* thread still pointing at `&rt_waiter` — which lives on the **sleeping thread's kernel stack**. Once that thread returns from `futex_wait_requeue_pi()`, its stack frame is dead, so `pi_blocked_on` is a **dangling pointer into a reusable kernel stack**, not a NULL pointer.
+
+Upstream fix commit **`3bfdc63936dd`** ("rtmutex: Use waiter::task instead of current in remove_waiter()") carries the comment, quoted by the worker:
+
+> *"When invoked from rt_mutex_start_proxy_lock() waiter::task != current !"*
+
+**Correction to F102.** F102 said the waiter being stack-allocated *removed* the need for a reclaim primitive. More precisely: the object to control is the **reused kernel stack region** of the sleeping thread, so the exploitation question is *kernel stack reuse* (what gets pushed there next, and can it be shaped), not slab reuse. This is a harder but better-defined target, and it is why the msg/key/socket vehicles were never the gating factor — consistent with blockers §15 being partially retracted.
+
+Uncertainty kept explicit: the worker could not give a frame size ("varies by architecture, compiler, inlining"), so our measured `sub sp, sp, #84` (F102) is the authoritative number for this build; the source alone does not fix the offset.
