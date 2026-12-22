@@ -147,3 +147,10 @@ Research and implement replacing Google Assistant on a Google Home Mini Gen 1 (`
   the P==G process then crashes), or shorten `coredump.sh`'s pre-LCR latency.
 - **Device left clean for user access:** MITM deleted, `arp_spoof` stopped, `setup_state: 60`,
   `wpa_configured: true`, CDP 200, payloads still staged.
+
+## Session 8 (2026-12-22) — coredump channel ruled out (F79–F82)
+- `setrlimit`/`prlimit64` are **EPERM, not fatal** (F79) — earlier "fatal" claim retracted; `RLIMIT_CORE` cannot be raised from the renderer.
+- mido controls (F80/F81): `RLIMIT_CORE=0`, PID namespaces and `/proc` visibility all behave normally for pipe coredumps.
+- **Root cause (F82):** a pending `SIGKILL` during `do_coredump()` produces a started helper with a **0-byte** core. Renderer teardown does exactly this.
+- ⇒ `live_crash_reporter` / basename-injection / PID alignment are **retired** as a root path.
+- Device state unchanged and healthy: `setup_state 60`, `wpa_configured true`, CDP 200, payloads staged, MITM reverted.

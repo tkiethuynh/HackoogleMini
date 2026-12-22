@@ -121,3 +121,23 @@ This section supersedes §11 where the two disagree. §11 was written mid-sessio
 
 ### Device/mido state at close
 `table ip mini_mitm` absent (mido ruleset matches `snap/ruleset.pre-run.220909.nft`), `arp_spoof.py` not running, `nft` references to 192.168.9.96 = 0, Peter `setup_state: 60` / `wpa_configured: true` / CDP 200, payloads `;cd data;cd chrome;sh r #` (724 B) and `r` (81 B) intact, Pineapple untouched, no `/data/root_id`.
+
+## 13. Root-Shell Track — the coredump channel is DEAD (2026-12-22, F82)
+
+**The `core_pattern` → `coredump.sh` → `live_crash_reporter` → `popen(dumpstate …)` channel cannot be used for a renderer crash.** Proven on mido with the real kernel path:
+
+| scenario | core bytes reaching the helper |
+|---|---|
+| crash with no competing fatal signal | 225,280 |
+| crash while a `SIGKILL` is pending (`kill -KILL $$ & kill -SEGV $$`) | **0** |
+| `RLIMIT_CORE=0` | 225,280 (limit ignored for pipes) |
+| crash inside a PID namespace | 225,280 |
+| `/proc/<pid>` at dump time | fully readable |
+
+`do_coredump()` starts the helper, then `elf_core_dump()` aborts at `dump_interrupted()` (`fatal_signal_pending(current)`) before the first `dump_write()`, closing the pipe empty. A Chromium renderer crash normally has a `SIGKILL` pending from the browser's teardown, which is exactly this case.
+
+This explains every on-device observation at once: LCR starts (ratelimit 0→1), no minidump, no `dumpstate`, no `/data/root_id` — and it means **PID alignment (P == G) was never the real blocker**, so the 4 recorded alignments and the whole basename-injection plan (F57/F78) are retired.
+
+**Do not spend further effort on:** PID alignment, `live_crash_reporter`, minidump basename injection, or raising `RLIMIT_CORE` (it cannot be raised from the renderer — EPERM, F79).
+
+**Where the effort should go instead:** a channel that does not depend on an empty-core coredump. See §14.
