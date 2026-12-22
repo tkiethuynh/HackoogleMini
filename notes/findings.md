@@ -2250,3 +2250,23 @@ So it is not about ordering and not about which task issues the call: **a PI fut
 **Therefore the GhostLock route, as designed, is not reachable from this renderer.** Not because the bug is absent (F90/F95/F99 prove it is present), not because the syscalls are filtered (`ops` proves all four are permitted), but because the two ingredients needed together cannot be held together.
 
 **One angle remains open, and it is not a variant of the same idea:** the renderer *already* has multiple threads before our shellcode runs — and PI use alone survives in that pre-existing multithreaded process (`ops` ran inside it). The fatal ingredient is specifically a thread **we** create. If we can get our code to execute on a thread that Chrome created *for* us instead — a Blink dedicated `Worker` runs on a worker thread inside the same renderer process — then the handshake has its second task without our own `clone`. That is the next experiment, and it needs `new Worker()` plus a second RCE in the worker context.
+
+### F118. Timing separates the PI+clone death from every benign failure: it is an **immediate** fatal event (2026-12-23)
+
+Instrument built for this: `/tmp/timed_probe.sh` — polls `:9222` every 200 ms while the probe runs, so it reports *when* the renderer stops answering, not just whether.
+
+| probe | composition | outcome |
+|---|---|---|
+| `c1` | `CLONE_THREAD` child + `nanosleep` (no PI) | **survived 121.69 s**, `first_bad=never`, result block returned |
+| `c12` | `LOCK_PI` (held) + `CLONE_THREAD` child + `nanosleep` | **died after 2.36 s** |
+| `e1` | `LOCK_PI` → `UNLOCK_PI` (**released**) + `CLONE_THREAD` child + `nanosleep` | **died after 3.10 s** |
+
+This rules out the two explanations I had been carrying:
+- **Not a watchdog / unresponsive-thread kill.** Such a kill would land late (tens of seconds) and `c1` — whose child parks for 120 s — would have died too. `c1` did not die at all.
+- **Not the child's death cascading.** In `e1` the PI futex is released before `clone`, and the child only sleeps; nothing in the probe traps.
+
+Both fatal probes die ~2–3 s in, i.e. while the probe is still executing, and both contain exactly one shared ingredient beyond the benign baseline: **the PI futex having been used at all before a `CLONE_THREAD` child exists**.
+
+**Consequence, stated precisely.** The GhostLock handshake needs the PI futex *and* a second task sharing the address space. In this renderer those two facts are mutually fatal, and the fatality is immediate rather than deferred, which is consistent with a privilege/consistency check failing at clone or at PI acquisition rather than with a timeout.
+
+**What this does not yet tell us:** whether the fatal step is the `clone` (PI state present → clone rejected/fatal) or the `LOCK_PI` (a pre-existing thread count → PI acquisition fatal). `c13` showed a pre-existing `CLONE_THREAD` child plus non-PI futex calls is fine, but `c13` never acquired a PI lock. The discriminating probe is **`c14`: create the `CLONE_THREAD` child first, let it park in a valid `nanosleep`, then have the *parent* take `LOCK_PI` while the child exists** — with timing, so an immediate death is distinguishable from a deferred one.
