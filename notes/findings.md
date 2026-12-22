@@ -1860,3 +1860,19 @@ The `add r0, r0, #800` I misread at F91 `0xC012E918`/`0xC012E948` is constructin
 **Why this matters for planning:** a NULL stale value is *less* directly useful than a known-address stale value — there is no pre-existing kernel pointer to pivot from. So F91's proposed direction ("derived from the `&pi_lock` stale value") is void, and the remaining work is the standard fake-waiter construction (place a controlled `rt_mutex_waiter` where the PI walk will read it), which is what agy job117's layout reference is for.
 
 Both F90 and F91 are retained for history but **F99 supersedes the mechanism claim in both**.
+
+### F100. Low-address mmap measured: page 0 is **not** mappable, but `0x10000` is (2026-12-22)
+
+Probes from WASM shellcode, `mmap2` (syscall 192):
+
+| call | result |
+|---|---|
+| `mmap2(0, 4096, PROT_RW, MAP_PRIVATE\|MAP_ANON, -1, 0)` | **succeeds** (returns a normal high address, e.g. `0xB2F00000`-class) |
+| `mmap2(0, 4096, PROT_RW, MAP_FIXED\|MAP_PRIVATE\|MAP_ANON, -1, 0)` | **-22 (EINVAL)** — page 0 is protected (`mmap_min_addr`) |
+| `mmap2(0x10000, 4096, PROT_RW, MAP_FIXED\|…, -1, 0)` | **65536 (0x10000) — success** |
+
+So `MAP_FIXED` works for any address ≥ `mmap_min_addr` (which is >0), but **page 0 cannot be mapped**.
+
+**Why this closes the NULL-direction idea.** F99 established that `remove_waiter` sets `current->pi_blocked_on = NULL`. If a later PI walk dereferenced that pointer, the resulting accesses would be at small offsets into page 0 (`waiter->task` @ +0x28, `pi_list_entry` @ +0x14, etc.) — all below `mmap_min_addr`, hence unmappable. So the NULL is not pivotable to attacker-controlled user memory, and F91's "known-address pivot" idea (already retracted in F99) has no replacement in that direction either.
+
+Remaining kernel-route requirement is unchanged and is a genuine capability gap, not an oversight: a **content-controlled slab reclaim** (blockers §15), which the renderer's syscall set does not provide (`msgget`, `add_key`, `socket*` all fatal/EPERM).
