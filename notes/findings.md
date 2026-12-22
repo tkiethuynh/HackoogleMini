@@ -2433,3 +2433,17 @@ Now the full differential, all with correct timing and `cdp:200` pre-flight:
 **Why this blocks `reach-defect`.** The requeue-PI handshake is *defined* by op 13 acting on a waiter that lives in another thread of the same address space. If op 13 + live thread is unconditionally fatal, the handshake cannot be executed at all, and the `remove_waiter` defect cannot be reached from this renderer. This is the third independent blocker on the kernel route (after F121's handshake fatality and F123's loss of the shm spray vehicle), and it is the most fundamental: it removes the trigger itself.
 
 **Not yet excluded (next probe):** the fatal ingredient inside op 13 may be the `futex_proxy_trylock_atomic` attempt specifically. `c23` repeats `c20` with `nr_wake=0`, which skips the wake/proxy-lock attempt. If `c23` survives, the trap is in the atomic trylock path and a `nr_wake=0` variant of the handshake may still be reachable.
+
+### F125. Control confirms F124: the fatal ingredient is exactly op 13 **plus** a live cloned thread (2026-12-23)
+
+`c24` is the missing control — identical to the fatal probes except the futex call is absent entirely: `clone(CLONE_THREAD)` child parks 120 s, parent sleeps **10 s**, no futex anywhere.
+
+| probe | live cloned child | `CMP_REQUEUE_PI` | parent sleep | outcome |
+|---|---|---|---|---|
+| `c24` | yes | **no** | 10 s | **survived 136.7 s**, `first_bad=never`, child marker present |
+| `c22` | yes | **yes** | 10 s | **died 2.86 s** |
+| `ops4` | **no** | yes | — | **survived 120.8 s** |
+
+The two controls bracket the fatal set from both sides: a live child alone is harmless, op 13 alone is harmless, and together they kill the renderer within ~3 s. F124 stands on a proper differential now, not on an inference from timing.
+
+**Note on reading the timing.** Earlier I reasoned that because `c22`'s parent was sleeping 10 s *after* the call, a 2.86 s death "could not be at the futex". That reasoning was wrong — the call happens ~0.3 s in, so a death at 2.86 s is entirely consistent with the call being the fatal event, with the remaining ~2.5 s being the kernel's coredump/`zap_threads` path (F112) catching up. `c24` is what settles it, not the timing argument.
