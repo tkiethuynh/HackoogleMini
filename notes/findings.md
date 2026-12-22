@@ -1365,3 +1365,20 @@ Asked agy (job111, report at `notes/agy-job111-coredump-stdin.md`) to explain wh
 **Test gotcha worth remembering:** `logwrapper` redirects the child's stdout/stderr into Android logging, so a stdout-based stdin test looks like "child never ran". Count bytes by writing to a **file** from the child instead.
 
 **Net:** the two mechanisms agy ranked most likely are eliminated, which pushes the remaining suspicion back onto the `/proc` lookups inside LCR (F71/F72) — i.e. LCR gets the core but bails on `/proc/<pid>/{stat,status,maps,auxv,mem}` — or onto `RLIMIT_CORE` interacting with the renderer's `PR_GET_DUMPABLE=0` (F70). Neither is yet tested on-device.
+
+### F75. The crash-collection opt-out key is `stats`, and Peter has it **true** (so not opted out) — 2026-12-22
+
+Local qemu oracle (`/tmp/lcrroot` + device `live_crash_reporter`) with a synthetic core, varying only `--home-dir` `.eureka.conf`:
+
+| `.eureka.conf` `opt-in` | LCR output |
+|---|---|
+| `{"stats":true}` | (no opt-out line) |
+| `{"stats":true,"crash":false}` | (no opt-out line) |
+| `{"stats":false}` | **`[INFO:live_crash_reporter.cc(415)] Opted out of crash collection, minidump generation disabled.`** |
+| `{"stats":true,"crash":true}` | (no opt-out line) |
+
+**So the setting LCR reads is `opt-in.stats`; `crash` is not consulted.** A missing `crash` key does nothing.
+
+On Peter, `/data/chrome/.eureka.conf` `opt-in` = `{allow-hdmi-content-type-changes, auto-software-update, disable-google-dns, hdmi-prefer-50hz, hdmi-prefer-high-fps, preview-channel, remote-ducking, **stats: true**, ui-flipped}` — note there is **no `crash` key on disk**, yet `eureka_info` reports `opt_in.crash: true`, which is a different surface. **`stats` is true, so LCR is NOT opted out** and this is *not* the reason no minidump appears. Hypothesis refuted for Peter.
+
+Useful for the future: if `opt-in.stats` were ever false, LCR returns before writing anything — that is a silent single-point failure for this whole chain, and it is chrome-writable at `/data/chrome/.eureka.conf`.
