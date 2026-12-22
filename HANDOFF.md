@@ -77,8 +77,8 @@ afterwards. **None of that exists.**
 
 | path | what it is |
 |---|---|
-| `notes/findings.md` | 123 `F`-entries; **F122–F129 are the current state** |
-| `notes/blockers.md` | §14–16 summarise the route closures |
+| `notes/findings.md` | 129 `F`-entries; **F131–F135 are the current state** |
+| `notes/blockers.md` | §14–17 summarise the route closures and the sysmond trace |
 | `notes/agy-worker-config.md` | how to drive the `agy` worker (model/effort/env) |
 | `notes/agy-bypass-matrix.md` | which prompts the Gemini filter accepts |
 | `work/wip-2026-12-22/` | 27 files: all probe sources, generated JS, harnesses |
@@ -88,6 +88,9 @@ afterwards. **None of that exists.**
 | `/tmp/cast_relaunch.py` | restores `:9222` after a renderer death |
 | `/tmp/raw.mjs` | directory lister that verifies `location.href` (old listers lied) |
 | `/tmp/vmlinux2.raw` | decompressed kernel, link base `0xC0008000` |
+| `scripts/pltdump.py` | PLT stub → GOT.PLT literal → `.rel.plt` → symbol (works on this Thumb-2 PIE) |
+| `scripts/pctrace.py` | register chain → PC-relative literal → C string, whole-binary, capstone |
+| `evidence/20261222-sysmond-*` | this session's sysmond map, literal trace, sink disassembly, preflight |
 
 Harness commands (all worked, exit 0 unless noted):
 
@@ -101,24 +104,37 @@ curl -s -o /dev/null -w '%{http_code}' http://192.168.9.96:9222/json
 
 ## 4. Next verifiable step
 
-**One step, in order.** Get shellcode executing on a **Chrome-created worker
-thread** (Blink `Worker`), not one we `clone`. Rationale: `ops`/`ops4`/`ops5`
-prove PI operations are safe inside the renderer's existing threads, and `c24`
-proves a live child is safe; only *our* `clone` plus a requeue is fatal.
+**The kernel route is closed (F131/F132) — the previous text of this section, which called for a
+Chrome-created worker thread plus a requeue handshake, is SUPERSEDED. Do not run it.** Any
+`CLONE_THREAD` child plus any requeue is fatal within ~2–3 s, at any delay, with or without a parked
+waiter; `SIGCHLD` fork-like `clone` returns `-1`, so there is no permitted second task.
 
-Then re-run the control pair **on the worker thread**:
+Session 9 (see F133–F135, `notes/blockers.md` §17) traced the sysmond lead to the end and closed it:
 
-1. worker thread + `LOCK_PI`/`UNLOCK_PI`, no requeue → expect survive (repeat of `c12b`)
-2. worker thread + `CMP_REQUEUE_PI` with a parked waiter → the open question
+- the "PLT call near 0x44ce with untraced r9" **does not exist as described** — `0x44ce` is
+  `snd_mixer_find_selem` in an ALSA wrapper, and `r9` is an element name (retracted, F133);
+- every `popen`/`execvp` sink in sysmond takes only literals or `property_get` values, so no
+  chrome-writable **file content** reaches a root command (F134).
 
-Bracket run 2 with the **download channel** (F129) so the outcome is readable
-after death, and check `brkmark.bin` in `/cache` post-relaunch.
+**Next step, in order — the one highest-value primitive:**
 
-If step 2 survives, the handshake is reachable and `reach-defect` reopens.
-If it dies identically, the kernel route is closed from the renderer on this
-firmware and that should be said plainly rather than re-attempted.
+`/bin/watchdog` is the only root `system()` in the image (`0xa15e`): unquoted `log-dir`
+interpolation from `/tmp/watchdog/watchdog.conf` then `/data/watchdog/watchdog.conf`. Everything
+needed is already known except survival: `watchdog_setup.sh` overwrites the `/data` config from
+`/etc/watchdog.conf.in` at boot and `/tmp` is tmpfs. So:
 
----
+1. read `watchdog_setup.sh` and `init.rc`'s `watchdog` service block and establish **whether the
+   overwrite can be raced, pre-empted (a read-only or root-owned path, a symlink, a directory in
+   place of the file), or avoided by a config path that survives**;
+2. if a durable config write is reachable from `chrome`, the payload is
+   `/chrome/dumpstate -z -w watchdog -o <log-dir>/dumpstate.log` with `log-dir` carrying shell
+   metacharacters — a root shell without touching the kernel, the futex code, or `/data/wifi`;
+3. bracket any on-device attempt with the download channel (F129) and `cdp:200` pre-checks.
+
+Secondary, cheap, and worth doing before any exploit work: close F135 — one renderer probe that
+calls `property_set` on a benign key and records the return value, plus the property-service
+permission table from the firmware image. If the renderer can set `wifi.interface`, sysmond's
+`popen("/bin/ping -I %s ...")` becomes argv-level input control.
 
 ## 5. Device state at handoff
 

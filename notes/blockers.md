@@ -206,3 +206,67 @@ The `candidates` task is complete: every listed root path is now assessed with m
 **Conclusion: there is no viable end-to-end chain with the primitives currently available.** The renderer RCE is real, but the sandbox's combination of `no_new_privs`, an inherited filter that fatally rejects `ptrace`/`process_vm_*`/`kill`/`socketcall`/`msgget`/`add_key`, and `openat`-EPERM (which breaks any dynamic-loader handoff) leaves no path out. The only route with all ingredients verified is the kernel arbitrary write, and its remaining step (F102) is genuine exploit development, not a task step.
 
 **Do not restart alignment/LCR work (F82). Do not retry setuid `dumpstate` (F84). Do not assume cred-LPE is sufficient (F86).**
+
+## 17. Session 9 (2026-12-22) — sysmond traced to the end; the 0x44ce lead is retracted, the file-content route is closed, one property gap remains (F133–F135)
+
+The kernel/GhostLock route is closed (F131/F132, §16) and was not re-attempted this session. Work went
+to the only two open items: the sysmond trace and `/data/wifi`.
+
+### 17.1 The 0x44ce lead was wrong — retracted, not worked around
+
+`0x44ce` is `blx 0x7500` = `snd_mixer_find_selem` (ALSA), inside an ALSA mixer-element lookup wrapper
+at `0x4474`. `r9` is the caller's element name, and the only literals in the function are
+`"TAS5720 Fault"` and four `Platform.Audio.Amp.*` metric names. **There is no command builder at
+0x44ce.** Both earlier failed mappings were failing on a false target, which is why they produced no
+answer. Mapping method (stub → GOT.PLT literal → `.rel.plt` → `.dynsym`) now works and is reproducible:
+`scripts/pltdump.py` → `evidence/20261222-sysmond-plt-map.txt`, 97/97 stubs mapped.
+
+### 17.2 sysmond's file-content route is closed (F134)
+
+Exhaustive sink inventory with a proper instruction-boundary walk (`scripts/pctrace.py`,
+`evidence/20261222-sysmond-pctrace.txt`, 579 resolved literals):
+
+- `popen` x2: `/bin/ping -I %s -c %d %s` (interface from **`property_get("wifi.interface")`**,
+  address from the route-table parse) and `du -sx %s` (literal `/data` / `/cache`).
+- `execvp` x1: `.data` argv table `0x27ca8` = six literals `dumpstate -w sysmon-request -z -o xx`,
+  byte-verified.
+- The minidump writer at `0x4c70` builds its own path via `snprintf("%s/%s.dmp")` from **static**
+  GOT strings and `ro.minidumps.*` **property** reads.
+
+No chrome-writable file's *content* reaches any of them. `/data/chrome/minidumps` is an output
+directory prefix; `/data/share/chrome/last.daily` is a rate-limit marker read only by `stat`/`open`.
+Recorded F104 caveat stands corrected.
+
+### 17.3 The one unmeasured dependency (F135, flagged as assumption)
+
+sysmond's command content still depends on `wifi.interface` and `ro.minidumps.*` — **system
+properties**. Whether the renderer can set those was never measured; `property_set` reachability is
+inferred from the F86/F97 syscall map (no socket), not observed. Closing it needs one probe
+(`property_set` of a benign key, record errno) plus a read of the property service's permission
+table out of the firmware image. Not done.
+
+### 17.4 /data/wifi — deliberately untouched, and the restore path is still the blocker
+
+No tested Wi-Fi restore path exists, so per the working rules nothing was written to `/data/wifi`.
+Prior static work (F104, and the `wpa_supplicant` note in §10) already says the parser is benign:
+`wpa_supplicant` has no `system`/`popen`/`execl` and dynamic EAP/engine are compiled out. A config
+corruption therefore buys nothing but risk.
+
+### 17.5 Where the exec-primitive hunt actually stands
+
+Binary triage over the whole rootfs (`bin/`, `sbin/`, `chrome/`), for `system`/`popen`/`exec*`/`fork`:
+`sysmond`, `process_monitor`, `watchdog`, `net_mgr`, `logwrapper`, `dhcpcd`, `ampservice`,
+`cast_cli`, `cast_shell`, `dumpstate`, `process_manager`, plus busybox `ash`/`toybox`/`toolbox`.
+
+- `sysmond` — closed (§17.2).
+- `process_monitor` (root) — single `popen`, fixed literal `/chrome/dumpstate -w process_monitor | gzip`.
+- `watchdog` (root) — **the only root `system()` in the image**, `0xa15e`, command
+  `/chrome/dumpstate -z -w watchdog -o <log-dir>/<file>` where `log-dir` comes from
+  `/tmp/watchdog/watchdog.conf` then `/data/watchdog/watchdog.conf`, value interpolated **unquoted**.
+  Already recorded (F55/F104) with its blocker: `watchdog_setup.sh` overwrites
+  `/data/watchdog/watchdog.conf` from `/etc/watchdog.conf.in` at boot and `/tmp` is tmpfs, so an
+  injected config is erased before watchdog starts. Flagging it as the single highest-value remaining
+  root-exec primitive, and the reason it is *not* an open lead until a way to survive that overwrite
+  (or to restart the service) is found.
+- `net_mgr`, `logwrapper`, `dhcpcd`, `ampservice` — exec present, no attacker-controlled component
+  identified; not traced to instruction level this session. That is honest scope, not a claim.

@@ -2599,3 +2599,118 @@ That removes the last mechanical variable I could think of:
 This closes the kernel/GhostLock route on fw `3.78.540761` on evidence, not on assumption. The ingredients remain verified (F95 `core_pattern` = `0xC06C699C`; F99 defect present; F107 PI calls permitted); it is the *trigger* that is unreachable.
 
 `reach-defect`'s skip reason is confirmed and now supersedes the "needs a worker thread" speculation in HANDOFF §4 — a worker thread is still one of *our* cloned tasks in the same `mm`, so it would hit the same wall unless it avoids `clone` entirely, which requires a second RCE in Chrome's own thread rather than shellcode we spawn.
+
+### F133. sysmond PLT mapping redone correctly — and the premise of the 0x44ce lead is **retracted**: that call is `snd_mixer_find_selem`, not a command builder (2026-12-22, session 9)
+
+Target: `sysmond`, fw `3.78.540761`, `/bin/sysmond` = `work/fw378/squashfs-root/bin/sysmond`
+(33,572 B, ELF32 ARM Thumb-2 PIE, stripped, `BuildID[xxHash]=7afe9fce90b106b5`).
+
+**Method (the chain that was asked for, done properly).** `objdump --section=.plt` emits no labels on
+this Thumb-2 binary because the `.plt` is a stubless-style section and the resolver stubs at
+`0x72d0..0x7410` are ARM-state, while the per-symbol stubs do **not** use the classic
+`add ip,pc` idiom's indexed table — so index arithmetic is meaningless here. The correct chain, and
+the one that reproduces perfectly (97 stubs, 97 `.rel.plt` entries, 1:1, no gaps):
+
+1. decode the stub's own three instructions: `add ip, pc, #imm12_rot` (`0xE28FC000|imm`) →
+   `add ip, ip, #imm12_rot` (`0xE28CC000|imm`) → `ldr pc, [ip, #off]!` (`0xE5BCF000|imm`),
+   where the modified immediate is ARM's 8-bit-rotated constant;
+2. final `ip` = the literal **`GOT.PLT` slot virtual address**;
+3. look that offset up in **`.rel.plt`** → `R_ARM_JUMP_SLOT` → `r_info_sym`;
+4. resolve `r_info_sym` through **`.dynsym` → `.dynstr`**.
+
+Tool: `scripts/pltdump.py` (new, this session). Full map, all 97 entries:
+`evidence/20261222-sysmond-plt-map.txt`.
+
+Verification that the method is right rather than plausible: every decoded slot lands inside
+`.got.plt` (`0x17ad4..0x17c64`), the slots ascend by exactly 4 in relocation order, and the
+resulting symbol list matches the binary's own `.dynstr` strings and the import set already recorded
+in F67 (`popen`, `fork`, `execvp`, `fopen`, `property_get`, `wpa_ctrl_*`, `snd_mixer_*`).
+
+**RETRACTION of the 0x44ce lead (this was carried in HANDOFF/next-step notes and in the session-9
+goal statement).** The instruction at `0x44ce` is `blx 0x7500`, and by the map above
+`0x7500` = `GOT.PLT` `0x17b64` = **`snd_mixer_find_selem`** (ALSA). The function it lives in,
+`0x4474`, is small and fully readable — it is an ALSA mixer-element lookup wrapper, not a command
+builder:
+
+```
+0x4474  stmdb sp!, {r4..r11,lr}
+0x447c  mov  r9, r0            ; r9 = element name  (NOT an exec argument)
+0x447e  ldr  r0,[pc,#148]      ; __stack_chk_guard GOT (0x17a9c)
+0x4492  blx  0x74d0            ; snd_mixer_selem_id_sizeof
+0x449e  sub.w r5, sp, r0       ; VLA on the stack
+0x44a8/0x44b6 blx 0x75b0       ; memset x2
+0x44be  blx  0x74b0            ; snd_mixer_selem_id_set_index
+0x44c6  blx  0x7490            ; snd_mixer_selem_id_set_name(id, r8)
+0x44ce  blx  0x7500            ; snd_mixer_find_selem(mixer=r9, id=r5)   <-- the "PLT call"
+0x44d2  str  r0, [r6]          ; out-param gets the snd_mixer_elem_t*
+0x44e8  blx  0x7370            ; __android_log_buf_print on lookup failure
+```
+
+`r9` is the caller-supplied elem name and the only literals in the function are
+`"TAS5720 Fault"` (0x3068) and the four `Platform.Audio.Amp.*` metric names
+(`…OverTemperature` 0x1a31, `…DcOffset` 0x1a54, `…ClockError` 0x291e, `…OverCurrent` 0x21be).
+Callers are `0x4540` and `0x4614` in the amp-fault monitor. **There is no command string here and
+no file input.** The lead was wrong; the two earlier failed mappings were failing on a false target.
+
+### F134. The only untraced root-command input in sysmond is `popen()` on a `__vsnprintf_chk`-built buffer — and every ingredient in it is a literal or a system property. No chrome-writable file reaches it (2026-12-22, session 9)
+
+Method: full instruction-boundary walk of the whole binary with `capstone` (`skipdata`), tracking
+registers loaded from a PC-relative literal and then `add rX, pc`, resolving each to its string.
+Two new tools: `scripts/pctrace.py` (register chain → resolved literal → C string) and
+`scripts/thumbpic.py` (raw pair decoder used to *verify* the base rule). Full output:
+`evidence/20261222-sysmond-pctrace.txt` (579 resolved literals) and
+`evidence/20261222-sysmond-piclits.txt`; sink disassembly:
+`evidence/20261222-sysmond-exec-sinks.txt`.
+
+**The base rule had to be measured, not assumed.** The Thumb `add rX, pc` base is
+`addr(add)+4`, **unaligned**. Word-aligning it (the ARM-state convention) yields wrong strings on
+this binary — e.g. `0x453c` maps to `'N'` aligned vs `'TAS5720 Fault'` unaligned, and `0x7068` maps
+to `'\n'` aligned vs `'r'` (the `popen` mode) unaligned. The rule is now pinned by four independent
+string matches and recorded in the tool.
+
+**Every `exec*`/`popen` sink in sysmond, exhaustively (imports in the PLT map above):**
+
+| sink | address | command / argv | composition |
+|---|---|---|---|
+| `popen` | `0x706c` | buffer at `sp+0x80`, built at `0x7058` via `__vsnprintf_chk(dst, 0x80, 0x80, fmt, args=…)` | fmt = literal `/bin/ping -I %s -c %d %s` (0x18de); `%s` #1 = interface buffer `bss 0x27d59` filled only by `property_get("wifi.interface", …, "mlan0")` at `0x61b6`; `%d` + `%s` #3 = numbers/address from the route-table parse |
+| `popen` | `0x3d7c` | `du -sx %s` | `%s` = literal `/data` (0x1d41) or `/cache` (0x256e) |
+| `popen` | `0x706c` (2nd caller) | same ping builder | same |
+| `execvp` | `0x4860` | `execvp(argv[0], argv)` where `r8` = `.data` table `0x27ca8` | all six entries are literals: `dumpstate`, `-w`, `sysmon-request`, `-z`, `-o`, `xx` (F104 confirmed and now byte-verified: file off `0x7c68+0x40`, terminator `0`) |
+| `fork`/`kill`/`waitpid`/`sigtimedwait` | `0x46b8`, `0x47ea`, `0x4758`, `0x4742` | generic child supervisor for the above | no string composition |
+
+**The `/tmp`-style "relative `-o xx`" worry from F104 is now explained, not exploitable.**
+`0x4c70` (the minidump writer) is *not* reached through argv: it builds its own path at `0x4dbe`
+with the same `snprintf` wrapper and a literal `%s/%s` (0x220f) from `GOT` slots that point at
+**static** strings — `0x17abc` → `"/data/chrome/minidumps"` (0x309c) and the
+`ro.minidumps.dump_path` property name, then formats `"%s/%s.dmp"` (0x19c8) and `"%s.txt.gz"`
+(0x2205). Whether the *property* overrides the path is a runtime question (see F135), but the
+default is a literal and no chrome-writable file content is parsed for it.
+
+**Measured conclusion for F134.** Nothing in sysmond reads file *content* from a
+chrome-writable path into a command. The three chrome-writable inputs F104 listed are still real and
+still unconsumed by any sink: `/data/chrome/minidumps` is a **directory used as an output prefix**,
+`/data/share/chrome/last.daily` is a 24 h rate-limit marker read only by `stat`/`open`
+(F67 confirmed again at `0x3ca2`/`0x3cd8`), and `ro.minidumps.*` are **`property_get`** reads, i.e.
+system properties, not files. Under the stated rule (`Report measured facts vs assumptions`) the
+sysmond file-content route is **closed**: there is no attacker-controlled byte in any root command.
+
+### F135. Assumption, explicitly flagged: `property_get` inputs are only reachable through a write path that the sandbox does not have (2026-12-22, session 9)
+
+This is an **assumption, not a measurement**, and it is the only remaining gap in F134:
+
+- sysmond's command content depends on three properties: `wifi.interface` (→ ping `-I`),
+  `ro.minidumps.dump_path` / `ro.minidumps.user_name` / `ro.minidumps.group_name` /
+  `ro.minidumps.lockfile_name` (→ dump path), plus `persist.sysmon.*` (sampling only).
+- If any of those were settable from the renderer, `/bin/ping -I <value>` becomes an injection
+  point (argv, not shell, so it would need value-level, not metacharacter, abuse).
+- What is *measured*: `property_set` is imported by sysmond (`0x73c0`) but that is sysmond's own
+  privilege. For the renderer, the previously measured surface (F86/F97) has `openat` EPERM,
+  `socketcall` SIGSYS-fatal, so the Android property socket (`/dev/socket/property_service`) is
+  unreachable *by the measured syscall map*. The `property_set` **selinux/property-context** gate
+  itself was never measured from inside this renderer.
+- To close it: one probe that attempts `property_set` of a benign property from the renderer and
+  records the return value, plus one read of the property service's permission table from the
+  firmware image. Neither is done yet.
+
+Do not treat F135 as evidence that the route is closed; treat it as the one unmeasured dependency of
+F134.
