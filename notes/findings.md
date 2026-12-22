@@ -1995,3 +1995,21 @@ So a tampered `/cache/ota.zip` aborts at metadata-signature validation and never
 **What remains live (unchanged):**
 1. GhostLock cross-thread kernel-stack lifetime (F99/F103) — all ingredients verified, needs real exploit development.
 2. `/data/wifi` — chrome-writable, read by root `wpa_supplicant` (`-c/data/wifi/wpa_supplicant.conf`) and `net_mgr`. Unexplored, but destructive-by-default: a bad config can remove Peter from Wi-Fi with no recovery path. **Requires a tested restore strategy before any experiment.**
+
+### F106. agy job127 supplies the lifetime rule and the stack-reuse facts the exploit needs (2026-12-23)
+
+Worker: `agy --model gemini-4-neon --effort high`, job127.
+
+**The rule that makes GhostLock exploitable (quoted intent):** `rt_waiter` "is valid only while `futex_wait_requeue_pi()`'s stack frame is live. Every return path (wakeup, timeout, signal, or error) must ensure `rt_waiter` is unlinked from `rt_mutex->wait_list`, any owner's `pi_waiters`, and `futex_q->rt_waiter` before returning; **otherwise, the lock retains a dangling pointer into reusable stack memory**."
+
+**Stack facts for this exact target (3.8, 32-bit ARM):**
+- `THREAD_SIZE` = 8 KiB per thread.
+- `struct thread_info` lives **at the stack base**; `current_thread_info()` = `sp & ~(THREAD_SIZE - 1)`. This matches our disassembly exactly: `remove_waiter` derived the task via `r8 = sp & ~0x1FFF` then `ldr r2,[r8,#12]` (F99).
+- **No `CONFIG_VMAP_STACK`** and **no `CONFIG_THREAD_INFO_IN_TASK`** (added 5.18 for 32-bit ARM) — so kernel stacks are direct-mapped, contiguous, and **not address-randomised**.
+- Frames are **not zeroed** on return (no `STACKLEAK`/`INIT_STACK_ALL_ZERO`): "the kernel stack pointer starts again at the top… new frames freely overwrite previous contents."
+
+**Also confirmed:** the call chain is `futex_requeue()` → `rt_mutex_start_proxy_lock(&pi_state->pi_mutex, this->rt_waiter, this->task, 1)`, and return `1` = acquired immediately, `0` = queued, negative (e.g. `-EDEADLK`) = **proxy locking failed** → the rollback path that contains the defect. So the trigger needs the *negative* return, i.e. a failure such as the waiter already owning `uaddr2` (deadlock detection).
+
+**Consequence for planning.** Two things follow, and they change the next step:
+1. The trigger is specifically the **deadlock-detected failure** (`-EDEADLK`), not a generic failure. That is constructible: have the waiter thread already own `uaddr2`, then requeue it onto the same `uaddr2`.
+2. Because stacks are unrandomised and non-zeroed, the dangling pointer's target is a *reusable, predictable* region. The remaining unknown is only the stack's absolute address (a leak problem), not its contents once reached.
