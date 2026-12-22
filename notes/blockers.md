@@ -237,20 +237,24 @@ No chrome-writable file's *content* reaches any of them. `/data/chrome/minidumps
 directory prefix; `/data/share/chrome/last.daily` is a rate-limit marker read only by `stat`/`open`.
 Recorded F104 caveat stands corrected.
 
-### 17.3 The one unmeasured dependency (F135, flagged as assumption)
+### 17.3 The property dependency is closed too (F135 → F136)
 
-sysmond's command content still depends on `wifi.interface` and `ro.minidumps.*` — **system
-properties**. Whether the renderer can set those was never measured; `property_set` reachability is
-inferred from the F86/F97 syscall map (no socket), not observed. Closing it needs one probe
-(`property_set` of a benign key, record errno) plus a read of the property service's permission
-table out of the firmware image. Not done.
+sysmond's command content depends on `wifi.interface` and `ro.minidumps.*` — **system properties**
+(F135 flagged this as the one unmeasured dependency). F136 closes it from the image: `init`'s
+`property_perms` table (extracted at `0x2ee4c`, 33 entries, NULL-terminated, evidence
+`evidence/20261222-init-property-perms.txt`) grants uid 1000 only `chrome.*`-style prefixes.
+`wifi.interface` and `minidumps.*` match no prefix → denied for chrome. Independently, the
+renderer has no socket for `/dev/socket/property_service` (F97).
 
-### 17.4 /data/wifi — deliberately untouched, and the restore path is still the blocker
+**sysmond is therefore closed on both halves**: no chrome-writable file content (F134) and no
+writable property (F136) reaches a root command.
+
+### 17.4 /data/wifi — deliberately untouched, and the restore path is still the blocker (F137)
 
 No tested Wi-Fi restore path exists, so per the working rules nothing was written to `/data/wifi`.
 Prior static work (F104, and the `wpa_supplicant` note in §10) already says the parser is benign:
 `wpa_supplicant` has no `system`/`popen`/`execl` and dynamic EAP/engine are compiled out. A config
-corruption therefore buys nothing but risk.
+corruption therefore buys nothing but risk. Skipped with reason, no writes made.
 
 ### 17.5 Where the exec-primitive hunt actually stands
 

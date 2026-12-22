@@ -5,13 +5,13 @@
   "status": "active",
   "autoContinue": true,
   "usage": {
-    "tokensUsed": 462469,
-    "activeSeconds": 815
+    "tokensUsed": 785452,
+    "activeSeconds": 1069
   },
   "sisyphus": false,
-  "revision": 114,
+  "revision": 151,
   "createdAt": "2026-12-22T07:16:30.287Z",
-  "updatedAt": "2026-12-22T07:31:00.443Z",
+  "updatedAt": "2026-12-22T07:35:33.067Z",
   "scheduler": {
     "version": 1,
     "owner": "01a29c9b-53c0-7302-8d78-2b899adce9d8",
@@ -42,14 +42,18 @@
       {
         "id": "task-2-sysmond-plt",
         "title": "Redo the sysmond PLT stub→symbol mapping properly: stub offset → PC-relative GOT literal → .rel.plt symbol. Verify the call near 0x44ce resolves to a real symbol name.",
-        "status": "pending",
-        "verificationContract": "Each mapped stub shows its GOT literal address, the .rel.plt entry it points to, and the symbol name, with the disassembly evidence saved; the call at 0x44ce is named."
+        "status": "complete",
+        "verificationContract": "Each mapped stub shows its GOT literal address, the .rel.plt entry it points to, and the symbol name, with the disassembly evidence saved; the call at 0x44ce is named.",
+        "completedAt": "2026-12-22T07:31:09.576Z",
+        "evidence": "evidence/20261222-sysmond-plt-map.txt: 97/97 stubs mapped via stub->GOT.PLT literal->.rel.plt->dynsym (scripts/pltdump.py); 0x44ce named = snd_mixer_find_selem; F133 in findings.md"
       },
       {
         "id": "task-3-sysmond-r9",
         "title": "Trace the r9 string source for the command built at 0x44ce in sysmond; determine what file/path feeds it and whether any of it is chrome-writable (/data/chrome/**, /data/wifi, /cache).",
-        "status": "pending",
-        "verificationContract": "Address and origin of the r9 string recorded; a determination of chrome-writability with the disassembly evidence cited."
+        "status": "complete",
+        "verificationContract": "Address and origin of the r9 string recorded; a determination of chrome-writability with the disassembly evidence cited.",
+        "completedAt": "2026-12-22T07:31:09.593Z",
+        "evidence": "r9 @0x447c = caller-supplied ALSA elem name; literals \"TAS5720 Fault\" + 4 Platform.Audio.Amp.* names; evidence/20261222-sysmond-pctrace.txt (579 literals) + -exec-sinks.txt; not chrome-writable"
       },
       {
         "id": "task-4-verdict",
@@ -67,8 +71,7 @@
     "blockCompletion": true,
     "proposedAt": "2026-12-22T07:16:24.947Z"
   },
-  "activePath": ".pi/goals/active_goal_2026122214163028_mxydej7z-ijowrg.md",
-  "currentTaskId": "task-2-sysmond-plt"
+  "activePath": ".pi/goals/active_goal_2026122214163028_mxydej7z-ijowrg.md"
 }
 
 # Goal Prompt
@@ -110,14 +113,14 @@ If blocked: stop and ask the user — in particular before any action that could
 - Status: running
 - Auto-continue: on
 - Sisyphus mode: no
-- Time spent: 13m35s
-- Tokens used: 462K (462,469) tokens
+- Time spent: 17m49s
+- Tokens used: 785K (785,452) tokens
 ## Tasks
 
 <!-- blockCompletion: true -->
 - [x] task-1-preflight: Preflight: confirm Peter health, CDP :9222 = 200, git clean state; read HANDOFF.md (esp. §4), findings F118–F132, blockers §14–16. Record device state baseline (uptime, setup_state, build). — evidence: evidence/20261222-session9-preflight-eureka.json + cdp-probe.txt: setup_state 60, build 3.78.540761, uptime 35573s; CDP was 000 at start, relaunch -> 200; baseline in notes/wip-2026-12-22-session9.md
-- [ ] task-2-sysmond-plt: Redo the sysmond PLT stub→symbol mapping properly: stub offset → PC-relative GOT literal → .rel.plt symbol. Verify the call near 0x44ce resolves to a real symbol name. — contract: Each mapped stub shows its GOT literal address, the .rel.plt entry it points to, and the symbol name, with the disassembly evidence saved; the call at 0x44ce is named.
-- [ ] task-3-sysmond-r9: Trace the r9 string source for the command built at 0x44ce in sysmond; determine what file/path feeds it and whether any of it is chrome-writable (/data/chrome/**, /data/wifi, /cache). — contract: Address and origin of the r9 string recorded; a determination of chrome-writability with the disassembly evidence cited.
+- [x] task-2-sysmond-plt: Redo the sysmond PLT stub→symbol mapping properly: stub offset → PC-relative GOT literal → .rel.plt symbol. Verify the call near 0x44ce resolves to a real symbol name. — evidence: evidence/20261222-sysmond-plt-map.txt: 97/97 stubs mapped via stub->GOT.PLT literal->.rel.plt->dynsym (scripts/pltdump.py); 0x44ce named = snd_mixer_find_selem; F133 in findings.md
+- [x] task-3-sysmond-r9: Trace the r9 string source for the command built at 0x44ce in sysmond; determine what file/path feeds it and whether any of it is chrome-writable (/data/chrome/**, /data/wifi, /cache). — evidence: r9 @0x447c = caller-supplied ALSA elem name; literals "TAS5720 Fault" + 4 Platform.Audio.Amp.* names; evidence/20261222-sysmond-pctrace.txt (579 literals) + -exec-sinks.txt; not chrome-writable
 - [ ] task-4-verdict: Decide the sysmond route: either demonstrate a uid=0 path on-device with named unit/build/evidence file, or rule it out with recorded evidence. Update findings (new F-numbers), HANDOFF.md and blockers.md. — contract: New F-number(s) citing evidence files; measured vs assumption separated; retractions explicit; commit made with the required git identity flags; notes updated to mark HANDOFF §4 kernel track as superseded.
 - [ ] task-5-wifi-gated: Optional, gated: only if a tested restore path exists, assess the /data/wifi → wpa_supplicant.conf root-write vector. Do not touch /data/wifi otherwise. — contract: Either a restore path is written and tested first and recorded, or the task is skipped with the reason recorded as a finding (no /data/wifi writes).
 

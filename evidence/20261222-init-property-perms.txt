@@ -1,0 +1,47 @@
+# init (fw 3.78.540761) property_perms table — extracted from work/fw378/initramfs/init
+# table head: GOT slot 0x1ebac -> 0x2ee4c  (resolved from code at 0x98f2/0x98f8)
+# record = {const char *prefix; unsigned int uid; unsigned int gid;} stride 12, NULL-terminated
+# check_perms @0x98d0: strncmp(name, prefix, strlen(prefix))==0 && (uid==caller_uid || (caller_gid && gid==caller_gid))
+# 'ro.' special case @0x98e6: strncmp(name,"ro.",3)==0 -> match on name+3
+        va prefix                                uid    gid
+   0x2ee4c 'chrome.'                            1000   1000
+   0x2ee58 'modular_updater.'                      0      0
+   0x2ee64 'persist.chrome.'                    1000   1000
+   0x2ee70 'persist.dock.'                      1000   1000
+   0x2ee7c 'persist.gotham.'                    1000   1000
+   0x2ee88 'persist.gwifi.'                     1000   1000
+   0x2ee94 'persist.gwifi.'                     1025   1025
+   0x2eea0 'persist.iot.'                       1000   1000
+   0x2eeac 'persist.log.size'                   1036   1000
+   0x2eeb8 'persist.logd.'                      1036   1000
+   0x2eec4 'persist.logrewind.'                 1005   1000
+   0x2eed0 'persist.nlspi.'                     1200   1200
+   0x2eedc 'persist.omaha.'                     1000   1000
+   0x2eee8 'persist.zram.'                      1000   1000
+   0x2eef4 'audio.'                             1016   1016
+   0x2ef00 'audio.'                             1000   1000
+   0x2ef0c 'persist.audio.'                     1016   1016
+   0x2ef18 'persist.audio.'                     1000   1000
+   0x2ef24 'log.'                               1005   1000
+   0x2ef30 'logd.'                              1036   1000
+   0x2ef3c 'logd.'                              1025   1025
+   0x2ef48 'wc_transport.'                      1002   1002
+   0x2ef54 'bluetooth.'                         1002   1002
+   0x2ef60 'threadnetwork.'                     1000   1000
+   0x2ef6c 'threadnetwork.'                     1042   1042
+   0x2ef78 'persist.bluetooth.'                 1002   1002
+   0x2ef84 'persist.temporary_update'           1000   1000
+   0x2ef90 'persist.wifi.'                      1025   1025
+   0x2ef9c 'health_check.'                      1203   1203
+   0x2efa8 'persist.health_check.'              1203   1203
+   0x2efb4 'persist.sysmon.'                    1203   1203
+   0x2efc0 'soc.'                               1203   1203
+   0x2efcc <NULL terminator>                       0      0
+
+# Lookups that matter for sysmond (F134):
+  wifi.interface                     -> DENY (no prefix matches)
+  ro.minidumps.dump_path             -> DENY (no prefix matches)
+  ro.minidumps.user_name             -> DENY (no prefix matches)
+  ro.minidumps.group_name            -> DENY (no prefix matches)
+  ro.minidumps.lockfile_name         -> DENY (no prefix matches)
+  persist.sysmon.sample_rate         -> prefix 'persist.sysmon.' uid=1203 gid=1203

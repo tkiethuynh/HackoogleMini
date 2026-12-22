@@ -2714,3 +2714,66 @@ This is an **assumption, not a measurement**, and it is the only remaining gap i
 
 Do not treat F135 as evidence that the route is closed; treat it as the one unmeasured dependency of
 F134.
+
+### F136. F135's gap is closed from the image: init's `property_perms` table grants uid 1000 only `chrome.*`, so `wifi.interface` and `ro.minidumps.*` are **not** settable by chrome (2026-12-22, session 9)
+
+This is a **static measurement from the firmware image**, not a probe. Target:
+`work/fw378/initramfs/init` (ELF32 ARM Thumb-2 PIE, `BuildID[xxHash]=8cbe4059121d96a3`).
+Evidence: `evidence/20261222-init-property-perms.txt`.
+
+**The table, extracted by hand from the image.** `check_perms` at `0x98d0` walks a
+`{const char *prefix; unsigned int uid; unsigned int gid;}` array, stride 12, NULL-terminated.
+The head pointer is the GOT slot `0x1ebac`, which holds `0x2ee4c` (resolved from the code at
+`0x98f2`/`0x98f8`, base = `addr(add)+4`). The table has 33 entries and ends at `0x2efcc`
+(NULL prefix). Semantics read off the loop at `0x9904`–`0x9936`:
+
+- `strncmp(name, prefix, strlen(prefix)) == 0`, then
+- grant if `entry.uid == caller_uid`, **or** if `caller_gid != 0 && entry.gid == caller_gid`;
+- no match → the deny path at `0x995c`, which logs
+  `"<3>init: sys_prop: permission denied uid:%d  name:%s"` (string at `0x2786`);
+- `name` starting with `"ro."` is matched with the 3-byte prefix stripped
+  (`strncmp(name, "ro.", 3)` at `0x98e6`, literal at `0x4a2f`; `addeq r6, #3`).
+
+**Consequence for sysmond's two property inputs (F134).** Neither is in the table:
+
+| property | matched prefix | verdict for uid 1000 |
+|---|---|---|
+| `wifi.interface` | none (`persist.wifi.` does not match — prefix is anchored at the start) | **deny** |
+| `ro.minidumps.dump_path` (matched as `minidumps.dump_path`) | none | **deny** |
+| `ro.minidumps.user_name` / `group_name` / `lockfile_name` | none | **deny** |
+| `persist.sysmon.sample_rate` | `persist.sysmon.` uid 1203 | deny for 1000 (sysmond's own uid) |
+
+The only prefixes owned by uid 1000 are `chrome.`, `persist.chrome.`, `persist.dock.`,
+`persist.gotham.`, `persist.gwifi.` (1000 entry), `persist.iot.`, `persist.log.size`,
+`persist.zram.`, `audio.` (1000 entry), `persist.audio.` (1000 entry), `log.`, `threadnetwork.`
+(1000 entry), `persist.temporary_update`, `cpu_bench`, `mem_bench`, `ml_bench` — none of which
+covers `wifi.interface` or `minidumps.*`.
+
+**Caveats kept explicit.** (1) This is a static read of `init`; the *runtime* uid of the renderer
+was not re-measured this session, but F84 established chrome = uid 1000 and the table's own
+`chrome.` entry is uid 1000, which is consistent. (2) Even if the table allowed it, the renderer
+still has no socket (`socketcall` SIGSYS-fatal, `socket`/`connect` EPERM, F97), and the Android
+property set path goes through `/dev/socket/property_service` — so the syscall map independently
+blocks it. (3) `check_perms` is only the permission gate; the `ro.` "set once" rule and the
+`ctl.` branch (a second table, loop at `0x9858`) are separate and not needed here.
+
+**Net effect on the sysmond route: closed on both halves.** F134 showed no chrome-writable *file
+content* reaches a root command; F136 shows the remaining *property* inputs are not writable by
+uid 1000 either. sysmond is done as an attack surface.
+
+### F137. `/data/wifi` deliberately left untouched this session — no tested restore path exists, so the gated task is skipped, not attempted (2026-12-22, session 9)
+
+Per the working rule ("only attempt with a tested restore path"), nothing was written to
+`/data/wifi` this session. No restore path has been written or tested, so the vector stays
+unassessed rather than half-tested. Reasons, all already recorded:
+
+- `wpa_supplicant` runs as root reading `-c/data/wifi/wpa_supplicant.conf`, and the file is
+  chrome-writable (group `wifi`, F104) — a bad config can drop Peter off Wi-Fi with no recovery
+  path (F104, `notes/blockers.md` §10).
+- The parser is benign anyway: `wpa_supplicant` has no `system`/`popen`/`execl` and dynamic
+  EAP/engine are compiled out (F104 note), so a config corruption buys nothing but risk.
+- Peter is the user's working voice device; the cost of a bad write is high and the expected
+  gain is currently zero.
+
+Skipped with reason, no writes made. If it is ever revisited, the first step is a *tested* restore
+path (e.g. a known-good config saved to `/data/chrome` and a verified copy-back), not a probe.
