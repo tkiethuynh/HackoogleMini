@@ -1,0 +1,21 @@
+# watchdog payload validation — exact system() command string (qemu-arm-static, same binary)
+# date: 2026-12-22 (session 9); binary: work/fw378/squashfs-root/bin/watchdog (48,648 B)
+
+## payload config (to be written to /tmp/watchdog/watchdog.conf in the boot window)
+log-dir = /data/chrome/x;cd data;cd chrome;id>root_id;
+interval = 1
+test-binary = /bin/false
+test-timeout = 5
+
+## quoting/escaping (from disassembly)
+# - parser @0x8338: __getdelim(line,'\n') @0x835e; leading ws skipped @0x8374; '#' comment @0x8380;
+#   trailing whitespace incl newline trimmed @0x8390-0x83a4 (strb 0 at [r0+1]);
+# - key helper @0x9e4c: skips ws, optional '=', ws; log-dir handler @0x8d64 strdups line+offset verbatim;
+# - no quote stripping, no escaping, no filtering (agy job147 upstream read_config confirms);
+# - dumpstate @0xa094: snprintf(buf, 0x2000, '/chrome/dumpstate -z -w watchdog -o %s/%s', logdir, 'dumpstate.log')
+#   (format @0x3276, 'dumpstate.log' @0x2674); system(buf) @0xa15e (PLT 0xb130).
+# - logdir is mkdir'd at startup @0x8fe8 (mkdir(logdir,0750)); EEXIST ok, other error -> exit(1);
+#   watchdog chdir('/') after mkdir (strace below).
+
+## qemu-arm-static -strace run (host, /data/chrome created for the test)
+# cmd: qemu-arm-static -strace watchdog -F -c /tmp/wd_payload.conf
