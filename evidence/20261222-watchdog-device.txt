@@ -1,0 +1,35 @@
+# watchdog config-survival device evidence — 2026-12-22 (session 9)
+# device: Peter 192.168.9.96 fw 3.78.540761
+
+## CDP :9222
+http_code=200
+
+## eureka_info (subset)
+{
+ "cast_build_revision": "3.78.540761",
+ "setup_state": 60,
+ "uptime": 54952.887361,
+ "connected": true,
+ "wpa_configured": true,
+ "ssid": "Kiet",
+ "has_update": false,
+ "name": "x;id>/data/chrome/root_id;"
+}
+
+## /data/watchdog/ listing (via CDP file://)
+{"want":"file:///data/watchdog/","at":"file:///data/watchdog/","len":419,"count":3,"names":["log","pid_files","watchdog.conf"]}
+
+## /tmp/ listing (via CDP file://)
+{"want":"file:///tmp/","at":"file:///tmp/","len":1722,"count":17,"names":["dhcp","grpc","socket","watchdog","wdtest","x;id>","bootup_done","cast_mojo_broker","cast-cli-socket.path","cast-control","cgroup-metricsd","hosts","open_ports","process_manager.pid","resolv.conf","resolv.conf.lock","sys.info"]}
+
+## download-channel write test: /tmp/watchdog/watchdog.conf
+dlpath /tmp/watchdog {}
+eval "clicked"
+{"want":"file:///tmp/watchdog/","at":"file:///tmp/watchdog/","len":226,"count":1,"names":["watchdog.conf"]}
+
+## read back /tmp/watchdog/watchdog.conf (chrome-owned, readable)
+{
+ "want": "file:///tmp/watchdog/watchdog.conf",
+ "at": "file:///tmp/watchdog/watchdog.conf",
+ "txt": "log-dir = /tmp/x\n"
+}

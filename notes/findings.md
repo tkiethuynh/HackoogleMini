@@ -2802,3 +2802,60 @@ security-flavoured wording was BLOCKED by the filter — consistent with the byp
 `log-dir`**, and it is blocked on config survival, not on the primitive. Everything else is either
 literal-built, read-only config, or needs a syscall the renderer lacks. No new on-device probe was
 run; this is static triage + upstream documentation.
+
+### F139. watchdog config survival — measured answer: **YES, via `/tmp/watchdog/watchdog.conf` written in the boot window** (2026-12-22, session 9)
+
+Evidence: `evidence/20261222-watchdog-static.txt` (script + init.rc + binary disassembly + qemu
+validation) and `evidence/20261222-watchdog-device.txt` (device listings + download-channel write
+test). Target: Peter `192.168.9.96`, fw `3.78.540761`; image `work/fw378`.
+
+**What `watchdog_setup.sh` does at boot (quoted in the evidence file).** Sole caller is
+`init.rc:405 exec /bin/sh /sbin/watchdog_setup.sh ampservice` (init's `exec` waits), immediately
+followed by `init.rc:406 start watchdog`. The script sets `WATCHDOG_DIR=/data/watchdog` when
+`cat /etc/watchdog.conf.in > /data/watchdog.conf.1` succeeds and `df /data` is not 100% full — the
+branch this device takes (measured: `/data/watchdog/` has 3 entries `log`, `pid_files`,
+`watchdog.conf`; `/tmp/watchdog` did not exist at boot). It then, under `umask 077`:
+`mkdir -p /data/watchdog` + `chown root:chrome` + `chmod 750`; `mkdir -p log` + `chown root:chrome`
++ `chmod 770`; `mkdir -p pid_files` (0700 root:root); **`cat /etc/watchdog.conf.in >
+/data/watchdog/watchdog.conf`** (overwrite, 0600 root:root), then appends `pidfile = …` lines.
+So the `/data` config is overwritten at every boot and is not chrome-writable (F104).
+
+**What `watchdog` reads, and when.** `bin/watchdog` (48,648 B, `BuildID[xxHash]=71ec2545b6f4236b`)
+reads its config **once at startup** in `main` (`0x7f74`): `fopen("/tmp/watchdog/watchdog.conf",
+"r")` at `0x818c`; only if that fails, `fopen("/data/watchdog/watchdog.conf","r")` at `0x819a`
+(objdump excerpt in the evidence file). **`/tmp` takes precedence over `/data`.** The main loop
+(`0x9884`–`0x9b2a`) contains no `fopen` — no re-read. `/tmp` is a 32 MB tmpfs (`init.rc:46`),
+mode 1777 (F104), wiped on reboot.
+
+**The boot window.** `init.rc` order: `371 start cast_receiver` → `378 exec /bin/sleep 8` →
+`405 exec watchdog_setup.sh` → `406 start watchdog`. Chrome (and the network) are up ≥8 s before
+watchdog reads its config, and `watchdog_setup.sh` never touches `/tmp/watchdog` on this device.
+A `/tmp/watchdog/watchdog.conf` written by chrome in that window is therefore **not overwritten by
+the script and is preferred by watchdog over `/data`** — the config "survives" the boot-time
+overwrite by living in the other path. Measured write path: the download channel
+(`Page.setDownloadBehavior` + Blob `<a download>`) wrote `/tmp/watchdog/watchdog.conf` as chrome
+(read back via `file://` = `log-dir = /tmp/x`); Chrome creates the `downloadPath` directory.
+
+**Service restart from chrome: not reachable.** init's `ctl_perms` table (VA `0x2efd8`, 39 entries,
+stride 12 `{name,uid,gid}`; ctl branch `0x9834`–`0x9888`) has **no `watchdog` entry**; uid 1000
+matches only `cpu_bench`/`mem_bench`/`ml_bench`, so `setprop ctl.restart watchdog` is denied
+(`Unable to restart service ctl [watchdog] uid:1000 gid:1000`). The table is in the evidence file.
+
+**Trigger + payload constraints (validated under `qemu-arm-static` with the same binary).**
+- The config is read once, so the payload must make a check fail on the first loop iteration:
+  `test-binary = /bin/false` → test-binary check `0x78d4` returns nonzero → `0x9c04` (repair runner;
+  with no `repair-binary` set it falls to `0x9dc8`) → `0x6a9c` → `0xa094` (dumpstate) → `system()`
+  at `0xa15e`. (A dead `pidfile` triggers the same path via `0x676c`.)
+- `watchdog` `mkdir(logdir, 0750)` at `0x8fe8` and exits(1) on any error other than EEXIST → the
+  `log-dir` must be a path whose parent exists. It also `chdir("/")` at startup, and `/` is
+  remounted ro (`init.rc:205`), so a relative write in cwd `/` fails.
+- Working payload (slash-free after the parent, so `mkdir` succeeds and the shell `cd`s to the
+  writable dir): `log-dir = /data/chrome/x;cd data;cd chrome;id>root_id;` → the shell command is
+  `/chrome/dumpstate -z -w watchdog -o /data/chrome/x;cd data;cd chrome;id>root_id;/dumpstate.log`
+  → `id > /data/chrome/root_id` as root. (qemu strace: `execve("/bin/sh", {"sh","-c", …})` and the
+  shell wrote `root_id`.)
+
+**Answer:** the config write **is** reachable from chrome — not by writing `/data/watchdog/…`
+(overwritten at boot, 0600 root) and not by restarting the service (no ctl entry), but by writing
+`/tmp/watchdog/watchdog.conf` during the ≥8 s boot window; watchdog prefers it over `/data`.
+On-device demonstration is the next step (task-3).
