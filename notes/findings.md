@@ -1876,3 +1876,25 @@ So `MAP_FIXED` works for any address ≥ `mmap_min_addr` (which is >0), but **pa
 **Why this closes the NULL-direction idea.** F99 established that `remove_waiter` sets `current->pi_blocked_on = NULL`. If a later PI walk dereferenced that pointer, the resulting accesses would be at small offsets into page 0 (`waiter->task` @ +0x28, `pi_list_entry` @ +0x14, etc.) — all below `mmap_min_addr`, hence unmappable. So the NULL is not pivotable to attacker-controlled user memory, and F91's "known-address pivot" idea (already retracted in F99) has no replacement in that direction either.
 
 Remaining kernel-route requirement is unchanged and is a genuine capability gap, not an oversight: a **content-controlled slab reclaim** (blockers §15), which the renderer's syscall set does not provide (`msgget`, `add_key`, `socket*` all fatal/EPERM).
+
+### F101. watchdog path re-examined: config is read **once**, but `/data/watchdog/log` is chrome-writable (2026-12-22)
+
+Read `initramfs/sbin/watchdog_setup.sh` and disassembled `/bin/watchdog` from the extracted image (`sudo unsquashfs`, modes preserved).
+
+**Config lifetime — read once, no reload:**
+- The config loader (`0x7EE8`) has exactly **two** call sites (`0x7DD6`, `0x7DEA`), both inside one function (`0x7BB0`), and that function has exactly **one** caller (`0x7956`). There is no signal handler and no re-read loop. So editing `/data/watchdog/watchdog.conf` after boot cannot affect a running watchdog.
+- `watchdog_setup.sh` (run as root at boot via `exec /bin/sh /sbin/watchdog_setup.sh ampservice`) unconditionally does `cat ${CONFIG_FILE_IN} > ${CONFIG_FILE}`, i.e. it **overwrites** `/data/watchdog/watchdog.conf` from the read-only `/etc/watchdog.conf.in` every boot, then appends `pidfile = …` lines. So pre-seeding that file across a reboot does not work.
+- `service watchdog … oneshot disabled` in `init.rc` means it only runs when explicitly started (by the setup script), confirming a single-shot read.
+
+**But the script does hand us a writable directory:**
+```
+chown root:chrome ${LOG_DIR} ; chmod 770 ${LOG_DIR}     # /data/watchdog/log  -> chrome CAN write
+chown root:chrome ${WATCHDOG_DIR} ; chmod 750            # /data/watchdog      -> chrome cannot write
+```
+and watchdog's failure path runs, **as root**:
+```
+system("/chrome/dumpstate -z -w watchdog -o <log-dir>/dumpstate.log")
+```
+So root writes `dumpstate.log` into a **chrome-writable** directory. The classic follow-up is a symlink at that path pointing at `/data/root_id`, which would make root write our proof file.
+
+**Why that specific attack is not available:** creating the symlink needs `symlinkat`, which is **EPERM** in the renderer, and the browser's download path can only create *regular* files (it cannot create symlinks). `linkat` is likewise EPERM. So the symlink swap cannot be staged from either side we control.
