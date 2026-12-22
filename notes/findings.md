@@ -1675,3 +1675,25 @@ Neither operation is refused by seccomp. Contrast with the fatal set (F86: `ptra
 - waiter layout: `plist_node list_entry` @+0x00 (20 B), `plist_node pi_list_entry` @+0x14 (20 B), `task` @+0x28, `lock` @+0x2c, total 0x30 (agy job117, non-debug)
 
 Not yet done: recovering `task_struct.pi_blocked_on` and `struct cred` offsets from this specific image, and constructing the fake waiter. Both are address-recovery chores now, not unknowns in principle.
+
+### F90. `task_struct` PI offsets **recovered from the device kernel** (not estimated): `pi_lock`+`pi_waiters` @+0x320, `pi_blocked_on` @+0x32C (2026-12-22)
+
+Disassembling `remove_waiter` (`0xC012E8CC`, file offset `0x1268CC` in `/tmp/vmlinux2.raw`, link base `0xC0008000`) gives the offsets directly, which replaces agy job117's estimates for the fields that matter:
+
+```
+c012e918:  add  r0, r0, #800   @ 0x320     ; r0 = task + 0x320  -> &pi_lock (raw spinlock head)
+c012e91c:  bl   0xC055F7CC                 ; take the PI lock
+c012e938:  mov  r0, #0
+c012e93c:  str  r0, [r2, #812] @ 0x32c     ; current->pi_blocked_on = NULL   <-- THE GhostLock write
+c012e948:  add  r0, r0, #800   @ 0x320     ; same lock, release path
+c012e978:  add  r8, r5, #800   @ 0x320     ; walk to the next pi_waiters entry
+c012e9e0:  ldr  r3, [r5, #812] @ 0x32c     ; read pi_blocked_on in the non-current path
+```
+
+So on this build:
+- **`task_struct + 0x320`** = `pi_lock` / `pi_waiters` base
+- **`task_struct + 0x32C`** = **`pi_blocked_on`** — this exactly confirms the value F41 quoted (`task+0x32c`), now with instruction-level proof rather than a claim.
+
+The `str r0,[r2,#812]` at `0xC012E93C` is the bug in one instruction: it clears **`current`'s** `pi_blocked_on` unconditionally during the rollback, instead of clearing `waiter->task`'s. Every other offset needed for a fake waiter is now readable straight out of the image.
+
+`rt_mutex_waiter` (agy job117, corroborated by the `sub r9, sl, #12` at `0xC012E8E8` which walks from `pi_waiters` back to the waiter): `list_entry` @+0x00 (plist_node, 20 B), `pi_list_entry` @+0x14 (plist_node, 20 B), `task` @+0x28, `lock` @+0x2C, total **0x30**.
