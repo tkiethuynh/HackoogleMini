@@ -1,0 +1,1 @@
+[f1] survived=6 died=0  obs=25s  times: S S S S S S

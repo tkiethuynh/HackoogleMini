@@ -3053,3 +3053,28 @@ Aggregate across all known `e2` runs: **2 survive / 6 die.** A 2-of-8 survival r
 **What is not claimed:** no kernel write, no `core_pattern` overwrite, no uid-0 effect. The route remains closed on the same measured reason as F117/F132: PI use and a live cloned thread in the same process are incompatible in this renderer, and e2's 6/8 death rate is the same effect showing through a probe that was hoped (wrongly) to avoid it.
 
 **Correction discipline:** F142 text is retained above for history; this entry supersedes its headline claim and its "F132's closure is refuted" sentence. The `evidence/20261222-requeue-death-characterisation.txt` "REVISED CONCLUSION" block (which says `e1, e2, e4` "survive indefinitely") is likewise superseded for `e2`.
+
+### F144. **Narrowing F117:** `FUTEX_LOCK_PI` + `CLONE_THREAD` + **park forever** SURVIVES (6/6). The wall is not "PI + clone" — it is the **requeue handshake** (and, when returning, the return itself). (2026-12-23)
+
+Evidence: `evidence/20261223-F144-f1-pi-clone-park.txt` (6/6 survive, 25 s window). Unit Peter `192.168.9.96`, build `3.78.540761`, instrument `/tmp/probe_named2.py`, single-pass readout (F141), pre-flight `cdp==200` enforced per run.
+
+**Why this probe had never been run.** F117 concluded "a PI futex and a `CLONE_THREAD` child cannot coexist." Every probe behind that conclusion (`c12`, `e1`, `o1`, `h3`) **returned from the eval** with a live cloned child. The one probe that parked with PI+clone was `e2` — the *full* handshake, not the minimal case. Nobody ran the minimal park: `LOCK_PI` held by parent → `clone(CLONE_THREAD)` → child parks in a valid `nanosleep` → parent heartbeats → **nothing ever returns**.
+
+**`f1` does exactly that** (`/tmp/f1.s`, parent takes `FUTEX_LOCK_PI` on `uaddr+0x100`, clones, both tasks park; no requeue anywhere). Result:
+
+| probe | parent PI | clone | requeue handshake | returns? | survives |
+|---|---|---|---|---|---|
+| `e1` | no | yes | no | **no** (park) | **6/6** |
+| **`f1` (new)** | **yes (held)** | **yes** | **no** | **no** (park) | **6/6** |
+| `e2` | no | yes | **yes** | **no** (park) | **2/8** |
+| `c12`,`e1@F115`,`h3`,`o1` | yes / child | yes | no / yes | **yes** | 0/… |
+
+**The corrected statement of the wall.** With a parked probe (nothing returns), **holding `FUTEX_LOCK_PI` + a `CLONE_THREAD` child is survivable and reproducible (f1 6/6).** What is *not* survivable while parked is leaving the **requeue handshake in flight**: `e2` (`WAIT_REQUEUE_PI` in child + `CMP_REQUEUE_PI` in parent, then park) died 6 of 8.
+
+**What this fixes.** F117's sentence "a PI futex and a thread we create cannot coexist, period" is **too strong** and is narrowed here: they coexist fine as long as (a) nothing returns from the eval and (b) no requeue handshake is left pending. The two *sufficient* fatal ingredients remain those F141 named — **return-with-live-child**, and now more sharply **a pending requeue** — but plain PI ownership is not one of them.
+
+**Why it matters for the sabrina comparison.** This is exactly the shape of their "park, do not exit" rule, and it independently confirms it on our kernel from the PI side: a PI-owning waiter thread that ends in `for(;;) sleep(1)` is stable. Their exploit arms the bug with `CMP_REQUEUE_PI` returning `-EDEADLK` and then **resolves** the waiter (signal → restart → ETIMEDOUT cleanup) *before* parking; `e2` instead abandons the handshake mid-flight and parks, which is the one parked shape that dies.
+
+**What is still not available.** The step that converts "pending requeue" (fatal when parked) into "resolved requeue" (sabrina's stable state) is the **interrupt that lets the waiter's `FUTEX_WAIT_REQUEUE_PI` return into its cleanup path** — sabrina does it with a thread-directed `SIGUSR1`. Our `kill`/`tgkill` is SIGSYS-fatal from the renderer (F86), so that specific interrupt source is unavailable as written. This is the same blocker the handoff already names; F144 does not remove it, it *localises* it: everything up to and including arming the bug is survivable; the gap is resolving the waiter without a signal.
+
+**Not claimed:** no kernel write, no `core_pattern` overwrite, no uid-0 effect. Measured and claimed: `f1` survives 6/6; therefore F117's "PI + clone always dies" is retracted as stated and replaced by the table above.
