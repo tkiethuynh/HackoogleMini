@@ -1349,3 +1349,19 @@ Rate check with the corrected total: 6,783 / ~910 cycles-per-pass ≈ **7.45 pas
 1. Make the crashing process **long-lived** so its outer TGID survives LCR's lookup — e.g. a payload that pauses after `prctl(PR_SET_DUMPABLE,1)` while still being the process at outer PID `P`, then crashes; or one that keeps the TGID alive via a dumpable child.
 2. Reduce the 44 s latency: the delay comes from `coredump.sh` doing `ps`, `cat /proc/<ueventd>/environ`, `readlink`, `log`, `exists` before LCR. Shortening it (or pre-warming) may keep the PID visible.
 3. Note `chromium-renderer-minidump-*.dmp.txt.gz` (813 kB) exists in `/data/chrome/` — the Chromium crashpad path, distinct from `coredump.sh`.
+
+### F74. agy job111: "empty core on stdin" hypotheses — `logwrapper` and the `ash` pipeline both **refuted** (2026-12-22, session 8)
+
+Asked agy (job111, report at `notes/agy-job111-coredump-stdin.md`) to explain why `live_crash_reporter` runs at a P==G hit (F72) yet produces no minidump. agy's ranked causes, and what the local tests showed:
+
+| agy hypothesis | test (device binaries under `qemu-arm-static -L /tmp/lcrroot`) | verdict |
+|---|---|---|
+| `/bin/logwrapper` replaces/closes the child's fd 0 → immediate 0-byte EOF | `printf 'ELFtest12' \| logwrapper <stdin-counting child>` → child saw **9** bytes (with and without extra args) | **REFUTED** |
+| the `$(ps \| grep \| sed \| cut)` pipeline in `coredump.sh` drains the script's fd 0 | device `bin/ash` running the same pipeline pattern, then `cat` from stdin → **9** bytes survived | **REFUTED** |
+| `RLIMIT_CORE=0` in the crashing renderer yields a 0-byte piped core | agy itself rates this unlikely: v3.8 `do_coredump()` sets `cprm.limit = RLIM_INFINITY` for `ispipe` and only special-cases `limit == 1` | open, but unlikely |
+| kernel writes after the helper closed fd 0 | agy: would give EPIPE, not a 0-byte EOF | ruled out |
+| crashing task reaped before the pipe is filled | agy: `do_coredump()` runs inside the crashing task before `do_exit()`, so it is not reapable yet | ruled out |
+
+**Test gotcha worth remembering:** `logwrapper` redirects the child's stdout/stderr into Android logging, so a stdout-based stdin test looks like "child never ran". Count bytes by writing to a **file** from the child instead.
+
+**Net:** the two mechanisms agy ranked most likely are eliminated, which pushes the remaining suspicion back onto the `/proc` lookups inside LCR (F71/F72) — i.e. LCR gets the core but bails on `/proc/<pid>/{stat,status,maps,auxv,mem}` — or onto `RLIMIT_CORE` interacting with the renderer's `PR_GET_DUMPABLE=0` (F70). Neither is yet tested on-device.
