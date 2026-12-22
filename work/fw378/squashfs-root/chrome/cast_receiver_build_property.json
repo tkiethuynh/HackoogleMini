@@ -1,0 +1,1544 @@
+{
+  "file_list": [
+    {
+      "name": "assistant_bootup_config.json",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "a8d1a79136cb01d93dc5d28a24d82de635123827",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "process.json",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "5d1198d88884bee415b68d2557657d89326ceba1",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "dogfood",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "755",
+      "sha1sum": "",
+      "isdir": true,
+      "islink": false
+    },
+    {
+      "name": "dogfood/fake.dmp",
+      "uid": 0,
+      "gid": 0,
+      "mode": "400",
+      "sha1sum": "bb0a5ee18a026f587daba27a1a7777b3f4a3c182",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "crash_uploader",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "700",
+      "sha1sum": "6ff2936a9b0bc5435a54f4ac1dc25eb57b3a957e",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "lib",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "755",
+      "sha1sum": "",
+      "isdir": true,
+      "islink": false
+    },
+    {
+      "name": "lib/libcast_widevine_ce_cdm.so",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "640",
+      "sha1sum": "c7020cbc49cb98326b8ce348d811eee76b84de36",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "lib/libcast_scalar_led_shlib_1.0.so",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "640",
+      "sha1sum": "967680762003726e9ff52ad946c1334b9b68823b",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "lib/libcast_avsettings_1.0.so",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "640",
+      "sha1sum": "5b1eae6672059dd7c36c51d5e8b987ae97109a64",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "lib/libcast_sensor_shlib_1.0.so",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "640",
+      "sha1sum": "0ec39e44e57c7be0148bf3af8ed88e73d52a704b",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "lib/libcast_graphics_1.0.so",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "640",
+      "sha1sum": "ebe3d3a074e2b77e54e38a77e81e1ce097de75b4",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "lib/libduocore.so",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "640",
+      "sha1sum": "3c6494551878cca1c68fdbfbd69676b01010fd5d",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "lib/libcast_hotspot_1.0.so",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "640",
+      "sha1sum": "b05fc51211b15ba4c34173a5b1c3dd5562794f96",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "lib/libcast_reboot_1.0.so",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "640",
+      "sha1sum": "74d6483b002a43b2601cc549721b949714d3f887",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "lib/libcast_string_led_controller_shlib_1.0.so",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "640",
+      "sha1sum": "b3feb48b7563e5a51925568b7b9318007b461532",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "lib/libcast_external_audio_pipeline_1.0.so",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "640",
+      "sha1sum": "642a77f5a483102b4de560155761508853e56449",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "lib/libffmpeg.so",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "640",
+      "sha1sum": "6b5cb629f3fb3bf83a9e202061552ee5c690d4c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "lib/libcast_sys_updater_1.0.so",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "640",
+      "sha1sum": "ff6671a42878f5cc6b687a3f8de70770cb97414c",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "lib/libcast_sys_info_1.0.so",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "640",
+      "sha1sum": "0d648b90512499be4935e6271a6ea75b995d07a1",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "lib/libneural_network_models.so",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "640",
+      "sha1sum": "ee5af12b924b4de589eea5305fe00cf114403b5a",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "lib/libcast_assistant_1.0.so",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "640",
+      "sha1sum": "20401fdaaa9da56d043ddc2614c570f38a5a8d35",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "lib/libcast_wifi_1.0.so",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "640",
+      "sha1sum": "379d5887ab0cdd3a04c95a4d2e0b22333b66a4f3",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "resources",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "755",
+      "sha1sum": "",
+      "isdir": true,
+      "islink": false
+    },
+    {
+      "name": "resources/google3",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "755",
+      "sha1sum": "",
+      "isdir": true,
+      "islink": false
+    },
+    {
+      "name": "resources/google3/joplin_glass_break_model.tflite",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "6c889abe970767ec2bf0a3b712986b864da0b0a8",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "resources/google3/joplin_production_model.tflite",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc3ebb44ed106200b285c0dbc873c01430830293",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "resources/google3/micro_frontend_config.pb",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "e5b193b0e996da23a758c7b3fd9eb9719c86490c",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "watchdog",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "755",
+      "sha1sum": "",
+      "isdir": true,
+      "islink": false
+    },
+    {
+      "name": "watchdog/wd.dmp",
+      "uid": 0,
+      "gid": 0,
+      "mode": "644",
+      "sha1sum": "e05ef1cc2cdb0a31bc7ada56aa635f3d655fe2e7",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "assets",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "755",
+      "sha1sum": "",
+      "isdir": true,
+      "islink": false
+    },
+    {
+      "name": "assets/cast_shell.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "3fa95abc6f74c4c3b8ad85236943c6b2cc41c60e",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "dumpstate",
+      "uid": 0,
+      "gid": 1000,
+      "mode": "4750",
+      "sha1sum": "3f929ae7aa6cbd2b6146fa82c4c06077c4da117a",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "fake_log_report.dmp",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "644",
+      "sha1sum": "327cf1c4dce5edd4faf64799e24b275ccc1538c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "cast_cli",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "700",
+      "sha1sum": "d9b708f302f388d512c242d191919a6ada7cf80b",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "755",
+      "sha1sum": "",
+      "isdir": true,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/sr.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/es.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "c3608aba4ab1ae280e104206f71b45f23f2ea6f5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/ko.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "fd545e0191ad19a1bdb63d9a1561e9029246f109",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/lv.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/th.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "1e8c024ae6fa6c2090ef1c864de7f95c7e3da46c",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/lt.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/fr.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/ru.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/sk.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "92bf1a778d4dfb8dd515328426dca1be3d230890",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/am.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/sw.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "e41bdb27d08bacacb55d47a86c59c6e70f3cb0e2",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/tr.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/fa.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "50043e710ee708dc86db6e18c149080e2ac919b1",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/pl.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "3b4416d1c7c759d8bfbfdfa84413c9013554412b",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/bg.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "a42ecd99bf5c1d3551cf7fcd7f96c57b8785670f",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/es-419.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/ar.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "f858f4743842f4b078d3913d22266fd3a7fe18c8",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/et.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "338d7ee55fd75f272612e4efbf5695009bde58a6",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/mr.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "b856fad12cd9f1c73492e27958116be2a8e5a0ff",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/hu.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "50f5045d77d782ac501286cdc746be36091071a3",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/he.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/de.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "56630c504a6d6c50fe872eed73616494765612d5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/te.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/tr.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "62a3dc22a92f5a361559bf3784599c9618442c9b",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/nl.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/el.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/lt.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "4eec6044514bd19b4aee3a02877af38d81f91838",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/id.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "eac0b8038e2bd8b40df82ee37d4db26e7b41d76f",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/kn.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/zh-TW.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "7af167588b47760190b648b8e7ecb4e2cd8ff402",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/fr.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "75c4c41802cd4314f3de7021b8bee1c8a7a77a52",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/sw.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/sl.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/cs.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/bg.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/gu.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "92679ab4eaa49eca88e10e6cf341ca998a45327a",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/it.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/fil.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/lv.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "bbeb1803da8b5ef9e4036f3c9cdfd1045b58fb4f",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/ro.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/en-GB.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "472201347aedc2461b80244ee81ed02cc8684bfc",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/ru.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "77c5bc9d740fd3c31a702a39dc978d2f320984d0",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/fa.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/hr.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/kn.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "19b7cada709616832cc26f771db0fd546b0f5a5b",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/nl.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "0d96f99b9e5b6a0147bd37d7029c209e2f4ea9d4",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/ro.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "7714c93eff99134fa2dceb98b8e10e1a84a9f023",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/ca.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "ae34d77e3072ce37de6f663e7cadd9e8d8359d04",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/cs.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "6f60c1cfa38932cc3c7c7f8e48351f7d7b917c66",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/bn.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/vi.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/it.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "49a49cff7d85709df8f512da04d1688b39a76aaf",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/en-GB.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/zh-TW.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/en-US.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/th.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/sv.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/pt-PT.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/ms.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "9968424256b4ff96b5777af3892bdaf5faea7c8b",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/pt-BR.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/ar.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/ml.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "aea26254d47180320a936fc2329ae81b4d57c61e",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/id.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/hr.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "1c359a94ba450cf90e71358d5a75495b5082437c",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/pl.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/ml.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/hu.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/ja.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "3734b81ee4b3fb4367898606cb001c14d3b78873",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/gu.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/sl.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "5e2cd5f9dd3fa6caca50af3d7a8ba03f80eb8141",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/pt-BR.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "26a5a68d851d95fd222271d5499ae5a0d3bc2eae",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/es.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/et.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/ca.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/ja.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/ms.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/sr.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "89b39456ce4bd75b3c49cd0a5b6c9ee5e3095bb4",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/hi.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/am.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "5f751d7d4bcb92bc3dbba2fe0e23d25a0018d70f",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/zh-CN.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "6223172402529df5f80a396a0a08bef9ab3aac23",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/ta.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "0d3fcf87e0b822bd32895d72b49d2242872a9a5d",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/ko.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/pt-PT.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "1d2a17df44713ea717b4c77f51e73fcfd03bf054",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/sv.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "e283960980b9e69b57bb9c79874bfc38b5f47020",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/da.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "b550310e3d003a83a0d4f3c619aae976eab57ab6",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/te.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "6d1935759c9ac406e73d6d7c2671a51b6b720aef",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/uk.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/ta.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/hi.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "e83e6a635953191bb44a24b9ee149f51331f4715",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/nb.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/el.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "ed83c51996ba5b9a57f0430f6c5502e49d67b3ca",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/vi.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "b7286968a4cc44b1a3b41999d04e30b7e1e83529",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/da.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/he.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "0f2f6a144e6e0f5e85c28a2919284d4b2803dee7",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/nb.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "826ead9da1fabb509705eddf264728a9dc0ab52c",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/en-US.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "6af7a6c289f269c04adaf33da95c38e02eb4dd07",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/uk.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "19590886f91b4c7146bcd829340e85de5da6979d",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/de.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/sk.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/zh-CN.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/fil.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "f871f66d0283a07421d0b045ed18cbd5d088c48c",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/fi.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/mr.pak.info",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "cc0b2cb2b9b5781481e36c3adee7ca94410382c5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/fi.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "8f0f837beb96dcc557a9fdb02529bca9d7db47ba",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/es-419.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "247afed4e014e18c915990e57782a595da57e1b3",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chromecast_locales/bn.pak",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "d5c478f08d5b1d0b53f41a5abbfa5bf196254fe6",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "libhvc_perception_joplin.so",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "c0de44e2eb8bfe88cd786e634ed8fd9435a233be",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "snapshot_blob.bin",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "a62ea65be17cb88d2d0d059e411b7eb9ea5c8f8e",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "cast_shell",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "700",
+      "sha1sum": "0c9e74efeb3d66027013695c2b6b07dc5cc3fbc1",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "process_manager",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "700",
+      "sha1sum": "7dcc08cc4df08bab0cc4d6266789bf46ff7f57a5",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "bin",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "755",
+      "sha1sum": "",
+      "isdir": true,
+      "islink": false
+    },
+    {
+      "name": "bin/iot_audio",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "700",
+      "sha1sum": "6fef3dd4c254dfe21fbb71d13d6a1142458ae883",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "bin/debug_endpoint_broker",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "700",
+      "sha1sum": "3d1035fdab0e81b065264cadb1979f20f398deae",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "bin/iot_audio_capture",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "700",
+      "sha1sum": "ff2ccee87ef37028485484addd1c1312adf0cbef",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "bin/live_crash_reporter",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "700",
+      "sha1sum": "8e2833bd17dacdb459bd3f342b1d8ec999e26c96",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "bin/assistant",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "700",
+      "sha1sum": "184bd443b5b286f49edd92c62cf93c14127fb505",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "bin/ml_framework",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "700",
+      "sha1sum": "bf9bb5990e5b8d0e0c46024b091263724ef753a6",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "update_engine",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "700",
+      "sha1sum": "733aa62928098c859b0b1817f09e81af16d5cea2",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "chrome-sandbox",
+      "uid": 0,
+      "gid": 1000,
+      "mode": "4755",
+      "sha1sum": "4819f5a06650a83113a6f4d8acb27fcf76222671",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "setup",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "755",
+      "sha1sum": "",
+      "isdir": true,
+      "islink": false
+    },
+    {
+      "name": "setup/http",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "755",
+      "sha1sum": "",
+      "isdir": true,
+      "islink": false
+    },
+    {
+      "name": "setup/http/module_license",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "",
+      "isdir": false,
+      "islink": true
+    },
+    {
+      "name": "setup/http/NOTICE.txt.gz",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "",
+      "isdir": false,
+      "islink": true
+    },
+    {
+      "name": "setup/http/NOTICE.html.gz",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "",
+      "isdir": false,
+      "islink": true
+    },
+    {
+      "name": "setup/http/fonts",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "",
+      "isdir": false,
+      "islink": true
+    },
+    {
+      "name": "setup/http/audio",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "755",
+      "sha1sum": "",
+      "isdir": true,
+      "islink": false
+    },
+    {
+      "name": "setup/http/audio/js",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "755",
+      "sha1sum": "",
+      "isdir": true,
+      "islink": false
+    },
+    {
+      "name": "setup/http/audio/js/audio.js",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "44d705e20f577f438febc0fadd4c5000a6af4d28",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "setup/http/audio/js/json-stringify-pretty-compact.js",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "488e70c0bd8f32e55dccff3ec6de0660fc58d5b4",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "setup/http/audio/audio.html",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "801b2570021e2760cd6730de30071aebd9f5158b",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "setup/http/audio/css",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "755",
+      "sha1sum": "",
+      "isdir": true,
+      "islink": false
+    },
+    {
+      "name": "setup/http/audio/css/main.css",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "4aae69dca77c81a6a19181124a01ef403b088cc8",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "setup/http/audio/data",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "755",
+      "sha1sum": "",
+      "isdir": true,
+      "islink": false
+    },
+    {
+      "name": "setup/http/audio/data/config.json",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "93c963deaf2c2de2452f1f944645c36b4877ae6b",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "setup/http/audio/favicon.ico",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "0423952e9750b5b4e5e0a4ad4ba8c3b19a32e4f1",
+      "isdir": false,
+      "islink": false
+    },
+    {
+      "name": "icudtl.dat",
+      "uid": 1000,
+      "gid": 1000,
+      "mode": "600",
+      "sha1sum": "6b099a38c1e71200bae1f04bf712b5ddbf0a8643",
+      "isdir": false,
+      "islink": false
+    }
+  ],
+  "cast_receiver_build_number": 540761
+}

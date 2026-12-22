@@ -1,0 +1,11 @@
+*filter
+# Base rules
+-A INPUT -i lo -j ACCEPT
+-A INPUT -m conntrack -j ACCEPT --ctstate RELATED,ESTABLISHED
+-A INPUT -4 -p icmp ! -i wan0 -j ACCEPT
+-A INPUT -6 -p icmpv6 ! -i wan0 -j ACCEPT
+# Default reject rules
+-A INPUT -p tcp -j REJECT --reject-with tcp-reset
+-A INPUT -j REJECT
+-A FORWARD -j REJECT
+COMMIT

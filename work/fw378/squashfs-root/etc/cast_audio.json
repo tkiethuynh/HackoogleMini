@@ -1,0 +1,134 @@
+{
+  "postprocessors": {
+    "_comment": "Description for DSP pipelines for Cast; see go/cast_audio.json",
+    "output_streams": [
+      {
+        "streams": ["default"],
+        "processors": [
+          {
+            "processor": "libcast_equalizer_2.0.so",
+            "name": "equalizer",
+            "config": {"gain_db": -6}
+          },
+          {
+            "processor": "libcast_waves_1.0.so",
+            "config": {
+              "tcp_port": -1,
+              "preset": "/etc/waves.gps",
+              "tts_preset_offset": 0,
+              "stereo_preset_offset": 0,
+              "vertical_preset_offset": 0,
+              "dynamic_shelving": {
+                "speaker_cutoff_hz": 320,
+                "maxx_bass_coeff": 0.72,
+                "low_shelf_max_gain_db": 18,
+                "low_shelf_offset_gain_db": 0,
+                "low_shelf_q": 0.707,
+                "low_shelf_gain_factor": 1,
+                "makeup_gain_db": 0,
+                "high_shelf_hz": 2571,
+                "high_shelf_gain_factor": 0.3,
+                "high_shelf_max_gain_db": 4.5,
+                "mid_shelf_hz": 350,
+                "mid_shelf_gain_factor": 0,
+                "mid_shelf_max_gain_db": 18
+              },
+              "maxx_stereo_enabled": false
+            }
+          },
+          {
+            "lib": "libcast_governor_2.0.so",
+            "_comment": "Reduce output by 1.5dB at all volumes 0",
+            "config": {"clamp_multiplier": 0.841395, "onset_volume": 0}
+          }
+        ],
+        "name": "default"
+      },
+      {
+        "streams": ["communications"],
+        "volume_limits": {
+          "_comment": "Min: -40dBFS, Max: -10dBFS (Min: 45dBA, Max: 75dBA)",
+          "min": 0.01,
+          "max": 0.31622776601
+        },
+        "processors": [
+          {
+            "lib": "libcast_equalizer_2.0.so",
+            "name": "communications_eq",
+            "config": {
+              "first_channel": 0,
+              "num_channels": 1,
+              "use_fast_filters": true,
+              "filters": [
+                {
+                  "type": "high_pass",
+                  "frequency": 75,
+                  "quality": 0.707,
+                  "gain_db": 0
+                },
+                {
+                  "type": "peak",
+                  "frequency": 3300,
+                  "quality": 0.707,
+                  "gain_db": 7
+                },
+                {
+                  "type": "high_shelf",
+                  "frequency": 5298,
+                  "quality": 2.15,
+                  "gain_db": 5
+                }
+              ]
+            }
+          },
+          {
+            "lib": "libcast_bass_extender_2.0.so",
+            "name": "communications_bass_ext",
+            "config": {
+              "speaker_cutoff_hz": 305,
+              "quality": 0.707,
+              "target_quality": 0.9,
+              "gain_factor": 1,
+              "makeup_gain_db": 2
+            }
+          },
+          {
+            "lib": "libcast_dynamic_range_2.0.so",
+            "name": "communications_limiter",
+            "_comment": "Limit output to -10db to avoid risk of brownout.",
+            "config": {
+              "dynamics_type": "limiter",
+              "envelope_type": "peak",
+              "input_gain_db": 0,
+              "output_gain_db": 0,
+              "threshold_db": -10,
+              "ratio": 10,
+              "knee_width_db": 1,
+              "attack_s": 0.001,
+              "release_s": 0.01,
+              "lookahead_s": 0.004
+            }
+          }
+        ],
+        "name": "communications"
+      }
+    ],
+    "mix": {"streams": [], "processors": []},
+    "linearize": {"streams": [], "processors": []}
+  },
+  "volume_map": [
+    {"level": 0, "db": -120},
+    {"level": 0.01, "db": -57},
+    {"level": 0.1, "db": -45.5},
+    {"level": 0.2, "db": -36.5},
+    {"level": 0.3, "db": -29.5},
+    {"level": 0.4, "db": -23.5},
+    {"level": 0.5, "db": -18},
+    {"level": 0.6, "db": -13.5},
+    {"level": 0.7, "db": -9.5},
+    {"level": 0.8, "db": -6},
+    {"level": 0.9, "db": -3},
+    {"level": 1, "db": 0}
+  ],
+  "default_volume": {"dbfs": {"alarm": -9, "communication": -16, "media": -16}}
+}

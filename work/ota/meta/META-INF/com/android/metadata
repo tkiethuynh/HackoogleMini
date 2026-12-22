@@ -1,0 +1,9 @@
+board=joplin-b4
+build-description=540761 joplin-b4 user stable-channel
+build-type=user
+build-version=540761
+post-build=google/mushroom/mushroom:3.78/3.78_shortlived_522686_ff/540761:user/test-keys
+post-timestamp=1781234529
+pre-device=mushroom
+release-track=stable-channel
+retail-demo=false

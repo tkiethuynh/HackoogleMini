@@ -1,0 +1,71 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<Marvell>
+    <Berlin name="AMP config" version="1.0" rev="0">
+        <Soc name="BG2" version="CDP" rev="A0">
+            <CPU arch="ARM" name="a9" version="" rev="" clock="1200" number="2">
+            </CPU>
+        </Soc>
+
+        <Board name="CDP DMP" product="Hendrix" project="Hendrix" version="1.0">
+            <Global>
+                <GPIO>
+                </GPIO>
+            </Global>
+
+            <Devices>
+                <AVInput InputDevice="HDMIRX">
+                    <!-- GPIO: Mapping from port on board to GPIO of SOC-->
+                    <!-- GPIO value is a 32bit value; bit[0~15] means GPIO number;-->
+                    <!-- bit[16~31] "1" means SM GPIO, "0" means SOC GPIO-->
+                    <GPIO  BOARD_HDMI_RX_HPD="0x10006">
+                    </GPIO>
+                </AVInput>
+                <FrontEnd HardwareNum="0">    <!-- Number of FE hardware instance on platform -->
+                    <!-- HardwareX attributs: -->
+                    <!-- FEType: FeType_e in ddl_fe.h -->
+                    <!-- DemodModel: DemodModel_e in ddl_fe.h -->
+                    <!-- TunerModel: TunerModel_e in ddl_fe.h -->
+                    <!-- DemodI2cAddr: demodulator i2c address, set to -1 if inside SOC  -->
+                    <!-- TunerI2cAddr: tuner i2c address, set to -1 if inside SOC or controlled by demod -->
+                    <!-- DemodI2cBus: demodulator i2c bus index, set to -1 if inside SOC -->
+                    <!-- TunerI2cBus: tuner i2c bus index, set to -1 if inside SOC or controlled by demo -->
+                    <!-- TsConnectDeviceIndex: "0" means Marvell SOC, others are external chip, currently just support "0" -->
+                    <!-- TsConnectDevicePortIndex: "-1" means no connection on platform, others rely on real chip spec. -->
+                    <!-- VideoConnectDeviceIndex: "0" means Marvell SOC, others are external chip, currently just support "0" -->
+                    <!-- VideoConnectDevicePortIndex: "-1" means no connection on platform, others rely on real chip spec. -->
+                    <!-- AudioConnectDeviceIndex: "0" means Marvell SOC, others are external chip, currently just support "0" -->
+                    <!-- AudioConnectDevicePortIndex: "-1" means no connection on platform, others rely on real chip spec.-->
+                    <!-- I2SAudioConnectDeviceIndex: "0" means Marvell SOC, others are external chip, currently just support "0" -->
+                    <!-- I2SAudioConnectDevicePortIndex: "-1" means no connection on platform, others rely on real chip spec. -->
+                    <!-- SIFConnectDeviceIndex: "0" means Marvell SOC, others are external chip, currently just support "0" -->
+                    <!-- SIFConnectDevicePortIndex: "-1" means no connection on platform, others rely on real chip spec. -->
+                    <!-- TunerResetGPIO: "-1" means no connection from SOC -->
+                    <!-- DemodResetGPIO: "-1" means no connection from SOC -->
+                    <Hardware0  FEType="0"
+                                DemodModel="1"
+                                TunerModel="0"
+                                DemodI2cAddr="0x10"
+                                TunerI2cAddr="-1"
+                                DemodI2cBus="1"
+                                TunerI2cBus="-1"
+                                TsConnectDeviceIndex="0"
+                                TsConnectDevicePortIndex="1"
+                                VideoConnectDeviceIndex="0"
+                                VideoConnectDevicePortIndex="16"
+                                AudioConnectDeviceIndex="0"
+                                AudioConnectDevicePortIndex="-1"
+                                I2SAudioConnectDeviceIndex="0"
+                                I2SAudioConnectDevicePortIndex="-1"
+                                SIFConnectDeviceIndex="0"
+                                SIFConnectDevicePortIndex="0"
+                                TunerResetGPIO="-1"
+                                DemodResetGPIO="15">
+                    </Hardware0>
+                </FrontEnd>
+                <Display>
+                    <VPP HdmiSignalSwap="0" />
+                </Display>
+            </Devices>
+        </Board>
+    </Berlin>
+</Marvell>

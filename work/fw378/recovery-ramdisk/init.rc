@@ -1,0 +1,119 @@
+# Certain modifications to this file must be made in berlin/init.rc!
+# TODO(bryaneyler): Unify this script with berlin/init.rc.
+
+on early-init
+    start ueventd
+    loglevel 3
+
+    # mount tmpfs on tmp and limit /dev size
+    mount tmpfs tmpfs /tmp size=200m
+    mount tmpfs tmpfs /dev remount size=4m
+
+on init
+    export PATH /sbin:/bin
+
+    mount tmpfs tmpfs /mnt size=8m
+
+    # logd: Increase datagram socket's qlen
+    write /proc/sys/net/unix/max_dgram_qlen 600
+
+    # Make kmsg readable/writeable to logd
+    chown root logd /dev/kmsg
+    chown root logd /proc/kmsg
+    chmod 0440 /proc/kmsg
+    chmod 0620 /dev/kmsg
+
+    mkdir /cache 0700 root root
+    mkdir /system 0700 root root
+    mkdir /data 0700 root root
+    mkdir /data/chrome 0770 chrome shell
+    mkdir /factory_setting 0700 root root
+    symlink /factory_setting /factory
+    mount yaffs2 mtd@factory_store /factory_setting ro nosuid nodev noatime
+
+    # fix-up for Marvell
+
+    mkdir /dev/shm
+    mount tmpfs tmpfs /dev/shm size=32m
+
+    #fixup for Marvell device node
+    symlink /dev/graphics/galcore /dev/galcore
+    symlink /dev/graphics/gal3d /dev/gal3d
+    symlink /dev/snd/seq /dev/seq
+    symlink /dev/snd/timer /dev/timer
+    symlink /dev/block/ram0 /dev/ram0
+
+    #start AMP
+    start ampservice
+
+on boot
+    start logd
+
+    class_start default
+
+service ueventd /sbin/ueventd
+    critical
+
+# TODO(bryaneyler): Remove dependency on start.sh and make this a one-shot
+# service.
+service recovery /sbin/recovery
+    class service
+
+on property:ro.debuggable=0
+    stop console
+
+on property:ro.debuggable=1
+    start console
+
+service ampservice /bin/logwrapper /bin/ampservice
+    user root
+    critical
+    disabled
+
+service net_mgr /bin/net_mgr
+    socket net_mgr seqpacket 0660 root net_mgr
+    disabled
+
+on property:dnsmasq.enable=1
+    start dnsmasq
+
+on property:dnsmasq.enable=0
+    stop dnsmasq
+
+service recovery_led /bin/ledplayer RECOVERY RECOVERY_STALLED
+    oneshot
+
+# Actions based on properties are run after boot and init
+# actions. This should guarantee PE_Single_CPU
+# are started before recovery.
+on property:ro.boot.mode=recovery
+   mkdir /cache 0700 root root
+   exec /bin/logwrapper /bin/sh /sbin/recovery_conditional_mount.sh
+   start recovery_led
+   exec /bin/toolbox sleep 2
+   start recovery
+   start panel_service
+   exec /bin/toolbox sleep 2
+   exec /bin/net_mgr_util -s panel led forced_update
+
+on property:ro.boot.mode=backupsys
+   exec /bin/toolbox ifconfig lo up
+   start net_mgr
+   exec /bin/toolbox sleep 2
+   exec /bin/net_mgr_util hotspot ssid eureka_recovery
+   exec /bin/net_mgr_util hotspot start
+   exec /bin/toolbox ifconfig mlan0 down
+   start adbd
+
+service panel_service /bin/panel_service --disable-button
+   socket panel seqpacket 0660 root root
+   class service
+
+service logd /bin/logd
+    class service
+    socket logd stream 666 logd logd
+    socket logdr seqpacket 666 logd logd
+    socket logdw dgram 222 logd logd
+    capabilities SYSLOG AUDIT_CONTROL SETGID SETUID
+    user logd
+    group logd system package_info readproc

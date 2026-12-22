@@ -1,0 +1,6 @@
+{
+  "mic_configs" : {
+    "_description": "Microphone configurations based on supported orientations",
+    "default": [0, 1]
+  }
+}

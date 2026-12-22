@@ -1,0 +1,2 @@
+)]}'
+{"gupdate":{"server":"prod","protocol":"2.0","xmlns":"http://www.google.com/update2/response","daystart":{"elapsed_seconds":86341,"elapsed_days":7292},"app":[{"appid":"{6117439b-1508-4065-9e69-2a006d8f7730}","cohort":"1::","status":"ok","cohortname":"","ping":{"status":"ok"},"updatecheck":{"status":"ok","DisplayVersion":"540762","codebase":"https://tools.google.com/ota.zip","hash":"MGxBDzDZbm/cSqIhoCdRDRet+e8=","size":95990069,"Foreground":"true","RebootNow":"true"}}]}}

@@ -1,0 +1,42 @@
+# Configure custom device permissions.
+/dev/shm_cache            0660  root    graphics
+/dev/shm_noncache         0660  root    graphics
+/dev/shm_secure_cache     0660  root    graphics
+/dev/shm_secure_noncache  0660  root    graphics
+
+/dev/fusion0            0660    root    graphics
+/dev/fusion1            0660    root    graphics
+/dev/fusion2            0660    root    graphics
+/dev/fusion3            0660    root    graphics
+/dev/fusion4            0660    root    graphics
+/dev/fusion5            0660    root    graphics
+/dev/fusion6            0660    root    graphics
+/dev/fusion7            0660    root    graphics
+
+/dev/graphics/galcore   0660    root    graphics
+/dev/graphics/gal3d     0660    root    graphics
+/dev/galois_cc          0660    root    graphics
+/dev/ampcore            0660    root    graphics
+/dev/galois_pe_agent    0660    root    graphics
+/dev/tzdd               0660    root    trustzone
+/dev/mem                0660    root    devmem
+
+/dev/input/*            0644    root    root
+/dev/uhid               0660    root    input
+/dev/gpio               0660    panel   panel
+/dev/pwmch*             0660    panel   panel
+/dev/uinput             0600    panel   panel
+
+# sysfs properties
+/sys/devices/soc.0/f7e81400.i2c/i2c-0/0-0017         pwm0            0664    root    led
+/sys/devices/soc.0/f7e81400.i2c/i2c-0/0-0017         pwm1            0664    root    led
+/sys/devices/soc.0/f7e81400.i2c/i2c-0/0-0017         pwm2            0664    root    led
+/sys/devices/soc.0/f7e81400.i2c/i2c-0/0-0017         pwm3            0664    root    led
+/sys/devices/soc.0/f7e81400.i2c/i2c-0/0-0017         pwm_all         0664    root    led
+/sys/devices/soc.0/f7e81400.i2c/i2c-0/0-0017         iref0           0664    root    led
+/sys/devices/soc.0/f7e81400.i2c/i2c-0/0-0017         iref1           0664    root    led
+/sys/devices/soc.0/f7e81400.i2c/i2c-0/0-0017         iref2           0664    root    led
+/sys/devices/soc.0/f7e81400.i2c/i2c-0/0-0017         iref3           0664    root    led
+/sys/devices/soc.0/f7e81400.i2c/i2c-0/0-0017         global_dimming  0664    root    led
+/sys/devices/soc.0/f7e81400.i2c/i2c-0/0-0017         init_led        0664    root    led
+/sys/devices/soc.0/f7e81400.i2c/i2c-0/0-0037  reset           0664    root    touch

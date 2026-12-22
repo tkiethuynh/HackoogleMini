@@ -1,0 +1,5 @@
+module-dir=/system/lib/directfb
+system=mvgfx
+mode=1280x720
+no-cursor
+no-sighandler

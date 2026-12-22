@@ -1,0 +1,15 @@
+# mount point           fstype		device
+/cache		            yaffs2		cache
+# In Lexx, /data/ points to a subdirectory of /cache/. For recovery,
+# simply point /data/ to cache device. Recovery logic 'just works'
+# because we don't really care to differentiate between /cache/
+# and /data/ for recovery cases, like FDR.
+/data		            yaffs2		cache
+/system                 mtd      rootfs
+/boot		            mtd		    kernel
+/recovery	            mtd		    recovery
+/prebootloader	        mtd		    prebootloader
+/postbootloader	        mtd		    postbootloader
+/postbootloader-B	    mtd		    postbootloader-B
+/TZ	                    mtd		    TZ
+/TZ-B	                mtd		    TZ-B

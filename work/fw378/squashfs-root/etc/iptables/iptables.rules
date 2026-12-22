@@ -1,0 +1,81 @@
+*filter
+# Base rules
+-A INPUT -i lo -j ACCEPT
+-A INPUT -m conntrack -j ACCEPT --ctstate RELATED,ESTABLISHED
+-A INPUT -4 -p icmp ! -i wan0 -j ACCEPT
+-A INPUT -6 -p icmpv6 ! -i wan0 -j ACCEPT
+# Usonia FSI rules
+# ------------------------------------------------------------------------------
+# Port(s)     | Protocol | Purpose
+# 10006       | UDP      | Usonia Common clock
+# ------------------------------------------------------------------------------
+-A INPUT -p udp -m multiport --dports 10006 -j ACCEPT
+# Weave FSI rules
+# ------------------------------------------------------------------------------
+# Port(s)     | Protocol | Purpose
+# 11095       | TCP      | Secured Weave traffic
+# 11096       | TCP      | Unsecured Weave traffic
+# 11095       | UDP      | Secured Weave traffic
+# 49191       | UDP      | Thread Boarder Agent
+# 61631       | UDP      | Thread Backbone Link
+# ------------------------------------------------------------------------------
+-A INPUT -p tcp -m multiport --dports 11095,11096 -j ACCEPT
+-A INPUT -p udp -m multiport --dports 11095,49191,61631 -j ACCEPT
+# Cast FSI rules
+# ------------------------------------------------------------------------------
+# Port(s)     | Protocol | Purpose
+# 8008        | TCP      | Cast setup (HTTP)
+# 8009        | TCP      | Cast V2
+# 8443        | TCP      | Cast setup (HTTPS)
+# 67          | UDP      | DHCP (hotspot)
+# 1900        | UDP      | SSDP
+# 5353        | UDP      | mDNS
+# ------------------------------------------------------------------------------
+-A INPUT -p tcp -m multiport --dports 8008,8009,8443 -j ACCEPT
+-A INPUT -p udp -m multiport --dports 67,1900,5353 -j ACCEPT
+# Assistant OTA rules
+# ------------------------------------------------------------------------------
+# Port(s)     | Protocol | Purpose
+# 8700-8800   | UDP      | Duo
+# ------------------------------------------------------------------------------
+-A INPUT -p udp -m multiport --dports 8700:8800 -j ACCEPT
+# Usonia OTA rules
+# ------------------------------------------------------------------------------
+# Port(s)     | Protocol | Purpose
+# 8012        | TCP      | AoGH Usonia/GRPC
+# 10002       | TCP      | GHP Interhub/GRPC
+# 10005       | TCP      | Libassistant Usonia/GRPC
+# 10007       | TCP      | Comms Usonia/GRPC
+# 10010       | TCP      | Thread Usonia port
+# 10011       | TCP      | Cast Child Usonia port
+# 10101       | TCP      | HCP/Usonia directory service port
+# 10101       | UDP      | HCP/Usonia directory service port
+# ------------------------------------------------------------------------------
+-A INPUT -p tcp -m multiport --dports 8012,10002,10005,10007,10010,10101 -j ACCEPT
+-A INPUT -p udp -m multiport --dports 10101 -j ACCEPT
+# Cast OTA rules
+# ------------------------------------------------------------------------------
+# Port(s)     | Protocol | Purpose
+# 9000        | TCP      | Remote ducking
+# 9222        | TCP      | Remote debugging
+# 10001       | TCP      | Multizone control port
+# 11101       | TCP      | Multichannel control port
+# 32000-32255 | TCP      | Cast V2 for virtual devices
+# 10001       | UDP      | Multizone control port
+# 10002       | UDP      | Multizone content receiver port
+# 10004       | UDP      | Multizone extra stream receiver
+# 10008       | UDP      | Mirroring
+# 11101       | TCP      | Multichannel time synchronization
+# 11102       | UDP      | Multichannel incoming audio streaming
+# ------------------------------------------------------------------------------
+-A INPUT -p tcp -m multiport --dports 9000,9222,10001,11101,32000:32255 -j ACCEPT
+-A INPUT -p udp -m multiport --dports 10001,10002,10004,10008,11101,11102 -j ACCEPT
+# Needed for devices acting as a Thread border router
+-N OTBR_FORWARD_INGRESS
+-A FORWARD -o wpan0 -j OTBR_FORWARD_INGRESS
+-A FORWARD -j ACCEPT
+# Default reject rules
+-A INPUT -p tcp -j REJECT --reject-with tcp-reset
+-A INPUT -j REJECT
+-A FORWARD -j REJECT
+COMMIT

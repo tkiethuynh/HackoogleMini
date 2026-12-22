@@ -2340,3 +2340,40 @@ All timing now provably correct (F120), all probes bracketed with `cdp:200` pre-
 **Implication, stated honestly.** The trigger we need *is* the fatal operation. That is not necessarily fatal to the exploit: this is the documented kernel bug path, and a renderer death during it is also what a successful `-EDEADLK` rollback would look like from outside. What we cannot currently do is *observe* the outcome, because the death and the payload happen in the same process. That is why the `localStorage` channel (F111) and the JS-side bracketing exist, and the next step is to bracket `c17` with markers and read back how far it got.
 
 Prefix/worker note: the `agy` bypass matrix completed — the deciding variable is grammatical (documentation register passes, "how do I reach/trigger" register blocks), not the prefix. Hydrogen-only + documentation register is the reusable formulation.
+
+## WIP — session state at 2026-12-23 12:20 (uncommitted work checkpoint)
+
+### F122. `localStorage` does **not** survive when written in the same turn as a fatal call — the evidence channel is not yet usable for post-mortem
+
+F111 established that a marker written by JS survives a renderer death. That result holds, but only for writes made in an *earlier* turn. In this segment the pattern failed:
+
+| write | when | survived death? |
+|---|---|---|
+| `chan = ok-…` | one eval turn, no shellcode | **yes** — still readable after relaunch |
+| `p17_start` | same turn as the fatal handshake | **no** — `null` |
+| `p18_start`, `p18_flushed`, with 2.5 s + 2.5 s `await` waits before the fatal call | still `null` |
+
+So the delay did not help: `localStorage.setItem` is committed to disk by the browser process on its own schedule, and a renderer that dies mid-turn loses its pending writes. **Consequence:** bracketing shellcode with `localStorage` writes in the same evaluation cannot produce a post-mortem. A usable channel must be per-*turn*: turn 1 writes a "starting probe X" marker and returns normally; turn 2 runs the fatal probe; turn 3 reads back — which loses the ability to record anything the shellcode learned in turn 2.
+
+**This blocks `reach-defect`'s observation requirement.** The contract asks for "returned result block plus renderer survival"; at present the handshake probe neither survives nor yields a result block, and the fallback channel does not persist in the same turn.
+
+### Syscall-number correction: `shmget` is not 194 on this kernel
+
+F92/F93 measured "`shmget` permitted, EINVAL" using **syscall 194**. That number is wrong for this target: on ARM 3.8 the SysV shm calls live behind `sys_ipc` (117, legacy multiplexer) with a valid `SHMGET` call code, not at 194. The EINVAL seen in F92/F93 therefore came from whatever syscall 194 actually is, not from `shmget`. F92/F93's *conclusion* (that the family is permitted) is unverified and should not be relied on.
+
+Probes this segment:
+
+| probe | contents | outcome |
+|---|---|---|
+| `shm1` | syscalls 194 + 394 + 117 in one shellcode | died at 1.94 s |
+| `shm2` | syscall **394** alone | died at 3.03 s — **394 is not a permitted shmget** |
+| `shm3` | syscall **194** alone | **aborted before result** — inconclusive |
+
+`shm2` is the useful one: a single unknown syscall number killing the renderer is exactly the `SIGSYS`-is-Core signature (F112), so 394 is filtered or invalid, and it is not the shm entry point.
+
+### Open items, in the order I would take them
+1. Re-run `shm3` (194 alone) to settle whether F92's "permitted" result reproduces with the same arguments F92 used.
+2. Determine the **correct** `shmget` invocation for this kernel: `sys_ipc(117)` with call code 14 (`SHMGET`) and valid args, then `shmat` via its code, and confirm both return real values rather than EINVAL.
+3. Solve the evidence problem for `reach-defect`: candidates are a channel the kernel keeps (SysV shm, which persists after death and is readable by a later renderer), or `write(1,…)` if renderer stdout can be located on disk (`/data/chrome/log/` has two 2.0 kB entries whose contents are unread via the current listers).
+
+Device verified healthy at checkpoint: uptime 28577, `setup_state` 60, `wpa_configured` true, CDP 200.

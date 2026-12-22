@@ -1,0 +1,98 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<Marvell>
+    <Berlin name="AMP config" version="1.0" rev="0">
+        <AMP version="0.5" profile="bg2cdp">
+            <Affinity>
+                <!--THREAD: CPU index to run all threads-->
+                <THREAD Index="1" />
+            </Affinity>
+            <Components>
+                <CLK    MaxInstanceNum="0" />
+
+                <DMX    MaxInstanceNum="0"
+                        MaxInputPortNum="0"
+                        MaxOutputPortNum="0" />
+
+                <DUM    MaxInstanceNum="8" />
+
+                <VDEC   MaxInstanceNum="0" />
+
+                <VENC   />
+
+                <VOUT   MaxInstanceNum="0"
+                        MaxInputPortNum="1"
+                        MaxOutputPortNum="0" />
+
+                <ADEC   MaxInstanceNum="0" />
+
+                <AENC   />
+
+                <AREN   MaxInstanceNum="0" />
+
+                <APP    />
+
+                <AOUT   MaxInstanceNum="0"
+                        MaxInputPortNum="0"
+                        MaxOutputPortNum="0" />
+
+                <AVIN   MaxInstanceNum="0"
+                        MaxRegisterNotifyNum="32">
+                        <!--CONFIG: SW configuration -->
+                        <!--RepeatMode: 0 means disable repeat mode; 1 means enable repeat mode-->
+                        <!--InternalEDIDEnable: 0 means disable; 1 means enable -->
+                        <!--InternalEdid: Internal EDID data, if "InternalEDIDEnable" is 0, this section will not be pasered -->
+                        <CONFIG
+                                RepeatMode = "0"
+                                InternalEDIDEnable = "0">
+                        </CONFIG>
+                </AVIN>
+
+                <FE     MaxInstanceNum="0">
+                    <Instance0  />
+                    <Instance1  />
+                </FE>
+
+                <IVPP   />
+
+                <OVPP   />
+
+            </Components>
+
+            <Services>
+                <Display>
+                    <Primary    System="1080P5994"
+                                FrameRate="59.94"
+                                Width="1920"
+                                Height="1080"
+                                Scan="Progressive">
+                        <HDMI       ColorFormat="RGB888"
+                                    BitDepth="8"
+                                    PixelRepeat="True" />
+                        <LVDS       Enable="False"/>
+                    </Primary>
+
+                    <Secondary  System="RESET"
+                                FrameRate="30"
+                                Width="720"
+                                Height="480"
+                                Scan="Interleave">
+                        <VDAC       Enable="False"/>
+                    </Secondary>
+
+                    <BuiltInFrames  EnableAll="True" />
+
+                </Display>
+
+                <Sound>
+                </Sound>
+
+                <Drm>
+                </Drm>
+            </Services>
+
+            <Pipeline>
+            </Pipeline>
+
+        </AMP>
+    </Berlin>
+</Marvell>

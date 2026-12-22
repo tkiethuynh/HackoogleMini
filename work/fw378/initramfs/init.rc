@@ -1,0 +1,700 @@
+# AUTO GENERATED do not edit. Generate instead with with init_gen.sh
+# Certain modifications to this file must be made in mushroom/recovery/init.rc!
+# TODO(bryaneyler): Unify this script with mushroom/recovery/init.rc.
+
+import /nestlabs/etc/init.nest.rc
+
+on early-init
+
+    # Mount cgroups
+    mkdir /sys/fs/cgroup
+    mount tmpfs tmpfs /sys/fs/cgroup nodev noexec nosuid
+    # cpu controller
+    mkdir /sys/fs/cgroup/cpu
+    mount cgroup cgroup /sys/fs/cgroup/cpu cpu
+    mkdir /sys/fs/cgroup/cpu/aogh
+    mkdir /sys/fs/cgroup/cpu/cast
+    # cpuacct, memory controller
+    mkdir /sys/fs/cgroup/memcpuacct
+    mount cgroup cgroup /sys/fs/cgroup/memcpuacct cpuacct,memory
+    write /sys/fs/cgroup/memcpuacct/memory.use_hierarchy "1"
+    mkdir /sys/fs/cgroup/memcpuacct/aogh
+    mkdir /sys/fs/cgroup/memcpuacct/assistant
+    mkdir /sys/fs/cgroup/memcpuacct/bluetoothtbd
+    mkdir /sys/fs/cgroup/memcpuacct/cast
+    mkdir /sys/fs/cgroup/memcpuacct/debug_endpoint
+    mkdir /sys/fs/cgroup/memcpuacct/ml_framework
+    mkdir /sys/fs/cgroup/memcpuacct/system
+    # Allow Chrome to manage its Cgroup.
+    chown chrome chrome /sys/fs/cgroup/cpu/aogh
+    chown chrome chrome /sys/fs/cgroup/cpu/cast
+    chown chrome chrome /sys/fs/cgroup/memcpuacct/aogh
+    chown chrome chrome /sys/fs/cgroup/memcpuacct/cast
+    chown chrome chrome /sys/fs/cgroup/memcpuacct/debug_endpoint
+    chown chrome chrome /sys/fs/cgroup/memcpuacct/ml_framework
+    mkdir /sys/fs/cgroup/memcpuacct/cast/receiver
+    chown chrome chrome /sys/fs/cgroup/memcpuacct/cast/receiver
+    # limit bluetooth memory
+    write /sys/fs/cgroup/memcpuacct/bluetoothtbd/memory.limit_in_bytes "100M"
+
+    # Move init to the system cgroup.  Do this before launching any processes
+    # so that all children processes inherit init's cgroup.
+    write /sys/fs/cgroup/memcpuacct/system/cgroup.procs "1"
+
+    start ueventd
+
+    mount tmpfs tmpfs /tmp nodev noexec nosuid size=32m
+
+    # we already have /dev mounted
+    mount tmpfs tmpfs /dev noexec remount size=4m
+
+    # set core dump size limit to unlimited
+    # core dump will be generated in /data/coredump/
+    # if the directory exists and writable
+    setrlimit 4  -1 -1
+    write /proc/sys/kernel/core_pattern "|/bin/sh /sbin/coredump.sh /data/coredump %e %p %h %s %t"
+
+    # force VM to keep 4096KB of free bytes
+    # default value is 2102(KB)
+    write /proc/sys/vm/min_free_kbytes "4096"
+
+    # TODO(wzhong): choose an appropriate governor.
+    # Set governor as userspace for now to allow manual testing.
+    write /sys/bus/cpu/devices/cpu0/cpufreq/scaling_governor "userspace"
+    write /sys/bus/cpu/devices/cpu0/cpufreq/scaling_setspeed "1300000"
+
+on init
+    # setup the global environment
+    # /home/galois/bin for Marvell dev tools
+    export PATH /bin:/usr/bin:/sbin:/xbin:/home/galois/bin
+    export LD_LIBRARY_PATH /system/chrome/lib:/system/lib:/usr/lib:/lib
+    export SECURE_USER_BUILD 1
+    # env var for location of PlayReady key store and cert files.
+    export PLAYREADY_STORE_DIR /data/netflix/playready/
+
+    # Creating a centralized folder for shared UDS sockets.
+    # Content of the folder is accesible for grpc (1037) group.
+    # More details: go/castos-centralized-grpc-uds.
+    export GRPC_SOCKET_DIR /tmp/grpc
+    export GRPC_SOCKET_USE_FILE_PERMISSIONS 1
+    mkdir /tmp/grpc 1770 root grpc
+
+    mkdir /cache 0700 root chrome
+    mkdir /data 0755 root root
+    mkdir /factory_setting 0700 root root
+    symlink /factory_setting /factory
+    mkdir /system 0755 root root
+
+    # fix-up for Marvell
+
+    # 118m = 64m (old shm allocation, might be more than we need now)
+    #      + 54m for Chromium discardable memory
+    # Chromium requires 1/4 of physical memory for discardable memory.
+    # Physical memory is ~218 so around 54.
+    mkdir /dev/shm
+    mount tmpfs tmpfs /dev/shm noexec size=118m
+
+    #fixup for Marvell device node
+    symlink /dev/snd/seq /dev/seq
+    symlink /dev/snd/timer /dev/timer
+    symlink /dev/block/ram0 /dev/ram0
+
+    # set interface name
+    setprop wifi.interface mlan0
+    setprop ap.interface uap0
+
+    # set AP wext private ioctl
+    setprop ap.bss.start_cmd bssstart
+    setprop ap.bss.stop_cmd bssstop
+
+    # set cert and key paths
+    export CAST_CLIENT_CERT /factory/client.crt.gen2
+    export CAST_CLIENT_PRIVKEY /factory/client.key.bin
+    export CAST_CLIENT_CERT_CHAIN /system/etc/cert_chain.pem
+
+    # set RLIMIT_NICE to allow priorities from 19 to -20
+    setrlimit 13 40 40
+
+on fs
+    # Load device mapper table
+    exec /sbin/dmsetup create system -r /dmtable
+
+    # allow SUID for system parition - chrome_sandbox
+    mount squashfs /dev/mapper/system /system ro nodev noatime
+    mount yaffs2 mtd@cache /cache noexec rw nosuid nodev noatime
+    # Set the group of cache mount point to chrome
+    # so update_engine can create files freely, but set
+    # the sticky bit so that it can't mess with any
+    # files it doesn't own.
+    chown root chrome /cache
+    chmod 1775 /cache
+
+    # Create system overlay directory
+    mkdir /cache/.system.overlay 0755 root root
+
+    # Mount /data inside of /cache so that we can share a single
+    # partition.  This allows us to spread wear across the
+    # flash better and allows for more flexibility.
+    mkdir /cache/.data 0755 root root
+    exec /bin/mount -o bind /cache/.data /data
+
+    # create directory for share
+    mkdir /data/share 0755 root root
+    mkdir /data/share/sntpd 0775 sntpd sntpd
+
+    # create directory for content_shell
+    mkdir /data/chrome 0770 chrome chrome
+    mkdir /data/share/chrome 0775 root chrome
+
+    # create directory for external metrics
+    # TODO(byungchul): Move it to /data/metrics.
+    mkdir /data/share/chrome/metrics 0730 metrics metrics
+    mount tmpfs tmpfs /data/share/chrome/metrics noexec size=1m
+    chown metrics metrics /data/share/chrome/metrics
+    chmod 0730 /data/share/chrome/metrics
+
+    # create directory for cast_receiver metrics
+    mkdir /data/chrome/metrics 0700 chrome chrome
+    mount tmpfs tmpfs /data/chrome/metrics noexec size=1m
+    chown chrome chrome /data/chrome/metrics
+    chmod 0700 /data/chrome/metrics
+
+    # create directory for crash_manager
+    mkdir /data/chrome/minidumps 0770 chrome chrome
+
+    # create directory for non-essential artifacts
+    mkdir /data/chrome/tmp 0770 chrome chrome
+
+    # create directory for update_engine
+    mkdir /data/chrome/update 0770 chrome chrome
+    # create directory for wpa_supplicant
+    mkdir /data/wifi 0770 wifi wifi
+    mkdir /dev/socket/wifi 0770 wifi wifi
+
+    # create directory for widevine
+    mkdir /data/widevine 0750 chrome chrome
+
+    # create directory for assistant
+    mkdir /data/chrome/chirp 0770 chrome chrome
+
+    exec /bin/sh /sbin/nest_setup.sh
+
+    exec /bin/sh /sbin/bluetooth_setup.sh
+
+    exec /bin/sh /sbin/collectd_setup.sh
+
+    # Delete tmp files under /data/chrome/chirp/assistant/resources
+    # and symlink SoundSensing resource files to downloaded path
+    exec /bin/sh /sbin/cleanup_resources.sh "joplin"
+
+    # Mount debugfs
+    mount debugfs none /sys/kernel/debug
+    chown root tracing /sys/kernel/debug
+    chmod 0750 /sys/kernel/debug
+
+    # limit the mtd partition name to 14 chars
+    # ampservice needs to load HDCP key in /factory_setting, so
+    # mount /factory_setting before ampservice is started.
+    mount yaffs2 mtd@factory_store /factory_setting ro nosuid nodev noatime
+
+on post-fs
+    # Create a symlink to widevine's keybox
+    symlink /factory/kb.bin /data/widevine/kb.bin
+
+    # once everything is setup, no need to modify /
+    mount rootfs rootfs / ro remount
+
+    # network-related
+    exec /bin/ifconfig lo up
+    write /etc/hosts "127.0.0.1 localhost"
+    chmod 0644 /etc/hosts
+    write /proc/sys/kernel/hostname Chromecast
+    mkdir /data/property 0700 root root
+
+    # Accelerometer BMA222E Register 0x20 (INT_OUT_CTRL)
+    # INT1 is shared with touch controller. It should be in Open Drain mode
+    # to not interfere with the touch sensor interrupt.
+    #
+    # Bit 1: 0 (Push-pull mode, default) -> 1 (Open Drain mode)
+    exec /bin/i2cset -f -y 0 0x18 0x20 0x07
+
+    # turn off all leds
+    # leds have been turned on in bootloader, turn them off in preparation of
+    # STARTUP animations
+    exec /bin/i2cset -f -y 0 0x17 0x44 0x00
+
+    # use IPv6 privacy addresses
+    write /proc/sys/net/ipv6/conf/default/use_tempaddr "2"
+    write /proc/sys/net/ipv6/conf/eth0/use_tempaddr "2"
+    write /proc/sys/net/ipv6/conf/eth1/use_tempaddr "2"
+    write /proc/sys/net/ipv6/conf/mlan0/use_tempaddr "2"
+
+    # Enable RIO support for Thread network interop
+    write /proc/sys/net/ipv6/conf/default/accept_ra_rt_info_max_plen "128"
+    write /proc/sys/net/ipv6/conf/eth0/accept_ra_rt_info_max_plen "128"
+    write /proc/sys/net/ipv6/conf/eth1/accept_ra_rt_info_max_plen "128"
+    write /proc/sys/net/ipv6/conf/mlan0/accept_ra_rt_info_max_plen "128"
+
+    # set tcp socket buffer size
+    # only max value differs from kernel default
+    write /proc/sys/net/ipv4/tcp_rmem "4096 87380 2097152"
+    write /proc/sys/net/ipv4/tcp_wmem "4096 16384 2097152"
+    write /proc/sys/net/core/rmem_max "1220608"
+    write /proc/sys/net/core/wmem_max "1220608"
+
+    # Enable ICMP echo for broadcast/multicast address
+    write /proc/sys/net/ipv4/icmp_echo_ignore_broadcasts "0"
+
+    # logd: Increase datagram socket's qlen
+    write /proc/sys/net/unix/max_dgram_qlen 600
+
+    # sntpd
+    mkdir /data/sntpd 0700 sntpd sntpd
+
+    # Make kmsg readable/writeable to logd
+    chown root logd /dev/kmsg
+    chown root logd /proc/kmsg
+    chmod 0440 /proc/kmsg
+    chmod 0620 /dev/kmsg
+
+    exec /bin/sudo -u wifi /bin/sh /setup/wpa_supplicant_setup.sh
+
+    # dhcpcd creates resolv.conf with wrong umask
+    # fill in Google DNS server in case router is not
+    # able to configure nameserver.
+    exec /bin/sh -c "printf 'nameserver 8.8.8.8\nnameserver 2001:4860:4860::8888' > /etc/resolv.conf"
+    chmod 0644 /etc/resolv.conf
+    chown dhcp dhcp /etc/resolv.conf
+
+    # set defalt timezone to US pacific
+    symlink /usr/share/zoneinfo/America/Los_Angeles /data/share/chrome/localtime
+
+    # configure fonts
+    exec /bin/logwrapper /bin/sh /sbin/font_setup.sh
+
+    # Clear out temp files from /data. Use /bin/sh for wildcard.
+    exec /bin/sh -c "rm -f /data/tmp.*"
+
+    # Clear out chromium temp files from /data/chrome.
+    exec /bin/sh -c "rm -rf /data/chrome/.com.google.Chrome.??????"
+    exec /bin/sh -c "rm -rf /data/chrome/.org.chromium.Chromium.??????"
+
+on boot
+    # Enable heap randomization before services start
+    write /proc/sys/kernel/randomize_va_space "2"
+
+    # Orientation file for ledplayer
+    write /data/chrome/tmp/orientation "3"
+    chmod 644 /data/chrome/tmp/orientation
+
+    # fdr button press file for ledplayer
+    write /data/chrome/tmp/is_fdr_button_pressed "0"
+    chmod 644 /data/chrome/tmp/is_fdr_button_pressed
+
+    # Check fts and fix issues as needed
+    exec /sbin/fts_checker
+
+    # Initialize certain properties very early so we can use them.
+    exec /sbin/init_properties
+
+    start startup_led
+
+    #============= most critical ==============
+    start logd
+
+    chmod 0666 /dev/ampcore
+    chmod 0666 /dev/galois_cc
+    chmod 0666 /dev/shm_cache
+    chmod 0666 /dev/shm_noncache
+    chmod 0666 /dev/shm_secure_cache
+    chmod 0666 /dev/shm_secure_noncache
+
+    #start AMP
+    start ampservice
+
+    # set color in fts (b/63905996)
+    # The color won't be synced to persist.color until the next power cycle
+    #exec /bin/sh /sbin/set_color_property.sh
+
+    start flash_recovery
+
+    # wait 2 seconds to allow animation comes up asap
+    exec /bin/sleep 2
+
+    #============= content_shell and related ==============
+
+    exec /bin/logwrapper /bin/marvell_set_macaddr
+
+    # Enable firewall before wifi is enabled
+    exec /bin/logwrapper /bin/sh /etc/iptables/enable_iptables.sh
+
+    # wifi-related
+    start wpa_supplicant
+
+    start panel_service
+
+    # depends on device certificate in /factory_setting
+    # network_service.sh starts dhcp and net_mgr if necessary.
+    exec /sbin/network_service.sh
+
+    # update bootid and urandom
+    exec /bin/sh /sbin/update_bootid_and_urandom.sh
+
+    start servicemanager
+
+    # Start dbus, critical service for gwifi, nldaemon, wpantund
+    start dbus
+
+    start bluetoothtbd
+
+    #enable led group control of drivers
+    chmod 0755 /sys/bus/i2c
+
+    # 19.2dBV analog gain / 12.9V peak output.
+    exec /bin/i2cset -f -y 0 0x6C 0x06 0x51
+
+    # Play a dummy file to initialize the ALSA plugins.
+    # TODO(jyw): Correct cast_shell initialization order so this isn't necessary
+    #            (see b/20922956).
+    exec /bin/aplay -Dvolume /usr/share/empty.wav
+
+    # 0dB analog gain.
+    exec /bin/amixer set PCM 207
+
+    # thermal_governor manages digital volume gain from amplifier
+    # TODO(afergs): Just adjusts amp, bshaya@ points out that this is low power
+    #               on mushroom - might need to adjust other components
+    start thermal_governor
+    start mixer_service
+    start capture_service
+    exec /bin/sh /sbin/try_start_assistant.sh
+    start cast_receiver
+    start ml_framework
+
+    start firewall_manager
+
+    start sntpd
+
+    # script to mount LHP
+    exec /bin/logwrapper /bin/sh /bin/localhome.sh
+
+    # allow content_shell to run freely
+    exec /bin/sleep 8
+
+    start input_service
+
+    start i2c_watchdog
+
+    #============= non-critical ==============
+
+    # TODO(ghines): Workaround to improve wifi stability with TZ
+    write /sys/class/net/mlan0/queues/rx-0/rps_cpus "3"
+    write /sys/class/net/mlan0/queues/rx-1/rps_cpus "3"
+    write /sys/class/net/mlan0/queues/rx-2/rps_cpus "3"
+    write /sys/class/net/mlan0/queues/rx-3/rps_cpus "3"
+
+    start sysmond
+
+    start console
+
+    start adbd
+    start sshd
+
+    # watchdog setup should be after launch of ampservice
+    # this is expensive since it scans procfs
+    exec /bin/sh /sbin/watchdog_setup.sh ampservice
+    start watchdog
+
+    # TODO(ghines): content_shell should really indicate that the boot
+    # was successful.  We currently wait 45 seconds and set boot.complete
+    # triggering a clearing of crash counter.
+    start boot_complete
+
+    # Set kernel printk level, only prints EMERG, ALERT, CRIT and ERR.
+    write /proc/sys/kernel/printk "4"
+
+    # Disallow raw tracepoint access for unpriv
+    write /proc/sys/kernel/perf_event_paranoid "0"
+
+    start mountd
+
+    start process_monitor
+
+    start cgroup-metricsd
+
+    start debug_endpoint
+
+    # Reset crash counter at the end of boot.
+    exec /sbin/fts -s crashcounter.android 0
+
+## Daemon processes to be run by init.
+
+# Service class names:
+#   onboot - services that should be started only once, on boot
+#   service - services which may be restarted
+#   <default> - oneshot services which are started explicitly (dhcpd, etc)
+#
+# These class names are used by the debug script /sbin/android, to allow core
+# services to be bounced.
+service mixer_service /bin/sh /system/bin/mixer_service.sh
+    capabilities SYS_NICE SYS_RESOURCE IPC_LOCK
+    ioprio rt 3
+    user chrome
+    group chrome audio
+
+service capture_service /bin/sh /system/bin/capture_service.sh
+    capabilities SYS_NICE
+    ioprio rt 3
+    user chrome
+    group chrome audio
+
+service cast_receiver /bin/sh /system/bin/cast_receiver.sh
+    writepid /sys/fs/cgroup/memcpuacct/cast/receiver/cgroup.procs
+    capabilities SYS_NICE SYS_RESOURCE
+    user chrome
+    group chrome graphics wifi net_mgr watchdog log panel metrics audio net_bt_stack led grpc
+    oneshot
+
+service ml_framework /bin/logwrapper /system/chrome/bin/ml_framework
+    writepid /sys/fs/cgroup/memcpuacct/ml_framework/cgroup.procs
+    class service
+    setenv HOME /data/chrome
+    user chrome
+    group chrome log metrics inet grpc
+
+service servicemanager /system/bin/servicemanager
+    user system
+    group system
+    critical
+    oneshot
+
+service bluetoothtbd /system/bin/bluetoothtbd --enable-on-start=true
+    writepid /sys/fs/cgroup/memcpuacct/bluetoothtbd/cgroup.procs
+    capabilities SYS_NICE
+    user bluetooth
+    group net_bt_stack input
+    socket bluetooth_a2dp seqpacket 0660 net_bt_stack net_bt_stack
+    onrestart exec /bin/sleep 5
+    class service
+
+service ampservice /bin/logwrapper /system/bin/ampservice
+    capabilities SYS_NICE NET_ADMIN
+    user media
+    group media graphics trustzone devmem
+    critical
+    oneshot
+
+# Set user/group to chrome so input_service can connect to cast_control socket.
+service input_service /bin/logwrapper /bin/input_service 1
+    user chrome
+    group chrome panel
+    class service
+
+service i2c_watchdog /bin/logwrapper /bin/i2c_watchdog
+    class service
+
+service startup_led /bin/logwrapper /bin/ledplayer STARTUP
+    oneshot
+
+service dbus /system/bin/dbus-daemon --system --nofork --print-address
+    class service
+    socket dbus stream 660 root messagebus
+
+service thermal_governor /bin/logwrapper /bin/thermal_governor
+    user audio
+    group audio
+    class service
+
+service vumeter /bin/logwrapper /bin/vumeter
+    user root
+    group audio led
+
+service cgroup-metricsd /bin/logwrapper /system/bin/cgroup-metricsd
+    class service
+
+service firewall_manager /bin/firewall_manager
+    capabilities NET_RAW NET_ADMIN
+    user chrome
+    class service
+
+service localhome /bin/logwrapper /bin/sh bin/start_localhome.sh
+    user chrome
+    group grpc
+    class service
+    disabled
+
+# This property is set when user wants to flipped ui
+# /data/chrome/tmp/orientation is currently used by ledplayer and libled only
+# The value and its meaning are described below:
+# 0: PORTRAIT, 1: PORTRAIT UPSIDE DOWN
+# 2: LANSCAPE UPSIDE DOWN, 3: LANSCAPE
+on property:persist.chrome.ui.flipped=0
+    write /data/chrome/tmp/orientation "3"
+    chmod 644 /data/chrome/tmp/orientation
+
+on property:persist.chrome.ui.flipped=1
+    write /data/chrome/tmp/orientation "2"
+    chmod 644 /data/chrome/tmp/orientation
+
+# This property is set when user press the FDR button
+# We don't want to flip any animation when the button is pressed
+# /data/chrome/tmp/is_fdr_button_pressed is currently used by ledplayer and libled only
+on property:chrome.fdr.button.pressed=0
+    write /data/chrome/tmp/is_fdr_button_pressed "0"
+    chmod 644 /data/chrome/tmp/is_fdr_button_pressed
+
+on property:chrome.fdr.button.pressed=1
+    write /data/chrome/tmp/is_fdr_button_pressed "1"
+    chmod 644 /data/chrome/tmp/is_fdr_button_pressed
+
+## Common services
+
+service ueventd /sbin/ueventd
+    class onboot
+    critical
+
+service sntpd /bin/logwrapper /bin/sntpd
+    user root
+
+service dhcpcd /bin/dhcpcd mlan0 eth0 eth1 -B --noarp -h
+    class service
+    user root
+
+service wpa_supplicant /bin/wpa_supplicant -imlan0 -c/data/wifi/wpa_supplicant.conf
+    socket wpa_mlan0 dgram 660 wifi wifi
+    class service
+
+service flash_recovery /bin/sh /sbin/flash_recovery.sh
+    class onboot
+    oneshot
+
+service boot_complete /bin/sh /sbin/boot_complete.sh
+    class service
+    oneshot
+    disabled
+
+# sshd executable will be removed from the system image for secure
+# builds (e.g. user builds) during the signing process.
+service net_mgr /bin/net_mgr
+    socket net_mgr seqpacket 0660 root net_mgr
+    class service
+
+service sysmond /bin/sysmond
+    class service
+
+service watchdog /bin/watchdog -F
+    socket watchdog seqpacket 0660 root watchdog
+    class service
+    oneshot
+    disabled
+
+service panel_service /bin/panel_service
+    user root
+    group panel watchdog led
+    socket panel seqpacket 0660 root panel
+    class service
+
+service boot_animation /bin/boot_animation
+    class service
+    oneshot
+
+service ipthroughput /bin/logwrapper /bin/ipthroughput
+
+service collectd /bin/collectd -f
+    user root
+    class service
+    disabled
+
+on property:ro.product.release.track=
+    
+
+service dump_msg /bin/dump_msg
+    class service
+
+service process_monitor /bin/process_monitor \
+  --ebpf_cpu=/system/lib/cpu_ebpf.ko \
+  --ebpf_net=/system/lib/network_ebpf.ko
+    class service
+    capabilities SYS_RESOURCE
+
+service logd /system/bin/logd
+    class service
+    socket logd stream 666 logd logd
+    socket logdr seqpacket 666 logd logd
+    socket logdw dgram 222 logd logd
+    capabilities SYSLOG AUDIT_CONTROL SETGID SETUID
+    user logd
+    group logd system package_info readproc
+
+on property:persist.logd.logpersistd.enable=true
+    # all exec/services are called with umask(077), so no gain beyond 0700
+    mkdir /data/misc/logd 0700 logd log
+    start logcatd
+
+on property:persist.logd.logpersistd.enable=false
+    stop logcatd
+
+service logcatd /system/bin/logcatd -v threadtime -v printable -v year -f /data/misc/logd/logcat -r 1024
+    class late_start
+    user logd # write to /data/misc/logd
+    group log # read from log daemon
+
+service update_engine /bin/sh /system/bin/update_engine.sh
+    class late_start
+    user root
+    group root system inet
+    disabled
+    seclabel u:r:update_engine
+
+service lmkd /bin/logwrapper /system/chrome/bin/lmkd
+    user lmkd
+    group lmkd chrome logd
+    capabilities KILL
+    class service
+
+service assistant /bin/logwrapper /system/chrome/bin/assistant --config_string_file_path=/system/chrome/assistant_bootup_config.json
+    writepid /sys/fs/cgroup/memcpuacct/assistant/cgroup.procs
+    # TODO(esum): Try to remove these capabilities. Don't see why the assistant
+    # needs them but want to match cast_receiver for now to minimize the chance
+    # of a regression.
+    capabilities SYS_NICE SYS_RESOURCE
+    user chrome
+    group chrome inet grpc graphics
+    class service
+    disabled
+
+service comms_exe /bin/logwrapper /system/chrome/bin/comms_exe
+    capabilities SYS_NICE
+    user chrome
+    group chrome inet grpc
+    class service
+    disabled
+
+on post-fs
+    mkdir /dev/socket/tracing 0750 tracing chrome
+    exec /bin/chgrp -R tracing /sys/kernel/debug/tracing
+    chmod 0750 /sys/kernel/debug/tracing/
+    chmod 0755 /sys/kernel/debug/tracing/per_cpu/
+    chmod 0664 /sys/kernel/debug/tracing/buffer_size_kb
+    chmod 0664 /sys/kernel/debug/tracing/trace
+    chmod 0664 /sys/kernel/debug/tracing/trace_clock
+    chmod 0220 /sys/kernel/debug/tracing/trace_marker
+    chmod 0664 /sys/kernel/debug/tracing/tracing_on
+    chmod 0664 /sys/kernel/debug/tracing/current_tracer
+    chmod 0664 /sys/kernel/debug/tracing/set_event
+    chmod 0664 /sys/kernel/debug/tracing/set_ftrace_filter
+    chmod 0664 /sys/kernel/debug/tracing/set_graph_function
+    chmod 0664 /sys/kernel/debug/tracing/events/enable
+    exec /bin/sh -c "chmod 0664 /sys/kernel/debug/tracing/per_cpu/*/trace /sys/kernel/debug/tracing/events/*/enable /sys/kernel/debug/tracing/events/*/*/enable /sys/kernel/debug/tracing/events/*/filter /sys/kernel/debug/tracing/events/*/*/filter /sys/kernel/debug/tracing/events/*/*/trigger"
+    write /sys/kernel/debug/tracing/tracing_on 0
+
+service traced /system/chrome/traced
+    user tracing
+    group tracing
+    disabled
+
+on property:ro.debuggable=1
+    start traced
+
+on property:ro.product.release.track=
+    start traced

@@ -1,0 +1,33 @@
+assert(!less_than_int(1781234529, getprop("ro.build.date.utc")));
+assert(getprop("ro.product.device") == "mushroom" ||
+       getprop("ro.build.product") == "mushroom");
+assert(getprop("ro.hardware") == "joplin-b4");
+show_progress(0.800000, 35);
+write_raw_image(package_extract_file("system.img"), "rootfs");
+show_progress(0.100000, 4);
+write_raw_image(package_extract_file("boot.img"), "kernel");
+show_progress(0.100000, 4);
+assert(package_extract_file("bootloader.joplin-b4", "/tmp/bootloader.img"),
+       run_program("/bin/flash_bootloader", "joplin-b4", "/tmp/bootloader.img"),
+       delete("/tmp/bootloader.img"));
+write_raw_image(package_extract_file("tz_en.joplin-b4"), "TZ");
+write_raw_image(package_extract_file("tz_en.joplin-b4"), "TZ-B");
+
+write_raw_image(package_extract_file("post-bootloader.joplin-b4"), "postbootloader");
+write_raw_image(package_extract_file("post-bootloader.joplin-b4"), "postbootloader-B");
+
+
+delete_recursive("/cache/.system.overlay");
+delete("/cache/ota.zip");
+delete("/cache/recovery/recovery.log");
+# Delete the lang resource pak files to force new pak files to be fetched
+# See b/36158741
+delete_recursive("/cache/.data/chrome/chirp/resources");
+
+if getprop("ro.hardware") == "chirp-b1" then
+  # Fix permission of /factory partition, make files readable to all.
+  mount("yaffs2", "MTD", "factory_store", "/tmp/factory");
+  set_perm_recursive(0, 0, 0555, 0444, "/tmp/factory");
+  unmount("/tmp/factory");
+endif
+

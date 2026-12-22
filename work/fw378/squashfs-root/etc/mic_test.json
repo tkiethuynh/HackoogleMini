@@ -1,0 +1,23 @@
+{
+  "channel0_frequency_min_max_signal_power_threshold_pairs": [
+    100, 0,
+    376, 0,
+    1416, 0,
+    3000, 0,
+    5320, 0
+  ],
+  "channel1_frequency_min_max_signal_power_threshold_pairs": [
+    100, 0,
+    376, 0,
+    1416, 0,
+    3000, 0,
+    5320, 0
+  ],
+  "channel2_frequency_min_max_signal_power_threshold_pairs": [
+    100, 0,
+    376, 0,
+    1416, 0,
+    3000, 0,
+    5320, 0
+  ]
+}
