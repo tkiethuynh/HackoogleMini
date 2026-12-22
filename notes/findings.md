@@ -1732,3 +1732,18 @@ Probing candidate kernel-heap spray vehicles from the renderer (F91 said the usu
 This matters for F91: a `shmseg` allocation is a kernel object sized by our `size` argument, which is exactly the shape a fake-`rt_mutex_waiter` spray wants. Whether `shmat` is permitted is not yet measured.
 
 **Do not overstate:** no arbitrary write or privilege transition has been achieved. This is availability mapping only.
+
+### F93. `shmat` also permitted (EINVAL, renderer alive) — SysV shm is fully usable as a spray vehicle (2026-12-22)
+
+Continuation of F92:
+
+| syscall | args | result | renderer |
+|---|---|---|---|
+| `shmat(0, 0, 0x1b6)` | 192 | **ret = -22 (EINVAL)** | **alive** |
+| `mmap2(0, 0, 0x1b6, 0)` | 21 | built for comparison | — |
+
+`shmat` with a bogus shmid returns EINVAL rather than EPERM/SIGSYS, so the whole SysV shared-memory family (`shmget`, `shmat`, and by policy `shmdt`/`shmctl`) is **permitted** in the renderer, while `msgget` is fatally filtered.
+
+**Why this matters:** `shmget(IPC_PRIVATE, size, …)` allocates a kernel-side `shm_file_data`/`shmid_kernel` and, more usefully for a fake-waiter spray, `shmat` maps it and the kernel keeps a descriptor of it. Sizes are attacker-chosen, so it is a viable heap-grooming primitive on a kernel whose usual spray vehicles (`msg_msg`, socket buffers, `keyctl`) are unavailable or fatal here.
+
+Still true and unchanged: **no arbitrary write, no privilege transition, no command channel has been achieved.** These are capability-mapping results.
