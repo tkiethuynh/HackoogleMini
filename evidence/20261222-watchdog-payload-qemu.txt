@@ -36,3 +36,12 @@ uid=1001(ubuntu) gid=1001(ubuntu) groups=1001(ubuntu),4(adm),24(cdrom),27(sudo),
 #   1) /chrome/dumpstate -z -w watchdog -o /data/chrome/x
 #   2) cd data ; cd chrome ; id>root_id        (cwd=/ -> /data/chrome/root_id)
 #   3) /dumpstate.log                          (not found, harmless)
+369482 mkdir("/data/chrome/x;cd data;cd chrome;id>root_id;",0750) = 0
+369482 chdir("/") = 0
+369484 execve("/bin/false",{"/bin/false",NULL}) = 0
+369482 wait4(369484,0x407ff198,1,(nil)) = 369484
+369491 execve("/bin/sh",{"sh","-c","/chrome/dumpstate -z -w watchdog -o /data/chrome/x;cd data;cd chrome;id>root_id;/dumpstate.log",NULL})sh: 1: /chrome/dumpstate: not found
+wait4(369491,0x407fac0c,0,(nil))sh: 1: /dumpstate.log: not found
+# /data/chrome/root_id written by the shell:
+# -rw-rw-r-- 1 ubuntu ubuntu 109 Dec 22 19:57 /data/chrome/root_id
+# uid=1001(ubuntu) gid=1001(ubuntu) groups=1001(ubuntu),4(adm),24(cdrom),27(sudo),30(dip),101(lxd),989(docker)
