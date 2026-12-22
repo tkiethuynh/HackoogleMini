@@ -2164,3 +2164,24 @@ So none of the four operations is filtered to `Trap`. Given F112 (`SIGSYS` is a 
 **Reading `c8`'s hang correctly.** After the PI wait returns, `c8`'s child parks in a loop calling `nanosleep` on `+0x108`, which is **all zeros** — a zero `timespec` returns immediately, so the child becomes a tight syscall loop and starves the single renderer main thread. That is my bug, not a kernel property. `c1`'s park uses a valid 120 s `timespec` and is well-behaved.
 
 **What is left standing as a real signal:** `c1` (valid park) survives; `c8` (valid 100 ms PI-wait timeout) keeps the process alive. The only configuration that kills is **an indefinite block inside `FUTEX_WAIT_REQUEUE_PI`** (`c2`, `c3`). Two competing explanations, not yet separated: (a) the indefinite block genuinely trips a fatal path, or (b) the renderer watchdog kills an unresponsive thread. Next probe (`c9`) uses a valid long `timespec` for the park *and* a bounded PI wait, so the child is never both blocked and spinning — that isolates which of the two it is.
+
+### F114. The F110/F113 death matrix is explained by the **clone policy**, not by futex (2026-12-23)
+
+Clean re-tests (pre-flight `cdp:200` enforced, 2× each) leave a simple pattern:
+
+| probe | clone flags | CLONE_THREAD | child does | survives? |
+|---|---|---|---|---|
+| `c1` | `0x003D0F00` | yes | `nanosleep` | **yes**, 2/2 |
+| `c5` | `0x00000F00` | **no** | `nanosleep` | no, 2/2 |
+| `c3` | `0x00000F00` | **no** | PI wait | no, 2/2 |
+| `c2`, `c11` | `0x003D0F00` | yes | PI wait | no |
+
+`c5` is the decisive row: a child that does **nothing but sleep** still kills the renderer, purely because `CLONE_THREAD` is absent. Sleep cannot trap, so the fault is raised by **`clone` itself**, before the child runs.
+
+**Explanation, consistent with every row.** Chromium's renderer seccomp policy permits `clone` only for the thread-creation flag set (which includes `CLONE_THREAD`) and denies other combinations. A denied syscall raises `SIGSYS`, which per F112 (agy job129) is a **Core** signal: the kernel enters `do_coredump()` → `coredump_wait()` → `zap_threads()`, which `SIGKILL`s every task sharing the `mm_struct`. The parent shares that `mm`, so it dies too. That is why the failure looks like "the child's syscall killed the parent" for calls the child never reached.
+
+This supersedes my earlier readings: F109 blamed thread-group signal propagation (wrong flag), F110's matrix mixed real deaths with contaminated pre-flight state, and F113's "indefinite block is the killer" was an over-read. **`CLONE_THREAD` is mandatory** — that is a hard constraint for the exploit design, not a bug to work around.
+
+**Still genuinely unexplained:** `c2`/`c11` used `CLONE_THREAD` (permitted) and still died while the child entered `FUTEX_WAIT_REQUEUE_PI`. Note also that every single-threaded attempt at that call returns `-22 EINVAL` and **does not trap** (`ops2` with `uaddr2` self-owned, `ops3` with `uaddr2` unowned — both `-22`, both `post=200`). One candidate explanation: the wait requires the target PI futex to be **owned**, which neither `ops2` (owner = current, rejected) nor `ops3` (no owner at all) satisfied — so the real blocking path has still never been reached. The correct protocol (parent `LOCK_PI`s `uaddr2`, child waits, parent `CMP_REQUEUE_PI`s) has **not yet been run with the correct ABI**. That is the next probe.
+
+**Also observed:** a renderer crash leaves **no** record in `/data/chrome/minidumps/` (only `lockfile` and `metadata`), so post-mortem forensics must come from `localStorage` (F111) rather than crash dumps.
