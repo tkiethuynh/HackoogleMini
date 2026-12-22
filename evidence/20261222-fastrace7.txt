@@ -1,0 +1,28 @@
+    0.00s  armed (v7: 6s-down + eureka-dead discriminator, lean writer, cleanup on exit)  boot_uptime~?
+    0.09s  initial :8009 state confirmed  boot_uptime~?  up=True
+   30.96s  :8009 DOWN  boot_uptime~?  reboot in progress
+   32.12s  :8009 flap ignored  boot_uptime~?  down 1164ms (<6000ms)
+   34.17s  :8009 DOWN  boot_uptime~?  reboot in progress
+   62.58s  :8009 UP (TRUE BOOT)  boot_uptime~?  down 28.1s, eureka=None -> launching now
+   62.87s  LAUNCH err  boot_uptime~?  [Errno 104] Connection reset by peer
+   64.75s  LAUNCH#1  boot_uptime~?  resp=b'\x00\x00\x00{\x08\x00\x12\nreceiver-0\x1a\x08sender-0"#urn:x-cast:com.google.cast.receiver(\x002:{"reason":"NOT_FOUND","requestId":1,"type":"LAUNCH_'
+   66.61s  LAUNCH#2  boot_uptime~?  resp=b'\x00\x00\x00{\x08\x00\x12\nreceiver-0\x1a\x08sender-0"#urn:x-cast:com.google.cast.receiver(\x002:{"reason":"NOT_FOUND","requestId":1,"type":"LAUNCH_'
+   68.56s  LAUNCH#3  boot_uptime~?  resp=b'\x00\x00\x00{\x08\x00\x12\nreceiver-0\x1a\x08sender-0"#urn:x-cast:com.google.cast.receiver(\x002:{"reason":"NOT_FOUND","requestId":1,"type":"LAUNCH_'
+   70.20s  BOOT EPOCH established: boot began at wall 1797951092.74 (uptime 27.6)
+   70.68s  LAUNCH#4  boot_uptime~28.12  resp=b''
+   73.22s  LAUNCH#5  boot_uptime~30.65  resp=b''
+   75.56s  LAUNCH#6  boot_uptime~32.99  resp=b''
+   75.94s  :9222 200  boot_uptime~33.37  after 6 launch(es)
+   76.95s  WRITE ok  boot_uptime~34.38  ms=1011
+   78.54s  READBACK  boot_uptime~35.97  'log-dir = /data/chrome/x&cd data;cd chrome;id>root_id;cd ..;id>root_id;\ninterval = 1\ntest-binary = /bin/false\ntest-timeout = 5\n'
+   78.54s  CONFIG LANDED  boot_uptime~35.97  True
+   78.73s  RUN VALID  boot_uptime~36.16  eureka=36.158728 (silent/small = genuine early boot)
+   78.73s  CONNECTIVITY GATE  boot_uptime~36.16  cast_accept->cdp = 13.70s
+   85.83s  ORACLE /data/chrome  boot_uptime~43.26  parsed-our-config=False
+   91.70s  /0 /data/root_id  boot_uptime~49.13  '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+   96.54s  /1 /data/root_id  boot_uptime~53.97  '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+  101.40s  /2 /data/root_id  boot_uptime~58.83  '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+  106.16s  /3 /data/root_id  boot_uptime~63.59  '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+  110.94s  /4 /data/root_id  boot_uptime~68.37  '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+  115.73s  /5 /data/root_id  boot_uptime~73.16  '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+  120.50s  /6 /data/root_id  boot_uptime~77.93  '(failed) connect: <urlopen error [Errno 111] Connection refused>'

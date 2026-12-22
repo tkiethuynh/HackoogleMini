@@ -2859,3 +2859,59 @@ matches only `cpu_bench`/`mem_bench`/`ml_bench`, so `setprop ctl.restart watchdo
 (overwritten at boot, 0600 root) and not by restarting the service (no ctl entry), but by writing
 `/tmp/watchdog/watchdog.conf` during the ≥8 s boot window; watchdog prefers it over `/data`.
 On-device demonstration is the next step (task-3).
+
+### F140. **RETRACTION of F139's exploitability claim.** The `/tmp` precedence is real, but the boot window is not reachable from chrome — measured miss of ~23 s (2026-12-22, session 9)
+
+F139 concluded that `/tmp/watchdog/watchdog.conf` "survives" because watchdog prefers it over
+`/data`, and that a chrome-written config during the ≥8 s boot window would therefore be acted on
+by root. **The static finding is confirmed; the exploitability claim is retracted.** A chrome-side
+write cannot be delivered early enough, and there is no chrome-reachable way to restart watchdog
+after boot.
+
+Evidence: `evidence/20261222-bootrace-valid-run.txt` (+ `.log`) — the first **gated-valid** boot
+run (v7 watcher `/tmp/fastrace7.py`). Unit Peter `192.168.9.96`, build `3.78.540761`.
+
+**Measured boot-relative timeline (valid run).** Epoch reconstructed from the log itself (at
+t=70.20 s uptime was 27.6 s). The run was accepted as genuine early boot by a post-write gate:
+`RUN VALID`, eureka uptime **36.16 s** at write time.
+
+| boot_uptime | event |
+|---|---|
+| 20.0 s | `:8009` UP → true boot detected (28.1 s down, eureka silent) |
+| 22.1 / 24.0 / 26.0 s | LAUNCH #1–3 → `NOT_FOUND` (receiver not yet registered) |
+| 28.1 / 30.6 / 33.0 s | LAUNCH #4–6 → empty response |
+| **33.3 s** | **`:9222` → 200 (CDP usable)** |
+| 34.3 s | payload WRITE ok (1011 ms) |
+| 35.9 s | readback confirms the exact bytes landed |
+| **43.2 s** | **ORACLE `/data/chrome`: watchdog parsed our config = False** |
+
+**What watchdog actually does.** `init.rc` serialises `cast_receiver`(371) → `exec /bin/sleep
+8`(378) → `watchdog_setup.sh`(405) → `start watchdog`(406), and `exec` **blocks** init's action
+queue (agy job150, citing `init/builtins.cpp` `do_exec` → `Service::ExecStart` and
+`init/init.cpp`'s `ExecuteOneCommand` gate). So watchdog's single config `fopen` lands in the
+**boot + 8 s to ~15 s** band, and by the time CDP exists at boot+33.3 s the read is ~18–25 s past.
+
+**Why no restart exists.** `watchdog` has no `SIGHUP` handler, no re-exec, and no reload
+`FrameworkCommand` (agy job150, matching the F139/F101 disassembly: two `fopen` call sites in one
+function with one caller). `init`'s `ctl_perms` table (39 entries) has no `watchdog` entry, so
+`setprop ctl.restart watchdog` is denied for uid 1000. The `watchdog` service is `oneshot` +
+`disabled`.
+
+**Two earlier attempts are explained, not re-interpreted.** v1
+(`evidence/20261222-fastrace.txt`) saw CDP 200 at edge+3.03 s but the write returned
+`eval=null` — no `document.body` existed yet. v3 (`evidence/20261222-fastrace3.txt`) landed the
+config but had detected its "reboot edge" at uptime **49.3 s**, because **eureka HTTP only starts
+answering ~49 s into boot**; that is not an early boot. v6 (`evidence/20261222-fastrace6.txt`)
+false-positived on a 9.3 s `:8009` flap on a live device (no reboot happened). `:8009` flaps
+constantly while live — observed 178 ms, 227 ms, 259 ms, 264 ms, 474 ms, 1164 ms, 5075 ms — so
+port state alone is not a boot signal.
+
+**Method lessons recorded so they are not relearned.** Boot detection needs two independent
+signals (down ≥6 s **and** eureka silent-or-uptime ≤300 s), plus a post-write validity gate that
+discards any run whose uptime exceeds 300 s. And the connectivity gate itself costs
+**`cast_accept` → `cdp` = 13.70 s**, which is part of why we cannot arrive earlier.
+
+**Answer:** watchdog's `/tmp`-preferred config read is at ~boot+8–15 s; the earliest possible
+chrome-side write is ~boot+34 s. The window is missed by roughly **23 s**, on a measured timeline,
+with the config bytes verified on disk and the oracle reporting they were never parsed. F139's
+static half stands; its exploitability claim is withdrawn.

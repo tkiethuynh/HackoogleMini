@@ -1,0 +1,10 @@
+    0.00s  booting probe; deadline 1800s; target 192.168.9.96
+    0.80s  EVENT p8009_accept  uptime=269.404687
+    1.12s  EVENT device_http_up  uptime=269.722617
+  299.60s  EVENT cdp_200  uptime=271.934367
+  300.16s  --- summary (boot-relative, eureka uptime seconds) ---
+  300.16s    device_http_up   = 269.722617
+  300.16s    p8009_accept     = 269.404687
+  300.16s    cast_app_present = None
+  300.16s    cdp_200          = 271.934367
+  300.16s    CDP usable 2.2s after device HTTP came back

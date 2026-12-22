@@ -1,0 +1,21 @@
+    0.00s  armed (v2); deadline 3600s
+    0.23s  pre-arm uptime = 1458.218183
+  103.23s  REBOOT EDGE t=103.23s  uptime 1502.5 -> 49.3  (new-boot clock)
+  103.54s  :8009 ACCEPT edge+0.31s boot_uptime=49.571592
+  104.75s  LAUNCH#1 792ms resp=b'' edge+1.52s boot_uptime=50.773085
+  105.61s  :9222 200 edge+2.38s boot_uptime=51.636888 after 1 launch(es)
+  107.97s  WRITE try0 ms=2152 ok=0 last=['clicked len=100 state=loading url=https://cast.001060.xyz/receiver.html', None] edge+4.75s boot_uptime=54.001873
+  109.90s  READBACK edge+6.67s boot_uptime=55.933223 -> 'log-dir = /data/chrome/x&cd data;id>root_id;\ninterval = 1\ntest-binary = /bin/false\ntest-timeout = 5\n'
+  109.90s  CONFIG LANDED IN WINDOW: True
+  117.15s  ORACLE /data/chrome listing edge+13.93s boot_uptime=63.18631 -> watchdog-parsed-our-config=False
+  124.17s  /0 /data/root_id edge+20.94s boot_uptime=70.201274 -> '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+  130.17s  /1 /data/root_id edge+26.95s boot_uptime=76.207129 -> '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+  136.46s  /2 /data/root_id edge+33.24s boot_uptime=82.496089 -> '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+  142.43s  /3 /data/root_id edge+39.20s boot_uptime=88.462927 -> '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+  148.41s  /4 /data/root_id edge+45.18s boot_uptime=94.442445 -> '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+  154.51s  /5 /data/root_id edge+51.28s boot_uptime=100.5442 -> '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+  160.50s  /6 /data/root_id edge+57.27s boot_uptime=106.529202 -> '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+  166.46s  /7 /data/root_id edge+63.24s boot_uptime=112.498507 -> '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+  172.44s  /8 /data/root_id edge+69.21s boot_uptime=118.479305 -> '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+  178.42s  /9 /data/root_id edge+75.20s boot_uptime=124.451285 -> '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+  178.42s  done

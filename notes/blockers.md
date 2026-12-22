@@ -49,8 +49,9 @@ Recorded blockers encountered while verifying and advancing the project on this 
 ## 6. Root-Shell Track — Current State (2026-12-20, F52–F54)
 - **Endgame:** `/chrome/dumpstate` is setuid-root (`-rwsr-x--- root/opc`) and `opc` = gid 1000 = chrome's gid, so one exec as `chrome` yields uid 0. Missing: a chrome-level `execve` primitive.
 - **V8:** CVE-2021-30632 does not fire on Peter (F50 exhaustive timing sweep + F54 re-tests: `x[0]` stays SMI `7`); CVE-2021-38003 TheHole trigger (8 MB strings) hangs/OOMs the 32-bit 218 MB device; `--allow-natives-syntax` not set.
-- **Watchdog injection:** `log-dir` → unquoted `system()` is real, but `watchdog_setup.sh` overwrites `/data/watchdog/watchdog.conf` at boot from `/etc/watchdog.conf.in` and `/tmp` is tmpfs (cleared on reboot); needs `setprop ctl.restart watchdog` (a chrome exec) or boot-time config control.
-- **Chrome-writable dirs (verified):** `/data/chrome`, `/data/watchdog/log`, `/data/share/chrome`, `/data/wifi`, `/cache`, `/tmp`; NOT `/data/lhp` (root-owned).
+- **Watchdog injection — CLOSED (F140):** `log-dir` → unquoted `system()` is real, and `/tmp/watchdog/watchdog.conf` is preferred over the `/data` copy `watchdog_setup.sh` overwrites. But the boot window is unreachable: watchdog reads config at ~boot+8–15 s, earliest chrome write is boot+34 s (`evidence/20261222-bootrace-valid-run.txt`, oracle `parsed-our-config=False`). No restart path exists (no `SIGHUP`/re-exec/reload; `ctl_perms` has no `watchdog` entry).
+- **Chrome-writable dirs (verified):** `/data/chrome`, `/data/watchdog/log`, `/data/share/chrome`, `/data/wifi`, `/cache`, `/tmp`; NOT `/data/lhp` (root-owned) — measured 2026-12-22: three write attempts to `/data/lhp` and `/data/lhp/mount` produced no file while a control write to `/data/chrome` succeeded, which kills the `localhome.sh` `ln -s` pre-plant idea.
+- **`/data/wifi` stays untested (F137):** no tested restore path exists yet, so it is gated rather than probed.
 - **CDP:** `:9222` only lives while a Cast sender connection is open — run `work/keep_receiver.py` (now sends Cast heartbeat PING); relaunch if it drops.
 - **EMBA** default scan finished on msi-ubuntu (`~/emba-logs`, ~463 MB); container/image cleanup pending.
 
@@ -58,7 +59,7 @@ Recorded blockers encountered while verifying and advancing the project on this 
 - **Renderer RCE is solved:** CVE-2022-1134 gives arbitrary R/W + ARM shellcode execution in the renderer (verified `wasmFunc()` returns `0x1234` from injected shellcode).
 - **Remaining sandbox blocker:** renderer seccomp denies `open`/`openat`/`execve`/`socket`/`connect`/`symlinkat`/`linkat`/`mkdirat`/`unlinkat`/`renameat`/`chmod`/`access`/`readlink`/`prlimit64` with `EPERM`; `execveat` is allowed. Static binaries can be run via `execveat` from `/data/chrome`, but dynamic binaries (including setuid `/chrome/dumpstate`) fail because the dynamic linker needs `openat`.
 - **Renderer is in a PID namespace:** its `getpid()` is not visible in the browser's `/proc/`.
-- **Watchdog restart blocked:** `/tmp/watchdog/watchdog.conf` can be written (with `log-dir` injection), but the property-service socket is unreachable from the renderer (`socket`/`connect` denied), and setup API `reboot` validates `params` (only `now`, `ota foreground`, `ota foreground fake` accepted). `/tmp` is tmpfs and `/data/watchdog/watchdog.conf` is overwritten at boot.
+- **Watchdog route CLOSED (F140).** `/tmp/watchdog/watchdog.conf` can still be written with `log-dir` injection, but the race is measured dead: watchdog reads its config at ~boot+8–15 s while the earliest chrome write is boot+34 s (CDP 200 only at boot+33.3 s; `cast_receiver` registration plus a 13.70 s connectivity gate precede it). Payload bytes verified on disk, oracle `parsed-our-config=False`. No restart path: no `SIGHUP`/re-exec/reload command, `ctl_perms` has no `watchdog` entry, service is `oneshot disabled`. See `evidence/20261222-bootrace-valid-run.txt`. **Do not re-run.**
 - **Coredump path blocked:** `/data/coredump` cannot be created by chrome; renderer crashes produce Chromium minidumps, not `live_crash_reporter` minidumps (likely `RLIMIT_CORE=0`; `setrlimit` is fatal under seccomp).
 - **Useful lead:** receiver JS `cast.__platform__.channel` can send Cast V2 messages to `urn:x-cast:com.google.cast.system`; system namespace message types are enumerated in F55, but no property setter/reboot.
 - **Device state:** Peter up, CDP `:9222` restored after normal reboot, receiver active.
@@ -267,10 +268,9 @@ Binary triage over the whole rootfs (`bin/`, `sbin/`, `chrome/`), for `system`/`
 - `watchdog` (root) — **the only root `system()` in the image**, `0xa15e`, command
   `/chrome/dumpstate -z -w watchdog -o <log-dir>/<file>` where `log-dir` comes from
   `/tmp/watchdog/watchdog.conf` then `/data/watchdog/watchdog.conf`, value interpolated **unquoted**.
-  Already recorded (F55/F104) with its blocker: `watchdog_setup.sh` overwrites
-  `/data/watchdog/watchdog.conf` from `/etc/watchdog.conf.in` at boot and `/tmp` is tmpfs, so an
-  injected config is erased before watchdog starts. Flagging it as the single highest-value remaining
-  root-exec primitive, and the reason it is *not* an open lead until a way to survive that overwrite
-  (or to restart the service) is found.
+  **CLOSED by timing (F140):** the `/tmp` precedence is real, but watchdog reads its config at
+  ~boot+8–15 s and the earliest chrome-side write is boot+34 s — a measured ~23 s miss on a
+  gated-valid boot run, with the payload verified on disk and never parsed. No restart path exists.
+  Not an open lead.
 - `net_mgr`, `logwrapper`, `dhcpcd`, `ampservice` — exec present, no attacker-controlled component
   identified; not traced to instruction level this session. That is honest scope, not a claim.

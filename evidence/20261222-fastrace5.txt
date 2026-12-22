@@ -1,0 +1,13 @@
+    0.00s  armed (v5: continuous :8009 poll, lean writer, boot_epoch gated)  boot_uptime~?
+    0.11s  initial :8009 state confirmed  boot_uptime~?  up=True
+    0.95s  :8009 DOWN  boot_uptime~?  reboot in progress
+    2.27s  :8009 UP (TRUE BOOT)  boot_uptime~?  handoff after 1323ms down
+    2.37s  BOOT EPOCH established: boot began at wall 1797949235.88 (uptime 1060.5)
+    3.02s  LAUNCH#1  boot_uptime~1061.19  resp=b'\x00\x00\x03z\x08\x00\x12\nreceiver-0\x1a\x08sender-0"#urn:x-cast:com.google.cast.receiver(\x002\xb8\x06{"requestId":1,"status":{"applications":[{"appId":'
+    4.01s  LAUNCH#2  boot_uptime~1062.18  resp=b'\x00\x00\x03z\x08\x00\x12\nreceiver-0\x1a\x08sender-0"#urn:x-cast:com.google.cast.receiver(\x002\xb8\x06{"requestId":1,"status":{"applications":[{"appId":'
+    7.21s  LAUNCH#3  boot_uptime~1065.38  resp=b''
+    7.70s  :9222 200  boot_uptime~1065.87  after 3 launch(es)
+    8.27s  WRITE ok  boot_uptime~1066.44  ms=569
+    9.20s  READBACK  boot_uptime~1067.36  'log-dir = /data/chrome/x&cd data;cd chrome;id>root_id;cd ..;id>root_id;\ninterval = 1\ntest-binary = /bin/false\ntest-timeout = 5\n'
+    9.20s  CONFIG LANDED  boot_uptime~1067.36  True
+    9.20s  CONNECTIVITY GATE  boot_uptime~1067.36  cast_accept->cdp = 5.44s

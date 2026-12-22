@@ -1,0 +1,25 @@
+    0.00s  armed (v6: flap-resistant boot detect, lean writer, auto-cleanup)  boot_uptime~?
+    0.42s  initial :8009 state confirmed  boot_uptime~?  up=True
+    8.84s  :8009 DOWN  boot_uptime~?  reboot in progress
+   13.91s  :8009 flap ignored  boot_uptime~?  down 5075ms (<8000ms)
+   14.73s  :8009 DOWN  boot_uptime~?  reboot in progress
+   14.99s  :8009 flap ignored  boot_uptime~?  down 259ms (<8000ms)
+   15.29s  :8009 DOWN  boot_uptime~?  reboot in progress
+   15.52s  :8009 flap ignored  boot_uptime~?  down 227ms (<8000ms)
+   17.58s  :8009 DOWN  boot_uptime~?  reboot in progress
+   18.05s  :8009 flap ignored  boot_uptime~?  down 474ms (<8000ms)
+   31.52s  :8009 DOWN  boot_uptime~?  reboot in progress
+   40.83s  :8009 UP (TRUE BOOT)  boot_uptime~?  down 9.3s -> boot, launching now
+   40.88s  BOOT EPOCH established: boot began at wall 1797949235.87 (uptime 1274.5)
+   41.02s  :9222 200  boot_uptime~1274.60  after 0 launch(es)
+   41.60s  WRITE ok  boot_uptime~1275.18  ms=581
+   42.51s  READBACK  boot_uptime~1276.09  'log-dir = /data/chrome/x&cd data;cd chrome;id>root_id;cd ..;id>root_id;\ninterval = 1\ntest-binary = /bin/false\ntest-timeout = 5\n'
+   42.51s  CONFIG LANDED  boot_uptime~1276.09  True
+   42.51s  CONNECTIVITY GATE  boot_uptime~1276.10  cast_accept->cdp = 0.18s
+   49.53s  ORACLE /data/chrome  boot_uptime~1283.12  parsed-our-config=False
+   55.53s  /0 /data/root_id  boot_uptime~1289.12  '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+   60.31s  /1 /data/root_id  boot_uptime~1293.89  '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+   65.06s  /2 /data/root_id  boot_uptime~1298.65  '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+   69.84s  /3 /data/root_id  boot_uptime~1303.42  '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+   74.63s  /4 /data/root_id  boot_uptime~1308.21  '(failed) connect: <urlopen error [Errno 111] Connection refused>'
+   79.55s  /5 /data/root_id  boot_uptime~1313.14  '(failed) connect: <urlopen error [Errno 111] Connection refused>'

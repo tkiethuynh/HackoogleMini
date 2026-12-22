@@ -116,20 +116,25 @@ Session 9 (see F133–F135, `notes/blockers.md` §17) traced the sysmond lead to
 - every `popen`/`execvp` sink in sysmond takes only literals or `property_get` values, so no
   chrome-writable **file content** reaches a root command (F134).
 
-**Next step, in order — the one highest-value primitive:**
+**The watchdog route is CLOSED (F140) — retraction of F139's exploitability claim.**
+The static half of F139 stands: `watchdog` prefers `/tmp/watchdog/watchdog.conf` over the `/data`
+copy that `watchdog_setup.sh` overwrites at boot. But the window is unreachable. Measured on a
+gated-valid boot (`evidence/20261222-bootrace-valid-run.txt`): watchdog reads its config at
+roughly **boot+8–15 s**, while the earliest chrome-side write is **boot+34 s** — `cast_receiver`
+must register, the connectivity gate (13.70 s) must fire, and CDP only answers at boot+33.3 s.
+The payload bytes were verified on disk and the oracle reported them never parsed. No restart path
+exists either: no `SIGHUP`, no re-exec, no reload command, and `ctl_perms` has no `watchdog` entry.
+**Do not re-run the boot race.**
 
-`/bin/watchdog` is the only root `system()` in the image (`0xa15e`): unquoted `log-dir`
-interpolation from `/tmp/watchdog/watchdog.conf` then `/data/watchdog/watchdog.conf`. Everything
-needed is already known except survival: `watchdog_setup.sh` overwrites the `/data` config from
-`/etc/watchdog.conf.in` at boot and `/tmp` is tmpfs. So:
-
-1. read `watchdog_setup.sh` and `init.rc`'s `watchdog` service block and establish **whether the
-   overwrite can be raced, pre-empted (a read-only or root-owned path, a symlink, a directory in
-   place of the file), or avoided by a config path that survives**;
-2. if a durable config write is reachable from `chrome`, the payload is
-   `/chrome/dumpstate -z -w watchdog -o <log-dir>/dumpstate.log` with `log-dir` carrying shell
-   metacharacters — a root shell without touching the kernel, the futex code, or `/data/wifi`;
-3. bracket any on-device attempt with the download channel (F129) and `cdp:200` pre-checks.
+**Next step, in order:** the only route with a verified primitive and an *unexplained* blocker is
+the kernel one. F132 closed GhostLock on the observation that any futex requeue plus a live
+`CLONE_THREAD` child kills the renderer in ~2–3 s — but **what kills it was never identified**
+(F127 calls it "a capability finding to characterise"). Characterise that death first: which task
+dies, via which signal, and does the cloned child survive? If it is a probe artefact rather than a
+containment effect, the requeue handshake is executable and the defect is reachable again.
+Directions that were tried and are closed: `/data/lhp` is **not** chrome-writable (measured), so the
+`localhome.sh` `ln -s` pre-plant fails; Spoofoogle contains no root path (no OTA/flash, no CDP, no
+modified baseconfig — it passes captured bodies through verbatim).
 
 F135 is closed (F136): `init`'s `property_perms` table grants uid 1000 only `chrome.*`-style
 prefixes, so `wifi.interface` and `ro.minidumps.*` are not settable by chrome. sysmond is closed on
@@ -139,8 +144,9 @@ both halves (no writable file content, no writable property).
 
 Verified immediately before writing this:
 
-- uptime 34167, `setup_state` 60, `wpa_configured` true, build `3.78.540761`
+- uptime 3786, `setup_state` 60, `wpa_configured` true, build `3.78.540761`
 - CDP `:9222` → 200
+- `/tmp/watchdog/watchdog.conf` restored to the **inert** config (no armed payload staged)
 - `/data/root_id` **absent**; no root artefact anywhere
 - `core_pattern` never written
 - no loops running; mido routing reverted (0 nft refs to `.96`, no `arp_spoof`)

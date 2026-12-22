@@ -1,0 +1,15 @@
+    0.00s  armed; deadline 3600s
+    0.22s  pre-arm uptime = 600.251257
+   52.97s  REBOOT EDGE at t=52.97s  uptime 616.7 -> 27.4
+   53.65s  :8009 ACCEPT at t=53.65s (edge+0.68s)
+   54.53s  LAUNCH #1 took 770ms resp=b''
+   56.01s  :9222 200 at t=56.01s (edge+3.03s, after 1 launches)
+   58.15s  WRITE took 2145ms  Page.enable ; setDownloadBehavior ; eval=null
+   58.15s  config written at t=58.15s (edge+5.18s)
+   63.11s  read /data/root_id at edge+10.1s -> 'booting'
+   64.06s  read /data/chrome/root_id at edge+11.1s -> 'booting'
+   69.08s  read /data/root_id at edge+16.1s -> 'booting'
+   70.17s  read /data/chrome/root_id at edge+17.2s -> 'booting'
+   78.12s  read /data/root_id at edge+25.1s -> 'booting'
+   79.07s  read /data/chrome/root_id at edge+26.1s -> 'booting'
+   79.07s  done; timeline written
