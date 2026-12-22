@@ -3195,3 +3195,30 @@ All runs: fixed harness (`batch2.sh`, `1+1==2` gate), evidence `evidence/2026122
 **Caveat (kept explicit).** Whether `b5`'s death is (a) a harness/thread-teardown artifact of the renderer, or (b) the kernel genuinely faulting on a PI-state inconsistency, is **not** distinguished here. Either way the practical consequence is identical: we cannot hold the trigger's precondition long enough to run the requeue. If it is (b), it may itself be the `remove_waiter` bug firing on thread teardown — but with no control over timing or the reclaimed object, it is not a usable primitive.
 
 **This supersedes the F144 claim** (already retracted in F146) and is consistent with F117's original conclusion, but now for a *measured, bisected* reason rather than a broken-harness one: the blocker is the child-owns-lock + sibling-blocks shape, which the trigger mandates.
+
+### F155. **The fatality is exactly one variable:** a thread blocked in `FUTEX_LOCK_PI` on a PI mutex **owned by a sibling thread of the same process**. Everything else (child owning a PI lock, a child in a plain futex wait, main owning a lock) is safe. This is the GhostLock trigger's indispendable precondition. (2026-12-23)
+
+Fixed harness, `1+1==2` gate. Evidence: `evidence/20261223-F155-b10-b11-child-owner-isolation.txt`.
+
+| probe | shape | result |
+|---|---|---|
+| **`b10`** | **one child** takes `LOCK_PI(chain)` (uncontended, success), parks; main returns | **survive, `out` 3/3** |
+| **`b11`** | same child owns `chain`; **a second child blocks in `LOCK_PI(chain)`**; main returns | **DIE 3/3** (1.3 / 4.3 / 1.3 s) |
+
+`b10` vs `b11` differ in exactly one thing: whether a sibling is blocked in `LOCK_PI` on the child-owned mutex. `b10` is safe; `b11` dies. Combined with the earlier rows:
+
+- `b3` main owns lock, child blocks → **safe** (owner is the eval/main thread, not a sibling)
+- `b10` child owns lock, nobody blocks → **safe**
+- **`b11` child owns lock, sibling blocks → fatal**
+- `b4`/`b1`/`b2` children in non-PI or uncontended futex → safe
+
+So the pattern is not "PI anywhere" (b10), not "contention anywhere" (b3), and not "clone count" (r6, b4). It is precisely **PI mutex ownership held by a spawned thread with a second spawned thread blocked acquiring it** — i.e. an *inter-thread, intra-process PI inversion*. That is the state `rt_mutex_start_proxy_lock` needs in order to walk a cycle.
+
+**Direct consequence for GhostLock.** The canonical trigger's setup step is: W (spawned) `LOCK_PI(chain)` → O (spawned) `LOCK_PI(chain)` blocks. That *is* `b11`, the fatal shape. `g8` proved the setup alone (no `CMP_REQUEUE_PI`) already dies. So on this renderer **the trigger cannot be brought to the requeue call** — it dies during setup, reproducibly, at ~1–4 s.
+
+**New, and worth stating as an open physical question:** this is now the *second* independent hint that the process dies exactly when an inter-thread PI inversion is established. Two readings remain possible and are **not** separated by current evidence:
+ (a) it is a renderer/thread-teardown artefact (e.g. the crashed evaluate path tearing down threads that are in PI state), or
+ (b) it is the vulnerable kernel path itself faulting on the PI state during teardown of the blocked `LOCK_PI` — which would mean the bug *is* reached on every `b11`, but without any control over the reclaimed waiter object.
+Distinguishing (a) from (b) would need a kernel-side trace (e.g. console-ramoops, which we cannot read without root). Practical conclusion is unchanged: not a usable primitive, because the death is uncontrolled and offers no write.
+
+**Retraction scope:** this refines F149 and fully supersedes F144. F117's "blocked" verdict is reinstated, now on a one-variable bisection.

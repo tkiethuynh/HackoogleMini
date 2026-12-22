@@ -1,0 +1,8 @@
+=== b10 ===
+[b10-1] first_bad=never last_good=1.01s out="base=0xb2ccc000 c=-1295204352 10=3262 14=0 18=153 1c=0 20=0 24=0 28=0 2c=0 30=0 34=0"
+[b10-2] first_bad=never last_good=1.01s out="base=0xb2ccc000 c=-1295204352 10=3276 14=0 18=153 1c=0 20=0 24=0 28=0 2c=0 30=0 34=0"
+[b10-3] first_bad=never last_good=1.01s out="base=0xb2ccc000 c=-1295204352 10=3290 14=0 18=153 1c=0 20=0 24=0 28=0 2c=0 30=0 34=0"
+=== b11 ===
+[b11-1] first_bad=1.3574411869049072 last_good=1.03s out=<empty>
+[b11-2] first_bad=4.252917528152466 last_good=2.01s out=<empty>
+[b11-3] first_bad=1.3349316120147705 last_good=1.00s out=<empty>
