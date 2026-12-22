@@ -1451,3 +1451,20 @@ dumpstate -w crash-request -z -o /tmp/minidump-<basename(readlink /proc/<pid>/ex
 - **F57's injection mechanism is confirmed**, and F71's retraction (F77) is what makes it work: LCR *does* `readlink("/proc/<pid>/exe")` (`0x1adea`–`0x1ae1c`), so the 30-char exe basename really does land in a shell command unescaped. A slash-free, shell-metachar basename therefore executes on the `dumpstate` line — as `/data/chrome/;cd data;cd chrome;sh r #` (724 B ELF, staged).
 - This closes the "is the primitive real?" question. What remains is purely reaching that code on-device with **P == G** and a live `/proc/<pid>`, i.e. the F72 blocker.
 - Bookkeeping footnote: the stub numbering in F65 vs agy differs by one slot (`0x6a880` vs `0x6a890` for `popen`); the `rel.plt`-index mapping gives `creat64@popen` adjacent at `0x7e6f0/0x7e6f4`, so `0x6a880`=`popen` is the consistent reading. This does not affect any conclusion above.
+
+### F79. Correction: `setrlimit`/`prlimit64` are **EPERM, not fatal** — the renderer survives them (2026-12-22)
+
+Earlier notes (F55, and the blockers list) claimed "`setrlimit`, `getrlimit`, and `ptrace` probes caused renderer death/restart (fatal under the seccomp filter)". **That is wrong.** Measured directly with WASM shellcode in the live renderer:
+
+| probe | syscall | return | renderer after |
+|---|---|---|---|
+| `setrlimit(RLIMIT_CORE, {~0,~0})` | 164 | **-1** (EPERM) | **alive** (CDP 200) |
+| `prlimit64(0, RLIMIT_CORE, NULL, &old)` | 369 | **-1** (EPERM) | **alive** (CDP 200) |
+| `kill(65535, 0)` | 37 | -1 (ESRCH, expected) | **dead** (CDP 000) — `kill` is *not* blocked, but the renderer did not survive this probe |
+
+So `setrlimit`/`prlimit64` are denied with EPERM rather than being SIGSYS-fatal. The practical consequence is that **the renderer cannot raise `RLIMIT_CORE`** (EPERM implies the hard limit is 0 or we lack privilege), which matters because:
+
+- agy job114 (`notes/agy-job114-core-pipe.md`) identifies `RLIMIT_CORE == 0` in the crashing process as the top-ranked explanation for "helper started + counter incremented + 0-byte core" — *if* the vendor kernel honours the limit for pipe patterns, contrary to mainline 3.8 where `do_coredump()` sets `cprm.limit = RLIM_INFINITY`.
+- Since the limit cannot be raised from inside the renderer (EPERM) and rlimits are inherited across `execve`, **an execveat'd payload cannot escape it either**.
+
+Open question this creates: whether the device kernel is mainline-like here (limit ignored for pipes ⇒ some *other* cause for the empty core) or vendor-modified (limit honoured ⇒ the coredump channel is structurally dead for any process we can crash).
