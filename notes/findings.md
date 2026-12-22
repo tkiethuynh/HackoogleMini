@@ -2486,3 +2486,28 @@ So a *non-PI* requeue with a live cloned thread is just as fatal as the PI one. 
 **Consequence for `reach-defect`.** The contract requires a two-thread probe where `FUTEX_CMP_REQUEUE_PI` returns the deadlock-detected failure. Reachability now requires the requeue to run *at all* with a live second task, and every such probe observed dies. I have no evidence that the handshake is executable in this renderer, and two candidate explanations remain indistinguishable with the current instrument: (a) a genuine filtering/confinement effect, or (b) my probes are still malformed in a way I have not found (e.g. the waiter must be genuinely parked on `uaddr1` for the requeue to be well-formed, which none of `c20`/`c23`/`c25`/`c26` arranged — their children parked in `nanosleep`, never in `FUTEX_WAIT` on `uaddr1`).
 
 **(b) is testable and is the next probe:** make the child actually block in `FUTEX_WAIT` (op 0, the plain non-PI wait) on `uaddr1`, so a real waiter exists in the hash bucket, *then* have the parent requeue. `c1`-style children have never been parked in a futex; every requeue so far ran against an empty bucket.
+
+### F128. A genuine waiter parked in the bucket does **not** change the outcome — F127's "(b) malformed probe" hypothesis is refuted (2026-12-23)
+
+`c27` is the probe every earlier requeue test should have been. Child blocks in a real `FUTEX_WAIT` (op 0) on `uaddr1`, so an actual waiter is linked into the hash bucket; parent waits 300 ms, then issues `FUTEX_CMP_REQUEUE` (op 4) with `nr_wake=1` and a valid `uaddr2`. Result: **died at 3.17 s**.
+
+That closes the last alternative explanation I had. The requeue fatality does not depend on:
+
+| variable | variants tested | all fatal |
+|---|---|---|
+| PI vs non-PI requeue | op 13, op 141, op 4 | yes |
+| waiter present in bucket | absent (`c20`/`c25`/`c26`), **present (`c27`)** | yes |
+| `nr_wake` | 1 and 0 (`c23`) | yes |
+| `LOCK_PI` held first | yes (`c19`) / no (`c20`) | yes |
+| parent sleeps after the call | 0 s, 2 s (`c21`), 10 s (`c22`) | yes |
+
+And the two controls hold: child alone survives 136 s (`c24`), requeue alone with identical args survives 108 s (`ops5`).
+
+**Conclusion (evidence-bounded).** On this device, *any* futex requeue operation performed by a process that also holds a live `CLONE_THREAD` child terminates the renderer in ~2–3 s. The `remove_waiter` defect is reachable only through such a requeue, so **the defect cannot be triggered from this renderer by any variant I have been able to construct.**
+
+Three independent blockers now stand between the renderer RCE and the kernel route:
+1. **Trigger** (this entry, F124, F127): requeue + live thread is unconditionally fatal.
+2. **Spray** (F123): `sys_ipc`/`SHMGET` is filtered, so no SysV shm vehicle; `msgget`/`add_key`/sockets were already fatal/EPERM.
+3. **Observation**: the death removes the evidence with it (`localStorage` does not persist same-turn writes, F122), so even a successful trigger would be unobservable from inside the renderer.
+
+**What I will not do:** present any of this as partial progress toward root. No uid-0 command channel exists, nothing has written to a kernel address, and `core_pattern` has never been touched. Device verified healthy throughout (uptime climbing continuously across all probes, `setup_state` 60, `wpa_configured` true).
