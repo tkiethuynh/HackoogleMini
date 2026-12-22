@@ -1399,3 +1399,26 @@ I swept `NT_PRSTATUS` descriptor sizes 180–376 bytes against a live pid: **eve
 Practical consequence for the root track: any plan that assumes "LCR will happily process whatever core we hand it" is void. The only route through LCR is a real crash of a real process whose PID still resolves — i.e. exactly the `/proc` race already recorded in F72.
 
 Scripts: `/tmp/f3.core`, `/tmp/match.core`, `/tmp/m.core`, driver inline; oracle rootfs `/tmp/lcrroot` (see F69).
+
+### F77. **RETRACTION of F71.** LCR *does* read `readlink("/proc/<pid>/exe")`; agy job112 mapped its exact gate order (2026-12-22)
+
+**F71 was wrong and is withdrawn.** F71 claimed the minidump basename does not come from `readlink(/proc/<pid>/exe)` because the binary has no `/proc/%d/exe` string. That reasoning was faulty: LCR builds the path from **separate literals**. Fixed extractor (ldr+add with 32-bit wrap masked) resolves:
+
+```
+01adec -> '/proc'        ; 0x1adea–0x1adf2  r1 = "/proc"
+01ae0e -> 'exe'          ; 0x1ae0e–0x1ae1c  append("exe", len=3)
+```
+
+So the sequence at `0x1adea` is `"/proc" + <pid> + "/" + "exe"` → `readlink("/proc/<pid>/exe")`, then basename truncated to 30 chars (`0x1aeaa`, `bl 0x1bac0`). agy job112 (`notes/agy-job112-lcr-gates.md`) reached the same conclusion independently and is correct.
+
+**agy's gate order (addresses, verified against my extractor):**
+1. `0x1aa50` build `<home-dir>/.eureka.conf`, read it; lookup `opt-in` → `stats`. `stats == false` ⇒ **early return 0** before any work (unless `ro.retail.demo.build == true`). Missing file / invalid JSON / missing keys ⇒ proceeds.
+2. `0x1ad5a` `/proc/<pid>/stat` — failure logs, **continues** with 0.
+3. `0x1adea` `readlink /proc/<pid>/exe` — failure clears the name, **continues**.
+4. `0x1aeae` assemble `minidump-<exe_basename>-pid-<pid>-started-<t>-crashed-<t>.dmp` (fragments `0x16a08`, `0x16a12`, `0x16a18`, `0x16a22`, `.dmp`).
+5. `0x1afea` rate limit (agy: `23`) ⇒ the "too many crash dumps" path.
+6. **`0x1b046` → `0x1edc0` → `0x1f3fe` reads the ELF core from fd 0.** Empty stdin fails here.
+7. *after* stdin: `/proc/<pid>/mem` (`0x1f302`), then `/proc/<pid>/status` (`0x1fe6c`→`0x608b4`) and `/proc/<pid>/maps` (`0x608c0`) — and **failure of status or maps causes an early return 0** (`0x1fed2: cmp r0,#0; beq.n 0x1feb6`). Then `/proc/<pid>/auxv` (failure ⇒ continues), then `/proc/<pid>/stat` again for minidump metadata.
+8. `0x1b24e` / `0x1b3b0`: the `dumpstate` helper invocation (`failed to execute dumpstate` at `0x20bf2`; `dumpstate` at `0x20c32`).
+
+**What this implies for the on-device failure:** during a real `do_coredump()` the crashing task is still alive, so `/proc/<pid>/{stat,exe,mem,status,maps}` should all resolve when P == G — meaning the `/proc`-race theory in F72 is probably **not** the blocker either. The remaining candidate is **step 6: an empty core on fd 0**. That is now the single hypothesis worth testing, and it can be tested locally by feeding LCR a *real* ARM core instead of a hand-built one.
