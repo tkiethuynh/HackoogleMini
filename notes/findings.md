@@ -2205,3 +2205,26 @@ Every probe now run with the clean harness (pre-flight `cdp:200` enforced), resu
 **Mechanism, stated as a hypothesis and not yet proven:** `FUTEX_LOCK_PI` creates a `futex_pi_state` and makes the task the `rt_mutex` owner of that futex word; the child created by `clone(CLONE_THREAD)` then interacts with that state in a way the renderer's environment does not survive (candidate causes: PI chain traversal touching the child's task struct, or a trap in a path only reached with both present). What is established is the **correlation**, which is what constrains the design: a PI handshake cannot coexist with thread creation in this process as currently structured.
 
 **Consequence for `reach-defect`.** The handshake needs two tasks — one owning `uaddr2`, one waiting on it — plus a requeuer. That is inherently >1 task in the same address space. If PI-then-clone always dies, the defect cannot be reached from this renderer, and the GhostLock route fails for an *environmental* reason rather than a cryptographic one. **The next two probes decide it:** (a) clone **first**, then `LOCK_PI` (order swap — if this survives, the constraint is only ordering and the handshake is still reachable), and (b) `LOCK_PI` in the parent with the child created **before** the lock, then the child performs `WAIT_REQUEUE_PI`.
+
+### F116. Clone policy resolved, and the PI-use + thread-create incompatibility is confirmed **order-independent** (2026-12-23)
+
+| probe | clone flags | permitted? | PI futex used? | survives |
+|---|---|---|---|---|
+| `f1` | `SIGCHLD` (17) — fork-like, no `CLONE_VM` | **no — returns `-1`** | no | **yes** |
+| `c1`, `c13` | `0x003D0F00` (`CLONE_THREAD` present) | yes | no | yes |
+| `c3`, `c5` | `0x00000F00` (no `CLONE_THREAD`) | **no** (child never ran, yet process died) | no | no |
+| `c2`, `c11`, `h1`, `h2` | `0x003D0F00` | yes | **yes** | no |
+| `c12` | `0x003D0F00` | yes | **yes** (`LOCK_PI` held) | no |
+| `e1` | `0x003D0F00` | yes | **yes** (`LOCK` then `UNLOCK` — released) | no |
+| `o1` | `0x003D0F00` | yes | **yes**, but issued **after** `clone` | **no** |
+
+**Clone policy, now fully characterised from behaviour:**
+- `CLONE_THREAD` in the flag set → allowed, child runs (proven by `c1`/`c13`: child's own clone-return `0` and marker observed).
+- Without `CLONE_THREAD` (`0x00000F00`) → denied. The child never runs (`+0x14` marker never written) and the process dies, consistent with F112: a denied syscall raises `SIGSYS`, a **Core** signal, so `do_coredump()`→`zap_threads()` `SIGKILL`s every task sharing the `mm` — the parent included. Denial and the parent's death are the same event.
+- `SIGCHLD` fork-like clone → denied cleanly (`-1`, process survives) because no `mm` is shared, so nothing gets zapped.
+
+**The PI finding is the significant one.** `o1` reorders the operations — `clone` **first**, then `LOCK_PI`+`UNLOCK_PI` — and still dies. Together with `e1` (lock released before cloning, still dies) this rules out both orderings and both "held vs released" states. The correlation is simply: **any use of `FUTEX_LOCK_PI`/`UNLOCK_PI` and any `CLONE_THREAD` child in the same process cannot coexist.**
+
+**Why this blocks the GhostLock route in this renderer.** The defect lives in the requeue-PI path, which by construction needs (a) a task owning the PI futex, (b) a second task waiting on it via `FUTEX_WAIT_REQUEUE_PI`, and (c) a requeuer calling `FUTEX_CMP_REQUEUE_PI`. (b) requires a second task in the same address space, and the only permitted way to create one is `CLONE_THREAD` — which is exactly the operation that is incompatible with (a). Fork-like clone is denied, and would not share the futex word anyway.
+
+**Honest status:** the `reach-defect` task cannot proceed by the current design. The remaining unexplored angle is whether the incompatibility is caused by the *specific* interaction of PI state with a new thread's task struct (in which case a different trigger ordering — e.g. creating all threads first, then letting a *child* own the futex and another child wait, keeping `current` PI-free — might avoid it), rather than by PI use anywhere in the process. That is the next probe: `h3`, where only the **child** touches the PI futex.
