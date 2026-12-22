@@ -173,3 +173,19 @@ No fake `rt_mutex_waiter` primitive. The stale value the bug leaves is `current 
 - Do not re-run PID alignment loops (F82).
 - Do not treat "seccomp returned EPERM" and "renderer died" as the same result — three earlier notes conflated them (F86).
 - Do not trust `list_dir2.mjs`/`list_sizes.mjs`; use `raw.mjs`, which verifies `location.href` (F73).
+
+## 15. GhostLock exploitation constraint detail (2026-12-23, F99 correction)
+
+After correcting F91 (F99: `remove_waiter` stores **NULL** into `current->pi_blocked_on`, it does not store `&pi_lock`), the exploitation shape is the textbook one and its prerequisites are the problem:
+
+1. Trigger the rolled-back proxy requeue so `current->pi_blocked_on` is NULLed while the proxy waiter is still linked in the lock's `pi_waiters` plist.
+2. The orphaned `rt_mutex_waiter` then has to be **freed and reclaimed** with attacker-controlled content, so that the later PI walk dereferences `waiter->task` out of data we control.
+3. That reclaim is a **slab UAF with content control**, and the vehicles needed for it are unavailable on this renderer:
+   - `msgget`/`msgsnd` → **SIGSYS-fatal** (F92) — removes `msg_msg`, the usual workhorse
+   - `add_key`/`keyctl` → **SIGSYS-fatal** (measured this session)
+   - `socket`/`socketpair`/`socketcall` → EPERM / fatal (F97/F98) — removes socket buffers
+   - `open`/`openat` → EPERM (F83) — removes pipe/file-backed objects
+   - Available: `shmget`/`shmat` (F93) — but SysV shm gives slab objects without attacker-controlled *content*, and no known kernel virtual address
+4. So even with the bug confirmed present and the trigger syscalls permitted, **there is no content-controlled reclaim primitive** in this renderer's syscall set.
+
+That is the precise reason the kernel route was not completed. It is a capability gap, not an oversight, and closing it would need either a content-controlled slab spray that works without msg/key/socket, or a second bug providing a leak/arbitrary-write.
