@@ -2112,3 +2112,29 @@ Device verified healthy after the series: uptime increasing, `setup_state` 60, `
 **Caveat kept explicit:** `localStorage` writes are made by the renderer's own JS, so shellcode cannot call it directly. Instrumentation therefore has to bracket the shellcode: JS writes a "starting probe X" marker, runs the shellcode, and on relaunch JS writes/reads a post-mortem marker. Whatever the shellcode itself learns must still be placed in the scratch page (readable only on survival), or written through a syscall — so the practical pattern is: **one question per probe**, with JS recording before/after, and the shellcode recording into the scratch page for the surviving cases.
 
 Device verified healthy after the kill/relaunch cycle: `setup_state` 60, `wpa_configured` true.
+
+### F112. **Decisive mechanism**: `SIGSYS` is a *Core* signal, so any seccomp trap in a child kills every task sharing the mm — and F110's matrix was contaminated (2026-12-23)
+
+Worker `agy --model gemini-4-neon --effort high`, job129 (thread semantics, 32-bit ARM 3.8). The key finding:
+
+> `SIGSYS` defaults to **Core** (`sig_kernel_coredump()`). `get_signal_to_deliver()` therefore enters `do_coredump()` → `coredump_wait()` → `zap_threads()`. When `atomic_read(&mm->mm_users) != nr + 1`, `zap_threads()` walks all processes sharing `current->mm` and calls `zap_process()` (SIGKILL) on them.
+
+**This explains every death in F110 at once, and it is not about `CLONE_THREAD` at all.** `CLONE_VM` is what makes a child fatal to its parent, because a Core-dumping signal zaps all `mm` users. `CLONE_THREAD` is irrelevant to this path. My F109/F110 hypothesis ("thread-group signal propagation") was **wrong for the right reason**: it identified the coupling but named the wrong flag.
+
+Also from job129, relevant to the design:
+- Omitting `CLONE_THREAD` while keeping `CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND` gives the child its **own thread group and own `signal_struct`** but the **same `mm_struct`** (`copy_mm()` just bumps `mm_users`).
+- A child that is not a `CLONE_THREAD` child returning from its entry point runs `exit_group` on glibc <2.26 — harmless for the parent's group, but still not what we want.
+- `exit_mm()`/`mmput()`: the address space is only torn down when the **last** `mm_users` drops to zero. A surviving task keeps VMAs and pages alive.
+
+**CONTAMINATION FOUND IN F110.** Re-running `c1` twice with the clean harness (pre-flight `cdp:200` enforced, then run) gives:
+
+```
+[c1_r1] pre=200 post=200 out="base=0xb2dc9000 c=3000799232 10=0 14=1"
+[c1_r2] pre=200 post=200 out="base=0xb2d1c000 c=3000090624 10=0 14=1"
+```
+
+Both survive, deterministically. Note `+0x10 = 0`: that is the **child's own `clone` return**, and `+0x14 = 1` is the child's marker — so **the child provably ran**, and it is parked in `nanosleep` at the moment of readback. F108 recorded `+0x14 = 20` and flagged it as ambiguous; the question is now answered: the child runs.
+
+Several F110 entries were taken while `cdp` was already `000` from a previous attempt, so rows `c3`/`c5`/`c7` cannot be trusted as stated. `runprobe.sh` now enforces a `200` pre-flight, and every future probe is bracketed with `localStorage` markers (F111) so the same mistake cannot recur.
+
+**Immediate consequence — the real question is now narrow and testable:** which futex operation *traps*. If `FUTEX_*_REQUEUE_PI` (ops 10/13) returns an errno, it is permitted and the handshake can proceed. If it traps, the Core dump zaps the whole renderer — and that, not thread creation, is the actual blocker. Single-operand probes can answer this without any child at all.
