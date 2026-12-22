@@ -3310,3 +3310,18 @@ Evidence: `evidence/20261223-F166-net-mgr-sink-audit.txt` (full static trace of 
 **No metacharacter survives the only argument-bearing shell sink.** `nat start` rejects any byte outside `[A-Za-z0-9]` (iface) or `[0-9a-fA-F:.]` (client_ip), so `;`, `|`, `` ` ``, `$`, spaces, newlines are all blocked before `system()`. The ping `popen` (`0xfe68`) is fed only literal targets (`8.8.8.8`, `www.google.com`, parsed gateway) and a system-state interface — not a command argument. And no shipped caller (`cast_shell`, `libcast_wifi`, `libcast_hotspot`) even sends `nat` or a target.
 
 **Conclusion.** Even granted chrome's access to the socket, there is no injection. Combined with F164 (`/data/wifi` config has no exec/dlopen sink), the entire "chrome-writable / chrome-reachable root-daemon input" family is now closed **at the source level**: `watchdog` (F140, boot-window miss + no restart), `sysmond` (F134/F136), `update_engine` (F105), `wpa_supplicant` (F164), `net_mgr` (this entry).
+
+### F167. `/cache/recovery/command` is read and honoured but **cannot give root**: the only exec path (`--update_package`) is gated by whole-file PKCS#7 OTA verification against a vendor key. Route closed. (2026-12-23)
+
+Evidence: `evidence/20261223-F167-recovery-command-signature.txt` (static disassembly of `work/fw378/recovery-ramdisk/sbin/recovery`).
+
+**Why it was worth checking.** `/cache` is chrome-writable (mount `noexec rw`, and chrome writes there succeed), and `recovery` reads `/cache/recovery/command` with **no integrity check** (`fopen` at `0x1f3e`, `fgets`→`strtok`→`strdup` argv up to 100 entries, `I:Got arguments from %s` — no signature, hash, owner, or path check). Recovery mounts `/cache` (yaffs2 mtdblock8) and does **not** format it on the normal branch, so a chrome-planted command file **survives and is honoured**. If any honored option led to code execution as root, this would have been a clean two-step root (write file → trigger recovery reboot via the FTS `boot-recovery` path).
+
+**Measured result — the one exec option is signature-gated:**
+- Accepted options: `--update_package`, `--wipe_data`, `--wipe_cache`, `--show_text`, `--send_intent` (getopt table `0x11b40`). No command-file string reaches a shell; `system()` (`0x8236`) is `ubiattach` from fixed ints, `popen` is fixed `logcat -d`, and `execv` (`0x3ce8`) only runs `/tmp/update_binary` extracted from the OTA zip.
+- The **only** path to executing attacker code is `--update_package`, and `verify_file` (`0x4630`) enforces **whole-file PKCS#7** against `/res/keys` (one RSA-2048 key whose modulus matches the firmware `otacert`, `O=Chromecast`) before extracting `update-binary`. Failure aborts at `0x39ca–0x39d2`. There is no `hash_checks_mandatory`/`ro.secure` bypass string — verification is unconditional in this code path.
+- `--wipe_data`/`--wipe_cache` are destructive-only; `--show_text`/`--send_intent` display/intent-only. None execute.
+
+**Conclusion.** The FTS→recovery reboot path (`flash_recovery.sh` greps `bootloader.command=boot-recovery`; watchdog writes it via `ioctl 0x4840fe00`) *can* be steered into recovery with a chrome-written command file, but that buys only destructive actions or a signature-checked OTA. **Recovery is not a root path on this build.** This is consistent with F105 (OTA payload metadata-signature verified with `hash_checks_mandatory` from `ro.secure==1`): the same vendor-key gate appears in recovery.
+
+**This closes the "boot-stage control via /dev/fts → recovery" lead** raised in HANDOFF as the one promising non-kernel direction: the command channel is reachable, but its terminal action is signature-gated.

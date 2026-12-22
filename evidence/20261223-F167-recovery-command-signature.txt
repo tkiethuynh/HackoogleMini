@@ -1,0 +1,34 @@
+=== recovery: /cache/recovery/command trust + OTA signature enforcement (static) ===
+Binary: work/fw378/recovery-ramdisk/sbin/recovery (Thumb-2 ARM, stripped)
+
+1. COMMAND FILE READ - NO INTEGRITY CHECK
+   entry 0x1d94; fopen("/cache/recovery/command","r") at 0x1f3e-0x1f46
+   fgets -> strtok("\r\n") -> strdup argv (up to 100) at 0x1f62-0x1f8a
+   Logs "I:Got arguments from %s". NO signature/hash/owner/path check. File trusted verbatim.
+
+2. ACCEPTED OPTIONS (getopt_long, table 0x11b40)
+   --update_package=ARG / --wipe_data / --wipe_cache / --show_text / --send_intent
+   No command-file string reaches system()/popen()/execv() directly.
+   Only system() 0x8236 = ubiattach from fixed partition integers.
+   popen 0x27fe = fixed "logcat -d". execv 0x3ce8 = /tmp/update_binary from the OTA zip.
+
+3. OTA SIGNATURE - ENFORCED (single key)
+   install path 0x37ec -> loads /res/keys (0x3882, "%d key(s) loaded")
+   -> verify_file 0x4630: EOCD parse, "signature length doesn't match EOCD marker" check,
+      0x48bc PKCS#7 whole-file verify -> "I:whole-file signature verified against key %d"
+      / "E:failed to verify whole-file signature"; failure aborts at 0x39ca-0x39d2
+      BEFORE extracting update-binary.
+   /res/keys: 1 RSA-2048 key (modulus starts {64,0xf66f6abb,...}), matches firmware
+   META-INF/com/android/otacert (O=Chromecast ...). NOT attacker-signable.
+   No "hash_checks_mandatory"/"ro.secure" string => verification is unconditional in code.
+
+4. /CACHE TIMING - command file survives; recovery MOUNTS (does not format) normal branch
+   recovery init.rc: mkdir /cache 0700 root root on init; only ro.boot.mode=recovery runs
+   recovery_conditional_mount.sh which mounts mtdblock8 yaffs2 on /cache (no format on the
+   normal warm-boot branch). Binary also ensure_path_mounted("/cache") at 0x41c8 before fopen.
+   => a chrome-written /cache/recovery/command IS read and honoured.
+
+VERDICT: writing /cache/recovery/command is honoured, but the ONLY code-exec path from it is
+--update_package, which must pass whole-file PKCS#7 verification against a vendor key chrome
+cannot sign. wipe_data/wipe_cache/show_text/send_intent are destructive/display only.
+=> NOT a root path. Closed by OTA signature verification.
