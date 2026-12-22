@@ -2228,3 +2228,25 @@ Every probe now run with the clean harness (pre-flight `cdp:200` enforced), resu
 **Why this blocks the GhostLock route in this renderer.** The defect lives in the requeue-PI path, which by construction needs (a) a task owning the PI futex, (b) a second task waiting on it via `FUTEX_WAIT_REQUEUE_PI`, and (c) a requeuer calling `FUTEX_CMP_REQUEUE_PI`. (b) requires a second task in the same address space, and the only permitted way to create one is `CLONE_THREAD` — which is exactly the operation that is incompatible with (a). Fork-like clone is denied, and would not share the futex word anyway.
 
 **Honest status:** the `reach-defect` task cannot proceed by the current design. The remaining unexplored angle is whether the incompatibility is caused by the *specific* interaction of PI state with a new thread's task struct (in which case a different trigger ordering — e.g. creating all threads first, then letting a *child* own the futex and another child wait, keeping `current` PI-free — might avoid it), rather than by PI use anywhere in the process. That is the next probe: `h3`, where only the **child** touches the PI futex.
+
+### F117. Narrowing fails: PI use by the **child alone** is also fatal. The blocker is structural (2026-12-23)
+
+`h3`: parent never touches the PI futex — it only `clone`s a `CLONE_THREAD` child, then sleeps. The **child** performs `FUTEX_LOCK_PI` + `FUTEX_UNLOCK_PI`. Result: `pre=200 post=000`, renderer dead.
+
+Combined with F115/F116 this closes the remaining escape I had identified:
+
+| process contains | PI futex used by | survives |
+|---|---|---|
+| one thread only | current | yes (`ops`/`ops2`/`ops3`) |
+| thread + `CLONE_THREAD` child | nobody | yes (`c1`, `c13`) |
+| thread + `CLONE_THREAD` child | current, before clone | no (`c12`, `e1`) |
+| thread + `CLONE_THREAD` child | current, after clone | no (`o1`) |
+| thread + `CLONE_THREAD` child | **child** | no (`h3`) |
+
+So it is not about ordering and not about which task issues the call: **a PI futex and a thread we create cannot coexist in this renderer**, period.
+
+**Why this matters, stated plainly.** Reaching the `remove_waiter` defect requires the requeue-PI handshake, which requires at least two tasks sharing one address space (one owning `uaddr2`, one blocked in `FUTEX_WAIT_REQUEUE_PI`, plus the requeuer). The only `clone` variant the policy permits is `CLONE_THREAD`, and that variant is exactly the one that cannot coexist with PI futex use. Fork-like `clone(SIGCHLD)` is denied outright (F116) and would not share the futex word anyway.
+
+**Therefore the GhostLock route, as designed, is not reachable from this renderer.** Not because the bug is absent (F90/F95/F99 prove it is present), not because the syscalls are filtered (`ops` proves all four are permitted), but because the two ingredients needed together cannot be held together.
+
+**One angle remains open, and it is not a variant of the same idea:** the renderer *already* has multiple threads before our shellcode runs — and PI use alone survives in that pre-existing multithreaded process (`ops` ran inside it). The fatal ingredient is specifically a thread **we** create. If we can get our code to execute on a thread that Chrome created *for* us instead — a Blink dedicated `Worker` runs on a worker thread inside the same renderer process — then the handshake has its second task without our own `clone`. That is the next experiment, and it needs `new Worker()` plus a second RCE in the worker context.
