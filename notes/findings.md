@@ -1898,3 +1898,23 @@ system("/chrome/dumpstate -z -w watchdog -o <log-dir>/dumpstate.log")
 So root writes `dumpstate.log` into a **chrome-writable** directory. The classic follow-up is a symlink at that path pointing at `/data/root_id`, which would make root write our proof file.
 
 **Why that specific attack is not available:** creating the symlink needs `symlinkat`, which is **EPERM** in the renderer, and the browser's download path can only create *regular* files (it cannot create symlinks). `linkat` is likewise EPERM. So the symlink swap cannot be staged from either side we control.
+
+### F102. The proxy waiter in `futex_wait_requeue_pi` is **stack-allocated** — the "slab reclaim" blocker in §15 was wrong (2026-12-23)
+
+Disassembly of the sole caller of `rt_mutex_start_proxy_lock` (BL at `0xC012C934`) shows the function frame:
+
+```
+c012c27c:  push {r4-r5-r6-r7-r8-r9-sl-fp-ip-lr-pc}
+c012c280:  sub  fp, ip, #4
+c012c284:  sub  sp, sp, #84      @ 0x54
+...
+c012c924:  ldr  r1, [r4, #44]   @ 0x2c   -> r1 = waiter pointer, taken from a stack slot
+c012c930:  str  lr, [r4, #40]   @ 0x28   -> waiter->task = lr
+c012c934:  bl   0xC012EEF8               -> rt_mutex_start_proxy_lock(lock, waiter, task, 1)
+```
+
+The waiter handed to the PI code is the automatic **`struct rt_mutex_waiter rt_waiter;` declared on `futex_wait_requeue_pi`'s own stack** (mainline 3.8 does exactly this). That invalidates the planning assumption in blockers §15: there is **no freed slab object to reclaim**, hence no need for `msg_msg`/`keyctl`/socket `sendmsg` as a *content-controlled reclaim*. Those vehicles were never the requirement.
+
+**What the real requirement is instead:** the *task whose stack holds the waiter* must be the one whose `pi_blocked_on` is corrupted, or the stack lifetime must outlive the PI walk. With `remove_waiter` setting `current->pi_blocked_on = NULL` (F99), the exploitable sequence is about **which thread** is `current` at rollback time versus which thread owns the waiter — i.e. a cross-thread lifetime/scheduling problem, not a heap-spray problem. That is a materially different (and more tractable) direction than §15 implied, and it is where a future attempt should start.
+
+Also measured this session and closing an alternative fork: a procfs file can be *listed* but not *downloaded* from the renderer (`file:///proc/1022/status` → `browser_status.txt` never appeared), consistent with `/tmp`-staged downloads failing and with the browser doing the I/O rather than the renderer.
