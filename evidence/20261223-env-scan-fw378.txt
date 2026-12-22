@@ -1,0 +1,29 @@
+== work/fw378/bootloader.joplin-b4  (131,072 bytes, 2 x 0x10000 chunks)
+   no CRC-valid env copy
+
+== work/fw378/post-bootloader.joplin-b4  (122,880 bytes, 1 x 0x10000 chunks)
+   no CRC-valid env copy
+
+== work/fw378/tz_en.joplin-b4  (1,238,016 bytes, 18 x 0x10000 chunks)
+   no CRC-valid env copy
+
+== work/fw378/boot.img  (4,155,724 bytes, 63 x 0x10000 chunks)
+   no CRC-valid env copy
+
+Traceback (most recent call last):
+  File "/home/ubuntu/ws/HackoogleMini/scripts/env-scan.py", line 130, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/ubuntu/ws/HackoogleMini/scripts/env-scan.py", line 125, in main
+    found |= report(p, args)
+             ^^^^^^^^^^^^^^^
+  File "/home/ubuntu/ws/HackoogleMini/scripts/env-scan.py", line 95, in report
+    with open(path, "rb") as f:
+         ^^^^^^^^^^^^^^^^
+IsADirectoryError: [Errno 21] Is a directory: 'work/fw378/recovery-ramdisk'
+
+== work/fw378/system.img  (90,353,664 bytes, 1378 x 0x10000 chunks)
+   no CRC-valid env copy
+
+== work/fw378/bootloader.joplin-b4  (131,072 bytes, 2 x 0x10000 chunks)
+   no CRC-valid env copy

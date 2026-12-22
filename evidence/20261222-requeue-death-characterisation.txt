@@ -1,0 +1,149 @@
+# Futex-requeue fatality: characterisation — 2026-12-22 session 9 (goal mxyvvwbv-dgs8gj)
+# Unit: Peter 192.168.9.96   Build: 3.78.540761
+# Instrument: /tmp/probe_named2.py (preflight cdp==200, poll cdp every 0.15s, keep polling
+#   after death, capture any late Node output). Renderer shellcode injected through the
+#   existing CVE-2022-1134 wasm path (work/wip-2026-12-22/exploit_*.js, /tmp/base_wide.js
+#   readout = single pass over scratch page 0x0c..0x34).
+#
+# ============================== THE INSTRUMENT ARTEFACT ==============================
+# Two variants of the SAME shellcode (dF: mmap, write marker, return immediately; no clone,
+# no futex, no sleeps). Only the JS readout differs.
+#
+#   dF-minimal  readout = poll loop, 40 iterations x 50ms busy-wait, re-reading the page
+#       [dF-minimal] first_bad=4.576420783996582  last_good=2.33s  out=<empty>   -> DIED
+#
+#   dF-wide     readout = ONE pass over the scratch page, then return
+#       [dF-wide] first_bad=never  last_good=0.99s
+#       out="base=0xb2e49000 c=-1293643776 10=16 14=20 18=119 1c=28 20=32 24=36 28=40 2c=44 30=48 34=52"
+#                                                                              -> SURVIVED
+#
+# The polling readout itself kills the renderer. Any earlier measurement that used a
+# sustained post-return read loop is contaminated. /tmp/base_poll.js is WITHDRAWN.
+
+# ============================== CLEAN MEASUREMENTS ==============================
+# All with /tmp/base_wide.js (single readout pass).
+
+[control]  dD  no clone, no futex, 5 x 600ms heartbeats, parent returns
+    dD-wide     first_bad=never  last_good=4.01s
+                out="base=0xb2d9c000 ... 18=24 1c=5 ..."      -> SURVIVED  (1c=5 heartbeats done)
+
+[control]  dF  mmap + marker + immediate return, no clone
+    dF-wide     first_bad=never  last_good=0.99s              -> SURVIVED
+
+[test]     d9  clone(CLONE_THREAD); child PARKS in nanosleep loop; NO futex anywhere;
+                parent 2 x 600ms heartbeats then returns
+    d9-wide1    first_bad=2.1720805168151855  last_good=1.69s  -> DIED
+    d9-wide2    first_bad=5.356958389282227   last_good=3.11s  -> DIED
+
+[test]     d11 clone(CLONE_THREAD); child sleeps 300ms then exit(0); NO futex;
+                parent 5 x 600ms heartbeats then returns at ~3s
+    d11-wide1   first_bad=never  last_good=4.04s
+                out="... 1c=5 20=-559038737 24=153 ..."       -> SURVIVED
+    d11-wide2   first_bad=never  last_good=3.78s
+                out="... 1c=5 20=-559038737 24=153 ..."       -> SURVIVED
+                (20 = 0xDEADBEEF child marker, 24 = 0x99 "child reached exit")
+
+[test]     c27  clone + child in FUTEX_WAIT on uaddr1 + parent FUTEX_CMP_REQUEUE (op 4)
+    c27-run1    first_bad=15.571792364120483  last_good=15.34s -> DIED
+    c27-run2    first_bad=3.9842960834503174  last_good=1.74s  -> DIED
+    c27-run3    first_bad=16.03294348716736   last_good=15.70s -> DIED
+
+[test]     c30  FULL requeue-PI handshake: parent LOCK_PI, clone, child WAIT_REQUEUE_PI,
+                parent CMP_REQUEUE_PI, parent sleeps 2s, child DOES UNLOCK_PI then exit(0)
+    c30-1       first_bad=1.2549390792446681  last_good=1.02s  -> DIED
+    c30-2       first_bad=1.5433375838709001  last_good=1.22s  -> DIED
+    c30-3       first_bad=1.3547613620758057  last_good=1.01s  -> DIED
+
+[test]     c31  same handshake, but parent POLLS a child done-flag and returns only after
+                the child has exited (no live task at return)
+    c31-1       first_bad=1.3633966445922852  last_good=1.02s  -> DIED
+    c31-2       first_bad=1.6683308578216101  last_good=1.34s  -> DIED
+    c31-3       first_bad=1.3230974674224853  last_good=1.09s  -> DIED
+
+[control]  plain JS, no shellcode
+    js_nowait   -> "nowait@<n>"   cdp_after=200                    SURVIVED
+    js_wait3    -> "waited3s@<n>" cdp_after=200                    SURVIVED
+
+# ============================== WHAT THIS MEANS ==============================
+# 1. The futex is NOT the ingredient. d9 has clone + a parked child and NO futex call
+#    whatsoever, and it dies. F124-F132 attributed the fatality to the requeue; that
+#    attribution was confounded — every "fatal" probe also held a live cloned thread, and
+#    the "safe" controls (ops4/ops5) had no clone. The clone variable was never isolated.
+# 2. The ingredient for the ~2-5s death is: RETURNING FROM THE EVAL WHILE A CLONED THREAD
+#    IS STILL ALIVE. d11 (child exits at 300ms before the parent returns) SURVIVES; d9
+#    (child still parked) DIES. Same clone, same syscalls otherwise.
+# 3. The requeue-PI handshake is fatal FASTER (~1.3s) and stays fatal even when the child
+#    exits (c30/c31), i.e. it is a second, earlier-arriving failure rather than the same one.
+# 4. It is not a seccomp filter effect (nothing traps: the shellcode completes and writes
+#    its markers; d11 returns full data). It is a task-teardown interaction at eval return.
+
+# ============================== SECOND ROUND: THE LOCK, AND NO FUTEX AT ALL ==============================
+[test]     c32  parent holds LOCK_PI, clone; child sleeps 300ms then exit(0) WITHOUT ANY FUTEX;
+                parent CMP_REQUEUE_PI then polls for the child's done-flag
+    c32-1       first_bad=1.6062228679656982  last_good=1.37s  -> DIED
+    c32-2       first_bad=1.6092052459716797  last_good=1.37s  -> DIED
+
+[test]     c33  parent holds LOCK_PI, clone; child exits. **NO REQUEUE AT ALL.**
+    c33-1       first_bad=1.3345444202423096  last_good=1.01s  -> DIED
+    c33-2       first_bad=1.3415553569793701  last_good=1.01s  -> DIED
+
+[test]     c34  NO parent LOCK_PI. clone; child WAIT_REQUEUE_PI then exit; parent CMP_REQUEUE_PI
+    c34-1       first_bad=13.557559967041016  last_good=13.32s -> DIED
+    c34-2       first_bad=13.261216163635254  last_good=12.93s -> DIED
+    c34-3       first_bad=4.0761084634951178  last_good=1.83s  -> DIED
+
+[test]     c35  NO parent LOCK_PI. Child WAIT_REQUEUE_PI with 300ms timeout (self-cleans);
+                parent requeues once, polls for child exit, returns.
+    c35-1       first_bad=3.5845375061035156  last_good=1.34s  -> DIED
+    c35-2       first_bad=3.9988949298858643  last_good=1.76s  -> DIED
+    c35-3       first_bad=3.6027877330780030  last_good=1.36s  -> DIED
+    c35-4       first_bad=2.2061207294464111  last_good=1.73s  -> DIED
+
+# ============================== FINAL MATRIX (clean instrument only) ==============================
+# probe   clone?  child at parent return   futex ops              outcome
+# ------  ------  -----------------------  ---------------------  ----------------------------
+# dF      no      -                        none                   SURVIVED
+# dD      no      -                        none                   SURVIVED
+# d11     YES     EXITED (300ms)           none                   SURVIVED x2
+# d9      yes     ALIVE (parked)           none                   DIED (2.2s, 5.4s)
+# c27     yes     ALIVE (FUTEX_WAIT)       WAIT + CMP_REQUEUE     DIED (4.0s, 15.6s, 16.0s)
+# c26     yes     ALIVE                    CMP_REQUEUE            DIED (per F127, ~2.0s)
+# c33     yes     EXITED                   **LOCK_PI only, no requeue**  DIED (1.33s) x2
+# c32     yes     EXITED                   LOCK_PI + CMP_REQUEUE + WAIT  DIED (1.61s) x2
+# c30     yes     EXITED                   LOCK_PI + full handshake      DIED (1.25s) x3
+# c31     yes     EXITED (parent polls)    LOCK_PI + full handshake      DIED (1.32s) x3
+# c34     yes     EXITED                   full handshake, NO parent lock DIED (4.1s, 13.3s, 13.6s)
+# c35     yes     EXITED                   requeue, child 300ms timeout  DIED (2.2s, 3.6s, 4.0s)
+
+# ============================== CONCLUSIONS ==============================
+# A. INSTRUMENT ARTEFACT (retraction of F124-F132's instrument): a sustained post-return
+#    read loop in JS (reading the shellcode's scratch page 40x with 50ms busy-waits) kills
+#    the renderer by itself, on shellcode that never clones and never enters the kernel.
+#    dF proves it: identical shellcode, only the readout differs, survives vs dies.
+#    Consequence: F124-F132's survival half ("ops4/ops5 survived 108-120s") is still valid
+#    because those used a single readout; their DEATH half is still valid because the death
+#    also occurs without any readout when a thread is involved. But the mechanism they
+#    attributed it to (the requeue) is WRONG.
+#
+# B. THE REQUEUE IS NOT THE INGREDIENT. d9 holds a live cloned child, calls NO futex
+#    whatsoever, and dies. F124-F132 never isolated the clone variable: every "fatal"
+#    probe had a clone AND a futex, every "safe" control had neither.
+#
+# C. ONE GENUINE FATAL INGREDIENT IS: returning from the eval while a cloned task of ours
+#    is still alive. d11 (child exits at 300ms) survives; d9 (child parked) dies. Same
+#    clone, same return. The death is not a seccomp trap (markers are written, and d11
+#    returns full data).
+#
+# D. A SECOND, INDEPENDENT, FASTER FATAL INGREDIENT: holding FUTEX_LOCK_PI across a clone.
+#    c33 does LOCK_PI + clone + NOTHING ELSE and dies in 1.33s, twice, reproducibly —
+#    while the identical probe without LOCK_PI (d11) survives. This is a new finding; it
+#    was never tested in F124-F132 because every PI probe also performed a requeue.
+#
+# E. **THE IMPORTANT REOPENING.** F132 concluded "a worker thread is still one of our
+#    cloned tasks in the same mm, so it would hit the same wall". d11 REFUTES the
+#    premise: clone a thread, let it do its work, let it EXIT, and the renderer survives
+#    and returns data (d11 x2, 20=0xDEADBEEF, 24=0x99). So a short-lived worker thread
+#    IS available. What is NOT available is returning while one is still alive.
+#    The requeue handshake needs both tasks ALIVE simultaneously (WAIT_REQUEUE_PI in one,
+#    CMP_REQUEUE_PI in the other) — so the handshake still cannot be performed to
+#    completion. Route stays closed, but on a different, now-measured reason.

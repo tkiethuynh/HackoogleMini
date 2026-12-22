@@ -2915,3 +2915,66 @@ discards any run whose uptime exceeds 300 s. And the connectivity gate itself co
 chrome-side write is ~boot+34 s. The window is missed by roughly **23 s**, on a measured timeline,
 with the config bytes verified on disk and the oracle reporting they were never parsed. F139's
 static half stands; its exploitability claim is withdrawn.
+
+### F141. **RETRACTION of F124–F132's mechanism.** The requeue was never the ingredient — a measurement artefact plus an unisolated `clone` variable produced the entire "requeue is fatal" conclusion (2026-12-22, session 9)
+
+Evidence: `evidence/20261222-requeue-death-characterisation.txt` (full probe matrix, every run
+listed). Unit Peter `192.168.9.96`, build `3.78.540761`; renderer shellcode via the existing
+CVE-2022-1134 wasm path; instrument `/tmp/probe_named2.py` (preflight `cdp==200`, poll every
+150 ms, keep polling after death, capture late output).
+
+**1. The instrument was killing the renderer.** Two variants of the *same* shellcode (`dF`:
+`mmap`, write a marker, return immediately — no `clone`, no futex, no sleeps). The only difference
+is the JS readout:
+
+| readout | outcome |
+|---|---|
+| poll loop, 40 × (read page + 50 ms busy-wait) | **died at 4.58 s** |
+| **one** pass over the scratch page | **survived**, `first_bad=never`, full data returned |
+
+A sustained post-return read loop terminates the renderer on shellcode that never enters the
+kernel. `/tmp/base_poll.js` is **withdrawn**; every measurement I took with it after the shellcode
+returned is unusable. (The survival half of F124–F132 used a single readout and is unaffected.)
+
+**2. The requeue was never isolated.** F124–F132 compared "clone + futex" against "futex, no
+clone" and concluded the futex was the ingredient. But no probe ever held a clone with **no**
+futex. `d9` does exactly that — `clone(CLONE_THREAD)`, child parks in `nanosleep`, **not one futex
+call anywhere** — and it dies:
+
+| probe | clone? | child state at parent return | futex ops | outcome |
+|---|---|---|---|---|
+| `dF`, `dD` | **no** | — | none | **survived** |
+| **`d11`** | **yes** | **exited (300 ms)** | **none** | **survived ×2** — returns `20=0xDEADBEEF`, `24=0x99` |
+| **`d9`** | yes | **alive (parked)** | **none** | **died** 2.2 s, 5.4 s |
+| `c27` | yes | alive (`FUTEX_WAIT`) | `WAIT` + requeue | died 4.0 / 15.6 / 16.0 s |
+
+**3. Two independent fatal ingredients, both now attributed:**
+
+- **`clone` + returning while the child is still alive.** `d11` (child exits at 300 ms) survives;
+  `d9` (child still parked) dies. Same clone, same return. Not a seccomp trap — markers are
+  written and `d11` returns full data.
+- **Holding `FUTEX_LOCK_PI` across a `clone`.** New, never tested before: `c33` does `LOCK_PI` +
+  clone + **nothing else** (no requeue at all) and dies at **1.33 s, twice**. `d11` is the
+  identical probe without `LOCK_PI` and survives. This is why `c30`/`c31` died *faster* (1.25–1.4 s)
+  than the plain clone probes (2–5 s): they were hitting the lock, not the handshake.
+
+**4. Requeues stay fatal regardless.** `c32` (lock held, child never touches futex), `c34`
+(handshake with no parent-held lock), `c35` (requeue with a self-cleaning 300 ms child timeout,
+parent polling for exit) — all died, 2.2–13.6 s. The requeue path does not become executable.
+
+**5. What this reopens, and what it does not.** F132 asserted "a worker thread is still one of
+*our* cloned tasks in the same `mm`, so it would hit the same wall." **The premise is refuted**:
+`d11` shows a clone can be made, do work, exit, and let the renderer survive *and return data*
+(`20=0xDEADBEEF` child marker, `24=0x99` "child reached exit"). A short-lived worker thread is
+therefore available. What remains unavailable is **returning while one is alive** — and the
+requeue handshake is *defined* by two tasks alive simultaneously (`WAIT_REQUEUE_PI` in one,
+`CMP_REQUEUE_PI` in the other). So the route stays closed, but now for a measured reason rather
+than a misattributed one.
+
+**6. Device note.** Peter power-cycled during this round (uptime 3786 → 540 → climbing steadily;
+no reboot loop, so nothing armed was left behind). `/tmp` is tmpfs, so `/tmp/watchdog/` was wiped
+by the reboot — the safest state. `/data/root_id` is **absent** (14 entries in `/data`, none is
+`root_id`). `setup_state` 60, `wpa_configured` true, build unchanged.
+
+**Not claimed:** any privilege, any kernel write, any uid-0 effect. In particular `d11`'s survival
+is a survival of *our own uid-1000 shellcode* — it is not a path to root.

@@ -1,0 +1,10 @@
+image: /tmp/env-sample.img (8388608 bytes, room for 128 x 0x10000 copies)
+  copy @ 0x000000: 120 vars, CRC32 = 3BF1D84F  (header 4F D8 F1 3B)
+      - lock 10001110 -> 10100010
+      - bootdelay 0 -> 3
+      - upgrade_key -> button boots to fastboot
+  copy @ 0x010000: 120 vars, CRC32 = 3BF1D84F  (header 4F D8 F1 3B)
+      - lock 10001110 -> 10100010
+      - bootdelay 0 -> 3
+      - upgrade_key -> button boots to fastboot
+wrote:  /tmp/env-patched.img  (2 copy/copies patched, all CRCs verified)
