@@ -1970,3 +1970,28 @@ Those three are read by **root** services. Full inventory taken from `init.rc` (
 - `update_engine` (root) links `libcurl` and an RSA stack (`rsassaPss`, `sha256WithRSAEncryption`) and has `ReadPrefsAsync` (`components/prefs/json_pref_store.cc`) — i.e. a JSON parser in a root process reading a **chrome-writable** file. Parsing happens **before** any signature check, so this is attacker-reachable parser surface.
 
 **Why this is the most promising direction left:** it does not require the kernel bug, it does not require sockets, and `open`/`write` are not needed in the root process — the root process does the reading. It needs either (a) a logic bug in pref handling, or (b) a memory-corruption bug in a root-side parser (`json_pref_store`, or `update_engine`'s unverified-payload header parser). Note (b) is exactly the "OTA / MITM native parsers" candidate that was marked unevaluated.
+
+### F105. Two F104 candidates eliminated by source documentation (agy jobs 124/125) (2026-12-23)
+
+**RETRACTION of F104's "parser surface" claim for `update_engine`.** F104 said the chrome-writable `/data/chrome/update/prefs` gives a JSON parser in a root process, i.e. attacker-reachable parser surface. **That is wrong.**
+
+Per agy job124 (citing `chromecast/internal/update_engine/prefs.cc` → `chromeos_update_engine::PrefsBase` → `PrefsInterface`, with a `FileStorage` backend):
+
+- Chromecast update-engine prefs use the **one-file-per-key** design (`common/prefs.cc`), *not* a single JSON document.
+- Getters are trivial: `GetString` reads the file verbatim; `GetInt64` = `TrimWhitespaceASCII` + `base::StringToInt64`; `GetBoolean` = exact comparison against `"true"`/`"false"`.
+- Malformed input returns `false` for that key only; no document parser, no `base::Value` tree construction.
+
+The recursive-descent `base::JSONParser` (200-level depth cap, no byte cap; `Settings.JsonDataReadSizeKilobytes` is only a UMA histogram) lives in `JsonPrefStore`, i.e. in the **browser**, not in root `update_engine`. So writing prefs files gives no memory-corruption surface in a privileged process.
+
+**CLOSED: the `/cache/ota.zip` + root `update_engine` idea.** Per agy job125 (citing AOSP/ChromeOS `update_engine`):
+
+- `DeltaPerformer::Write()` parses the payload header (`kDeltaMagic == "CrAU"`) and manifest, then calls `ValidateMetadataSignature()` **before** applying any partition block, against `/etc/update_engine/update-payload-key.pub.pem` / `/system/etc/security/otacerts.zip`.
+- `hash_checks_mandatory` derives from `IsOfficialBuild()`, which on Android checks `ro.secure == 1`. This device is a production build, so verification is enforced.
+- End-of-stream `VerifyPayload()` plus `FilesystemVerifierAction` re-hash the written partitions.
+- The documented safe pattern is verify-then-`rename(2)`, with re-verification at consumption, precisely to prevent TOCTOU tampering.
+
+So a tampered `/cache/ota.zip` aborts at metadata-signature validation and never reaches partition write. Neither chrome-writable-dir lead produces privilege.
+
+**What remains live (unchanged):**
+1. GhostLock cross-thread kernel-stack lifetime (F99/F103) — all ingredients verified, needs real exploit development.
+2. `/data/wifi` — chrome-writable, read by root `wpa_supplicant` (`-c/data/wifi/wpa_supplicant.conf`) and `net_mgr`. Unexplored, but destructive-by-default: a bad config can remove Peter from Wi-Fi with no recovery path. **Requires a tested restore strategy before any experiment.**
