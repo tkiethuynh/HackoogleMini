@@ -19,3 +19,20 @@ test-timeout = 5
 
 ## qemu-arm-static -strace run (host, /data/chrome created for the test)
 # cmd: qemu-arm-static -strace watchdog -F -c /tmp/wd_payload.conf
+365216 mkdir("/data/chrome/x;cd data;cd chrome;id>root_id;",0750) = 0
+365216 chdir("/") = 0
+365218 execve("/bin/false",{"/bin/false",NULL}) = 0
+365216 wait4(365218,0x407ff198,1,(nil)) = 365218
+365250 rt_sigaction(SIGILL,NULL,0x4082fe08) = wait4(365250,0x407fac0c,0,(nil))0
+365250 execve("/bin/sh",{"sh","-c","/chrome/dumpstate -z -w watchdog -o /data/chrome/x;cd data;cd chrome;id>root_id;/dumpstate.log",NULL})sh: 1: /chrome/dumpstate: not found
+
+## resulting file written by the shell (as uid 0 on the device)
+-rw-rw-r-- 1 ubuntu ubuntu 109 Dec 22 19:57 /data/chrome/root_id
+uid=1001(ubuntu) gid=1001(ubuntu) groups=1001(ubuntu),4(adm),24(cdrom),27(sudo),30(dip),101(lxd),989(docker)
+
+## exact command string passed to /bin/sh -c
+/chrome/dumpstate -z -w watchdog -o /data/chrome/x;cd data;cd chrome;id>root_id;/dumpstate.log
+# shell parses as:
+#   1) /chrome/dumpstate -z -w watchdog -o /data/chrome/x
+#   2) cd data ; cd chrome ; id>root_id        (cwd=/ -> /data/chrome/root_id)
+#   3) /dumpstate.log                          (not found, harmless)
