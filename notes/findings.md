@@ -1747,3 +1747,20 @@ Continuation of F92:
 **Why this matters:** `shmget(IPC_PRIVATE, size, …)` allocates a kernel-side `shm_file_data`/`shmid_kernel` and, more usefully for a fake-waiter spray, `shmat` maps it and the kernel keeps a descriptor of it. Sizes are attacker-chosen, so it is a viable heap-grooming primitive on a kernel whose usual spray vehicles (`msg_msg`, socket buffers, `keyctl`) are unavailable or fatal here.
 
 Still true and unchanged: **no arbitrary write, no privilege transition, no command channel has been achieved.** These are capability-mapping results.
+
+### F94. `sched_setscheduler` permitted (EINVAL) — thread priority control is available (2026-12-22)
+
+`| syscall | args | result | renderer |` → `sched_setscheduler(0, 0, 0)` (156) → **ret = -22 (EINVAL)** → **alive**.
+
+EINVAL means the kernel rejected the *argument* (policy 0 is invalid for this call), not the call itself, so `sched_setscheduler`/`sched_setattr`-class scheduling calls are **not filtered**. This matters for the PI-futex route because a GhostLock trigger needs two threads of *different* scheduling priorities so the proxy-requeue actually takes the rollback path (`rt_mutex_start_proxy_lock` failing is what invokes `remove_waiter`).
+
+Running tally of the seccomp surface for the kernel route (all measured this session):
+
+| permitted (errno result, renderer survives) | fatally filtered (SIGSYS, renderer dies) |
+|---|---|
+| `futex` `LOCK_PI` / `CMP_REQUEUE_PI` (F85/F89) | `ptrace` (F86) |
+| `shmget` / `shmat` (F92/F93) | `process_vm_readv` / `process_vm_writev` (F86) |
+| `sched_setscheduler` (F94) | `kill` (F86) |
+| `prctl(PR_GET/SET_DUMPABLE)` (F79) | `prctl(PR_GET_NO_NEW_PRIVS)` (F86) |
+| `mmap`/`mprotect`/`clone`/`write`/`nanosleep`/`getpid` | `msgget` (F92) |
+| denied with EPERM: `open`, `openat`, `access`, `setrlimit`, `prlimit64`, `socket`, `connect`, `readlink`, `chmod`, `*at` dir ops | |
