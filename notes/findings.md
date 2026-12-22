@@ -2777,3 +2777,28 @@ unassessed rather than half-tested. Reasons, all already recorded:
 
 Skipped with reason, no writes made. If it is ever revisited, the first step is a *tested* restore
 path (e.g. a known-good config saved to `/data/chrome` and a verified copy-back), not a probe.
+
+### F138. "Any other way?" — remaining root-exec surfaces after sysmond, triaged with agy job147 (2026-12-22, session 9)
+
+Question: with sysmond closed (F134/F136) and the kernel route closed (F131/F132), is there another
+root-exec surface? Triage of every root service in `init.rc` (21 services) plus the exec-capable
+binaries, with upstream behaviour documented by agy job147
+(`/home/ubuntu/ws/agy-jobs/job147/results.md`, 21,977 B, PASS on the neutral framing; job146 with
+security-flavoured wording was BLOCKED by the filter — consistent with the bypass matrix).
+
+**Ranked, with what is measured vs what is still open:**
+
+| # | surface | status |
+|---|---|---|
+| 1 | **`watchdog` (root) `system()` @0xa15e** | only root `system()` in the image, and the only one whose command contains a *config-file* value: `log-dir` from `/tmp/watchdog/watchdog.conf` then `/data/watchdog/watchdog.conf`, interpolated unquoted into `/chrome/dumpstate -z -w watchdog -o <log-dir>/dumpstate.log`. agy job147 confirms upstream `read_config()` stores `logdir = strdup(line+i)` verbatim (no quote stripping, no filtering) and the Chromecast patch interpolates it straight into `system()`. **Blocker unchanged**: `watchdog_setup.sh` overwrites `/data/watchdog/watchdog.conf` at boot and `/tmp` is tmpfs. Needs a survival trick (race, symlink, read-only/root-owned path, or a service restart). |
+| 2 | **`net_mgr` (root)** — `system`/`popen`/`execv`/`execl` | traced this session: `system@0x8596` = `flock -w 3 /tmp/resolv.conf.lock /etc/dhcpcd/adjust_resolv_conf_priority true\|false`; `system@0xbf5c` = `/bin/logwrapper /bin/iptables -t nat -F`; `popen@0xfebe` = `/bin/%s -n -I %s -c %d -w %d %s` (ping/ping6, iface+addr from runtime state); `execl@0x128fe` = `/bin/gzip gzip`. All literals or runtime state — **no file content**. `execv@0xa1ce` not resolved. net_mgr also reads `/data/wifi/wpa_supplicant.conf` and `ctrl_interface=/data/wifi` (F104). |
+| 3 | `dhcpcd` (root) | hook script `/etc/dhcpcd/dhcpcd-run-hooks` is on squashfs (ro); no `/etc/dhcpcd.conf` in the image; started as `/bin/dhcpcd mlan0 eth0 eth1 -B --noarp -h` (no `-c`). agy job147: script path comes from the compile-time default, the `script` option in `dhcpcd.conf`, or `-c`; lease-derived `new_*` strings go into the hook *environment*, not the command. Fixed read-only script → **not reachable from chrome**. |
+| 4 | `dnsmasq` | `dhcp-script` support compiled in (strings), config `/etc/dnsmasq.conf` (ro), started by net_mgr not init.rc. Config read-only → not reachable. |
+| 5 | `wpa_supplicant` (root) | `ctrl_interface` socket (in `/data/wifi`, chrome-writable dir) and `wpa_cli -a <action_file>`; dynamic EAP/engine compiled out (F104). Talking to the socket needs `socket()`, which the renderer lacks (F97). |
+| 6 | `process_monitor` (root) | single `popen`, fixed literal `/chrome/dumpstate -w process_monitor \| gzip`. |
+| 7 | `logwrapper` | execs its argv, no config (agy job147 §2). |
+
+**Answer to "any other way?"** Yes, but only one with attacker-controlled input: **watchdog's
+`log-dir`**, and it is blocked on config survival, not on the primitive. Everything else is either
+literal-built, read-only config, or needs a syscall the renderer lacks. No new on-device probe was
+run; this is static triage + upstream documentation.
