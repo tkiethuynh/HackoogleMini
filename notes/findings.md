@@ -1717,3 +1717,18 @@ Note the bug is **worse than "set to NULL"**: the value stored is `&task->pi_loc
 **The blocker that remains, stated plainly.** Turning this into an arbitrary write needs a fake `rt_mutex_waiter` reachable by the kernel, and our syscall set is hostile to that: `open`/`openat`/`socket`/`connect`/`msgget`/`pipe` are all denied, so the usual kernel heap-spray vehicles (msg_msg, pipe buffers, socket buffers, setsockopt) are unavailable. What we *do* have is `futex` itself, `mmap`/`mprotect`, `clone`, `write`, `nanosleep`, `prctl`, `getpid`. So the plausible direction is to make the kernel follow a pointer into **our own mmap'd memory** (a user-influenced `waiter->task` or list node), rather than to spray a slab object — which requires the write to be derived from the `&pi_lock` stale value above.
 
 No arbitrary write has been demonstrated. Do not represent this as exploitable-until-proven.
+
+### F92. IPC/spray vehicles measured: `shmget` **permitted** (EINVAL), `msgget` **SIGSYS-fatal** (2026-12-22)
+
+Probing candidate kernel-heap spray vehicles from the renderer (F91 said the usual spray primitives might be unavailable — this narrows it):
+
+| syscall | args | result | renderer |
+|---|---|---|---|
+| `shmget(IPC_PRIVATE, 4096, 0x1b6)` | 194 | **ret = -22 (EINVAL)** | **alive** |
+| `msgget(IPC_PRIVATE, 0x1b6)` | 186 | renderer **died** | **SIGSYS-fatal** |
+
+`shmget` returning EINVAL is a *permission* result — the call reached the kernel, so **SysV shared memory is not filtered**, and `shmat`/`shmdt`/`shmctl` (which share the IPC policy) are the plausible members of that family. `msgget` is fatally filtered, so `msg_msg`-based heap spraying is out.
+
+This matters for F91: a `shmseg` allocation is a kernel object sized by our `size` argument, which is exactly the shape a fake-`rt_mutex_waiter` spray wants. Whether `shmat` is permitted is not yet measured.
+
+**Do not overstate:** no arbitrary write or privilege transition has been achieved. This is availability mapping only.
