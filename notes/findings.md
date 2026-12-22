@@ -1468,3 +1468,21 @@ So `setrlimit`/`prlimit64` are denied with EPERM rather than being SIGSYS-fatal.
 - Since the limit cannot be raised from inside the renderer (EPERM) and rlimits are inherited across `execve`, **an execveat'd payload cannot escape it either**.
 
 Open question this creates: whether the device kernel is mainline-like here (limit ignored for pipes ⇒ some *other* cause for the empty core) or vendor-modified (limit honoured ⇒ the coredump channel is structurally dead for any process we can crash).
+
+### F80. mido-control experiments: neither `RLIMIT_CORE=0` nor a PID namespace empties the pipe core (2026-12-22)
+
+Ran the real kernel path on mido (postmarketOS, Linux 7.0.9, root) with `core_pattern` set to a pipe helper, to test agy job114's top-ranked hypotheses. The helper recorded `$(wc -c)` of its stdin.
+
+| experiment | crash | helper stdin |
+|---|---|---|
+| A | `sh` with `ulimit -c 0`, `kill -SEGV $$` | **225,280 bytes** |
+| B | `sh` default limits, same pipe pattern | **225,280 bytes** |
+| C | crash inside `unshare -p -f --mount-proc`, crashing task **not** namespace-PID-1 | **225,280 bytes**, `%p`=2 (the *inner* PID) |
+| D | crash where the task **is** namespace-PID-1 | helper never ran |
+
+Conclusions:
+- **`RLIMIT_CORE=0` does NOT empty the pipe stream** on a mainline-behaving kernel (A vs B identical). agy's #1 hypothesis is **refuted** here; it would only bite on a vendor kernel that dropped mainline's `cprm.limit = RLIM_INFINITY` override for pipes.
+- **A PID namespace does NOT prevent core delivery** (C): the kernel hands the helper a full core, and `%p` really is the inner-namespace PID — which independently confirms F65/F72's claim that the `--pid` handed to LCR is only meaningful in the *outer* namespace.
+- D is expected: a PID-namespace init cannot be dumped.
+
+So on-device, if the kernel is mainline-like, the core *should* arrive, and LCR's failure must be later — at its `/proc/<pid>/{status,maps}` early-return (agy job112: `0x1fed2: cmp r0,#0; beq.n 0x1feb6`), or the core read simply never happens because the crash path differs.
