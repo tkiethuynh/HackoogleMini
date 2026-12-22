@@ -1938,3 +1938,35 @@ Upstream fix commit **`3bfdc63936dd`** ("rtmutex: Use waiter::task instead of cu
 **Correction to F102.** F102 said the waiter being stack-allocated *removed* the need for a reclaim primitive. More precisely: the object to control is the **reused kernel stack region** of the sleeping thread, so the exploitation question is *kernel stack reuse* (what gets pushed there next, and can it be shaped), not slab reuse. This is a harder but better-defined target, and it is why the msg/key/socket vehicles were never the gating factor — consistent with blockers §15 being partially retracted.
 
 Uncertainty kept explicit: the worker could not give a frame size ("varies by architecture, compiler, inlining"), so our measured `sub sp, sp, #84` (F102) is the authoritative number for this build; the source alone does not fix the offset.
+
+### F104. NEW ATTACK SURFACE: chrome can write three directories that **root** daemons read (2026-12-23)
+
+Download-to-path writes as the `chrome` user are **proven working** this session, including to new destinations (`Page.downloadProgress` → `state:"completed"`, file appears in the directory listing). Confirmed writable from chrome:
+
+| directory | proof |
+|---|---|
+| `/data/chrome/**` | long-standing (F73) |
+| `/data/wifi/` | `ctrltest.txt`, `dupname.txt` written and listed |
+| `/cache/` | `cachetest.bin` written, `state:"completed"` |
+
+Those three are read by **root** services. Full inventory taken from `init.rc` (21 root services) plus per-binary strings:
+
+| root consumer | chrome-writable input it reads | risk |
+|---|---|---|
+| `wpa_supplicant` (`/bin/wpa_supplicant -imlan0 -c/data/wifi/wpa_supplicant.conf`) | `/data/wifi/*` | **not tested — could destroy Wi-Fi with no recovery path. Do not touch during a live session.** |
+| `net_mgr` (root, socket `0660 root:net_mgr`) | `/data/wifi/wpa_supplicant.conf`, `/data/wifi/hostapd_entropy.bin`, `ctrl_interface=/data/wifi` | same Wi-Fi risk |
+| `sysmond` (root) | `/data/chrome/minidumps`, `ro.minidumps.*` properties | safe to test |
+| `process_monitor` (root, `SYS_RESOURCE`) | `/cache/temp-ota.zip`, `/cache/.ota_lock`, `/cache/ota.zip`, `/data/chrome/battery_metrics`, `/data/wifi` | safe to test |
+| `vumeter` (root) | `/data/chrome/tmp/is_fdr_button_pressed`, `/data/chrome/tmp/orientation` | safe, low value |
+| `ledplayer` (root) | `/data/chrome/chirp/suppress_boot_animation`, `force_run_boot_animation`, `/cache/recovery_animation` | safe, low value |
+| `root scripts` | `cleanup_resources.sh`→`/data/chrome/chirp`, `font_setup.sh`→`/data/chrome/fontconfig`, `update_engine_prefs_fixup.sh`→`/data/chrome/update/prefs` | boot-time only |
+| `update_engine` (**root**, explicit `user root`) | `/data/chrome/update/prefs`, prefs keys such as `last-ota-hash`, `previous-version` | prefs are plain key files; parser is JSON pref store |
+
+**Not a boundary:** `process_manager` and `crash_uploader` (the `process.json` entries) are launched by the `cast_receiver` service which is `user chrome` — same uid as us, so `process.json` and `minidumps` give no privilege. That closes the `crash_uploader`-as-root idea from earlier sessions.
+
+**Static observations worth recording (not yet exploitable):**
+- `sysmond` (root) builds a static argv at `.data` vaddr `0x27CA8`: `{"dumpstate","-w","sysmon-request","-z","-o","xx"}` and has `execvp`/`fork`/`popen` imported. All six strings are **literals** — no attacker-controlled component, so this is not injectable. Note `-o xx` is a **relative** path, i.e. root writes `xx` into sysmond's cwd.
+- `process_monitor` (root) `popen`s the fixed string `/chrome/dumpstate -w process_monitor | gzip` and `rename`s `/cache/temp-ota.zip` → `/cache/ota.zip`.
+- `update_engine` (root) links `libcurl` and an RSA stack (`rsassaPss`, `sha256WithRSAEncryption`) and has `ReadPrefsAsync` (`components/prefs/json_pref_store.cc`) — i.e. a JSON parser in a root process reading a **chrome-writable** file. Parsing happens **before** any signature check, so this is attacker-reachable parser surface.
+
+**Why this is the most promising direction left:** it does not require the kernel bug, it does not require sockets, and `open`/`write` are not needed in the root process — the root process does the reading. It needs either (a) a logic bug in pref handling, or (b) a memory-corruption bug in a root-side parser (`json_pref_store`, or `update_engine`'s unverified-payload header parser). Note (b) is exactly the "OTA / MITM native parsers" candidate that was marked unevaluated.
