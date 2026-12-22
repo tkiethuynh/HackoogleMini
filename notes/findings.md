@@ -2400,3 +2400,36 @@ Three results settle the SysV shm question:
 - The persistent-evidence idea that motivated looking at shm — a kernel-side object surviving process death — is unavailable for the same reason.
 
 **Still accurate from earlier work:** `core_pattern` at `0xC06C699C` (F95), the defect's presence (F90/F99), and the PI-futex calls being permitted and functional (F107/F113). What is missing is any way to (a) hold two tasks in the handshake without killing the renderer and (b) place controlled content at a kernel address. Neither is solved.
+
+### F124. **Decisive**: `FUTEX_CMP_REQUEUE_PI` succeeds single-threaded, but kills the renderer whenever a live `CLONE_THREAD` child exists (2026-12-23)
+
+`ops4` is the control that makes the matrix readable. Single-threaded, **correct** ABI (`r0=uaddr1, r1=13, r2=val, r3=nr_wake, r4=uaddr2, r5=val3`), no `clone` anywhere:
+
+| call | result |
+|---|---|
+| `mmap` | `0xB2DC9000` |
+| `FUTEX_LOCK_PI(uaddr2)` | **`0`** — took ownership |
+| `FUTEX_CMP_REQUEUE_PI(uaddr1, val=0, nr_wake=1, uaddr2, val3=0)` | **`0`** — succeeded |
+| `FUTEX_UNLOCK_PI(uaddr2)` | `-1` |
+| renderer | **survived 120.79 s**, `first_bad=never` |
+
+So operation 13 is permitted, correctly validated, and works. It is **not** filtered, and it is not argument-dependent in a way that traps.
+
+Now the full differential, all with correct timing and `cdp:200` pre-flight:
+
+| probe | live `CLONE_THREAD` child? | PI ops used | survives |
+|---|---|---|---|
+| `c1b` | yes (parks 120 s) | none | **yes**, 121.5 s |
+| `c13` | yes | `FUTEX_WAKE` (op 1) only | **yes** |
+| `c12b` | yes (parks 60 s) | `LOCK_PI` **held** | **yes**, 121.2 s |
+| `ops4` | **no** | `LOCK_PI` + `CMP_REQUEUE_PI` + `UNLOCK_PI` | **yes**, 120.8 s |
+| `c20` | yes | `CMP_REQUEUE_PI` only (**no** `LOCK_PI`) | **dies ~2.7 s** |
+| `c19` | yes | `LOCK_PI` + `CMP_REQUEUE_PI` | **dies ~2.2 s** |
+| `c21`, `c22` | yes | `CMP_REQUEUE_PI`, parent sleeps 2 s / 10 s after | **dies ~2–2.9 s** |
+| `c17` | yes | full handshake (`WAIT_REQUEUE_PI` + `CMP_REQUEUE_PI`) | **dies ~3.1 s** |
+
+**The narrow conclusion:** `FUTEX_CMP_REQUEUE_PI` (op 13) is fatal **only in combination with a live thread we created**. Neither ingredient alone is fatal — `c12b` proves a child plus PI ownership survives, `ops4` proves op 13 plus PI ownership survives. `c21`/`c22` prove it is not teardown timing: delaying the parent's return by 2 s or 10 s does not change the ~2–3 s death.
+
+**Why this blocks `reach-defect`.** The requeue-PI handshake is *defined* by op 13 acting on a waiter that lives in another thread of the same address space. If op 13 + live thread is unconditionally fatal, the handshake cannot be executed at all, and the `remove_waiter` defect cannot be reached from this renderer. This is the third independent blocker on the kernel route (after F121's handshake fatality and F123's loss of the shm spray vehicle), and it is the most fundamental: it removes the trigger itself.
+
+**Not yet excluded (next probe):** the fatal ingredient inside op 13 may be the `futex_proxy_trylock_atomic` attempt specifically. `c23` repeats `c20` with `nr_wake=0`, which skips the wake/proxy-lock attempt. If `c23` survives, the trap is in the atomic trylock path and a `nr_wake=0` variant of the handshake may still be reachable.
