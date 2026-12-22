@@ -1486,3 +1486,24 @@ Conclusions:
 - D is expected: a PID-namespace init cannot be dumped.
 
 So on-device, if the kernel is mainline-like, the core *should* arrive, and LCR's failure must be later — at its `/proc/<pid>/{status,maps}` early-return (agy job112: `0x1fed2: cmp r0,#0; beq.n 0x1feb6`), or the core read simply never happens because the crash path differs.
+
+### F81. mido control: at pipe-coredump time the crashing task's `/proc` entry is **fully readable** (2026-12-22)
+
+Same setup as F80, helper records `/proc/$1` state for the `%p` it was given:
+
+```
+pid=20054 proc=exists exe=/usr/bin/busybox status=[Name: sh ... Tgid: 20054] maps=[aaaab8b50000-aaaab8c21000 r-xp ...]
+```
+
+So during a **pipe** core dump the crashing task is still visible and `/proc/<pid>/{exe,status,maps}` all resolve. This **refutes the F72 "`/proc` race / reaped TGID" theory**: the process is not reaped while the helper runs.
+
+Combined with F80 (core is non-empty even with `RLIMIT_CORE=0` and inside a PID namespace), the mainline-behaviour picture is:
+- core arrives ✔
+- `/proc/<pid>` readable ✔
+⇒ LCR should complete and run `dumpstate`.
+
+**Therefore what remains is device-specific**, in one of two places:
+1. the vendor 3.8 kernel behaves differently from mainline for pipes (limit honoured, or a patched `do_coredump`), or
+2. LCR *does* complete on-device but the injected command fails for a mundane reason (e.g. `/data/chrome/r` still not executable, so `sh r` finds nothing).
+
+Point 2 is cheap to test and would not need any further alignment work.
