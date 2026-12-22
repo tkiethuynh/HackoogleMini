@@ -2377,3 +2377,26 @@ Probes this segment:
 3. Solve the evidence problem for `reach-defect`: candidates are a channel the kernel keeps (SysV shm, which persists after death and is readable by a later renderer), or `write(1,…)` if renderer stdout can be located on disk (`/data/chrome/log/` has two 2.0 kB entries whose contents are unread via the current listers).
 
 Device verified healthy at checkpoint: uptime 28577, `setup_state` 60, `wpa_configured` true, CDP 200.
+
+### F123. `shmget` is unreachable **and** syscall 194 is `ftruncate64`, not `shmget` — F92/F93 retracted (2026-12-23)
+
+Three results settle the SysV shm question:
+
+| probe | contents | outcome |
+|---|---|---|
+| `shm3` | syscall **194** alone, `(0, 4096, 0x1b6)` | **survived 126 s**, `sys194_ret = -22` |
+| `nr194` | syscall **194** with `(999, 0)` | **survived 130 s**, `sys194_ret = -9` (**EBADF**) |
+| `nr1` | syscall **999** (invalid) | **died at 1.66 s** |
+| `ipc1` | `sys_ipc(117)` with `SHMGET` call code 14, `(0, 4096, 0x1b6)` | **died at 2.85 s** |
+
+**194 is `ftruncate64`.** A bad descriptor on `ftruncate64(fd, len)` yields exactly `-EBADF (-9)`, which is what `nr194` returned while the renderer survived. This also explains F92/F93's `-22`: those probes passed a length (`4096`) as the *first* argument, so `ftruncate64(4096, 0x1b6)` failed `EINVAL` on the length/size check. **F92 and F93 are retracted** — they did not measure `shmget` at all.
+
+**The real SysV entry point is filtered.** `sys_ipc(117)` with a valid `SHMGET` call code kills the renderer at ~2.85 s, the same signature as the invalid-syscall control (`nr1`, 1.66 s) and unlike permitted calls, which return errno and let the process live 120 s+ (F107, F113, `shm3`, `nr194`). So on this device **SysV shared memory is not available from the renderer**, and every planning note that relied on `shmget`/`shmat` as a spray vehicle (F92, F93, blockers §15) is void.
+
+`nr1` is worth keeping: it confirms the death signature is short-latency (`~2 s`) for a denied syscall versus `>120 s` survival for a permitted one, which is now a reliable discriminator.
+
+**Consequences for the goal.**
+- The spray vehicle that the GhostLock plan depended on does not exist. Combined with F121 (the requeue handshake itself is fatal) the kernel route now has **two** independent blockers, not one.
+- The persistent-evidence idea that motivated looking at shm — a kernel-side object surviving process death — is unavailable for the same reason.
+
+**Still accurate from earlier work:** `core_pattern` at `0xC06C699C` (F95), the defect's presence (F90/F99), and the PI-futex calls being permitted and functional (F107/F113). What is missing is any way to (a) hold two tasks in the handshake without killing the renderer and (b) place controlled content at a kernel address. Neither is solved.
