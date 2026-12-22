@@ -2185,3 +2185,23 @@ This supersedes my earlier readings: F109 blamed thread-group signal propagation
 **Still genuinely unexplained:** `c2`/`c11` used `CLONE_THREAD` (permitted) and still died while the child entered `FUTEX_WAIT_REQUEUE_PI`. Note also that every single-threaded attempt at that call returns `-22 EINVAL` and **does not trap** (`ops2` with `uaddr2` self-owned, `ops3` with `uaddr2` unowned — both `-22`, both `post=200`). One candidate explanation: the wait requires the target PI futex to be **owned**, which neither `ops2` (owner = current, rejected) nor `ops3` (no owner at all) satisfied — so the real blocking path has still never been reached. The correct protocol (parent `LOCK_PI`s `uaddr2`, child waits, parent `CMP_REQUEUE_PI`s) has **not yet been run with the correct ABI**. That is the next probe.
 
 **Also observed:** a renderer crash leaves **no** record in `/data/chrome/minidumps/` (only `lockfile` and `metadata`), so post-mortem forensics must come from `localStorage` (F111) rather than crash dumps.
+
+### F115. Clean isolation: **PI-futex op + `clone(CLONE_THREAD)` in the same process = death.** Either alone is fine (2026-12-23)
+
+Every probe now run with the clean harness (pre-flight `cdp:200` enforced), results read from the scratch page:
+
+| probe | PI op? | clone? | survives |
+|---|---|---|---|
+| `ops`, `ops2`, `ops3` (single-threaded) | **yes** (`LOCK_PI`, `UNLOCK_PI`, `CMP_REQUEUE_PI`, `WAIT_REQUEUE_PI`) | no | **yes**, all `post=200` |
+| `c1`, `c13` | no (only `FUTEX_WAKE`) | yes (`CLONE_THREAD`) | **yes** |
+| `c12` | `LOCK_PI` (held) | yes | **no** |
+| `e1` | `LOCK_PI` → `UNLOCK_PI` (**released**) | yes | **no** |
+| `h1`, `h2` | `LOCK_PI` | yes | **no** |
+
+`c13` is the important control: it added `FUTEX_WAKE` (op 1) and `getpid` to the survivor `c1` and still survived, returning `clone=2192`, `getpid=2178`, `wake=0`. So extra syscalls before `clone` are harmless **as long as they are not PI ops**.
+
+`e1` is the sharper control: it **released** the PI lock (`LOCK_PI` then `UNLOCK_PI`) before cloning, and still died. So it is not "holding a PI lock at thread exit" — the mere act of having used the PI futex interface in a process that subsequently clones a `CLONE_THREAD` child is fatal.
+
+**Mechanism, stated as a hypothesis and not yet proven:** `FUTEX_LOCK_PI` creates a `futex_pi_state` and makes the task the `rt_mutex` owner of that futex word; the child created by `clone(CLONE_THREAD)` then interacts with that state in a way the renderer's environment does not survive (candidate causes: PI chain traversal touching the child's task struct, or a trap in a path only reached with both present). What is established is the **correlation**, which is what constrains the design: a PI handshake cannot coexist with thread creation in this process as currently structured.
+
+**Consequence for `reach-defect`.** The handshake needs two tasks — one owning `uaddr2`, one waiting on it — plus a requeuer. That is inherently >1 task in the same address space. If PI-then-clone always dies, the defect cannot be reached from this renderer, and the GhostLock route fails for an *environmental* reason rather than a cryptographic one. **The next two probes decide it:** (a) clone **first**, then `LOCK_PI` (order swap — if this survives, the constraint is only ordering and the handshake is still reachable), and (b) `LOCK_PI` in the parent with the child created **before** the lock, then the child performs `WAIT_REQUEUE_PI`.
