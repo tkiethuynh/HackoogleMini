@@ -1837,3 +1837,26 @@ That closes every non-kernel avenue reached in this investigation:
 So on this kernel the *legacy multiplexer* `socketcall` is filtered fatally while the individual socket-family calls are denied cleanly with EPERM. Either way the conclusion of F97 stands unchanged: **no socket can be created**, so no root daemon's Unix socket is reachable.
 
 This is the last measurement that changes anything; the remaining unknown (fake `rt_mutex_waiter` construction) cannot be resolved by further syscall probing.
+
+### F99. **RETRACTION of F91's mechanism claim.** `remove_waiter` stores **NULL**, not `&pi_lock` (2026-12-22)
+
+F91 said: *"the value stored is `&task->pi_lock` (task+0x320), not zero"* and built a theory on the stale value being a "known, computable kernel address". **That is wrong.** Authoritative objdump of the exact window in `/tmp/vmlinux2.raw`:
+
+```
+c012e930:  ldr  r2, [r8, #12]     @ r2 = task           (r8 = sp & ~0x1FFF -> thread_info)
+c012e934:  ldr  r3, [fp, #-52]
+c012e938:  mov  r0, #0            @ <-- the value that gets stored
+c012e93c:  str  r0, [r2, #812]    @ task->pi_blocked_on = NULL      (offset 0x32C)
+c012e940:  ldr  r0, [r8, #12]
+c012e944:  mov  r1, r3
+c012e948:  add  r0, r0, #800      @ &task->pi_lock  -> r0 ARGUMENT for the unlock below
+c012e94c:  bl   0xC055F960        @ rt_mutex/spin unlock
+```
+
+The `add r0, r0, #800` I misread at F91 `0xC012E918`/`0xC012E948` is constructing the **lock pointer passed to the unlock helper**, not the stored value. The store is a plain `mov r0,#0` → `str`.
+
+**Corrected description of GhostLock on this build:** the rollback sets **`current->pi_blocked_on = NULL`** unconditionally, instead of clearing `waiter->task->pi_blocked_on`. The consequence is the classic one: `current`'s PI bookkeeping is wiped while the proxy waiter is still linked into the lock's `pi_waiters` plist, so later PI walks can treat a `rt_mutex_waiter` as orphaned/partially-initialised — the upstream bug that `3bfdc63936dd` fixed by using `waiter->task`.
+
+**Why this matters for planning:** a NULL stale value is *less* directly useful than a known-address stale value — there is no pre-existing kernel pointer to pivot from. So F91's proposed direction ("derived from the `&pi_lock` stale value") is void, and the remaining work is the standard fake-waiter construction (place a controlled `rt_mutex_waiter` where the PI walk will read it), which is what agy job117's layout reference is for.
+
+Both F90 and F91 are retained for history but **F99 supersedes the mechanism claim in both**.
