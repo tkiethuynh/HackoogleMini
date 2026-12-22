@@ -1764,3 +1764,21 @@ Running tally of the seccomp surface for the kernel route (all measured this ses
 | `prctl(PR_GET/SET_DUMPABLE)` (F79) | `prctl(PR_GET_NO_NEW_PRIVS)` (F86) |
 | `mmap`/`mprotect`/`clone`/`write`/`nanosleep`/`getpid` | `msgget` (F92) |
 | denied with EPERM: `open`, `openat`, `access`, `setrlimit`, `prlimit64`, `socket`, `connect`, `readlink`, `chmod`, `*at` dir ops | |
+
+### F95. `core_pattern` buffer **verified by its ctl_table entry** — `0xC06C699C`, 128 bytes, mode 0644 (2026-12-22)
+
+F88 located the buffer by content heuristic (`"core"` + zero padding). It is now confirmed structurally: exactly one 4-byte word in the whole image references it, and that word is the `data` field of the `core_pattern` sysctl entry.
+
+```
+ctl_table entry @ vaddr 0xC06BEFB0
+  procname     = 0xC062BC78  -> "core_pattern"
+  data         = 0xC06C699C  <- the writable buffer
+  maxlen       = 128          (CORENAME_MAX_SIZE)
+  mode         = 0644
+  proc_handler = 0x0
+  extra1/2     = 0xC00E9CE8 / 0x0
+```
+
+Every field is self-consistent (`maxlen` 128 == `CORENAME_MAX_SIZE`, `procname` resolving to the literal `"core_pattern"`), so this is not a look-alike. With link base `0xC0008000` and `file_offset = vaddr − 0xC0008000`, that gives a **single 4-byte write of `|/data/chrome/x` into `0xC06C699C`** as the end goal of the kernel route (F87), requiring no kallsyms and no symbol resolution.
+
+Remaining work is unchanged and non-trivial: obtaining that write. The GhostLock defect is confirmed present in this exact kernel (F90/F91), the trigger syscalls are permitted (F85/F89), a spray vehicle is available (F93), and priority control for the two-thread setup is permitted (F94) — but no write primitive has been demonstrated.
