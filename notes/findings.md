@@ -3283,3 +3283,9 @@ Evidence: `evidence/20261223-F164-wpa-supplicant-noexec.txt`. Binary `work/fw378
 **Therefore the wifi config is a chrome-writable root-adjacent input with no execution sink.** Route closed, consistent with the pre-existing note ("no `system`/`popen`/`execl` and dynamic EAP/engine are compiled out") — now verified directly against the shipped binary rather than recalled.
 
 **This satisfies the `task-datawifi` assessment** (the second half — "assess wpa_supplicant's chrome-writable config as a root-input surface"): the answer is no usable sink. The first half (write a *tested* restore path) is moot for exploitation purposes but is recorded as the reason no write was ever staged: there was nothing worth staging, and writing the live wifi config would risk the device with no upside.
+
+### F165. PI-inversion death is **not** caused by NULL-TLS in the raw clones. `b24` (b11 with a real TPIDRURO TLS) still dies. (2026-12-23)
+
+Evidence: `evidence/20261223-F165-b24-real-tls.txt`. `b24` = `b11` exactly, but clones pass `tls = TPIDRURO` (read via `mrc p15,0,r8,c13,c0,3`) instead of 0. Result: **2/3 die (1.27 / 3.98 s), 1 wedge**. So giving the spawned threads a valid TLS pointer does not rescue the PI-inversion fatality. The libc/pthread "real thread" hypothesis is refuted as the cause.
+
+Note the non-determinism (2 die, 1 wedge) — consistent with F161/F163: this is a timing-sensitive renderer kill, not a deterministic kernel panic.
