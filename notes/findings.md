@@ -1629,3 +1629,29 @@ F84 concluded that "cred-LPE is useless" because the seccomp filter is inherited
 - The device's `task_struct`/`cred` offsets are `.config`-dependent and must be recovered from `/tmp/vmlinux2.raw` (now successfully decompressed from the zImage — a new capability this session, see F88).
 
 This reopens the kernel route with a concrete, testable end goal, replacing F84's premature "structurally useless" verdict.
+
+### F88. Kernel image recovered and key addresses located — the kallsyms blocker is gone (2026-12-22)
+
+The notes' GhostLock plan stalled on "cred/fops/commit_creds addresses must be recovered from stripped `work/vmlinux` (no kallsyms)". That blocker is now removed in two independent ways.
+
+**1. The zImage decompresses cleanly.** Find the xz magic (`\xfd7zXZ` at file offset `0x6179` of `work/fw378/boot.img.kernel`), trim the trailing padding so the stream ends at its `YZ` footer, then:
+
+```
+xz -dc /tmp/kernel2.xz > /tmp/vmlinux2.raw     # 7,237,056 bytes, 32-bit ARM, kernel 3.8.13+
+```
+
+The image is **position-dependent** with link base **`0xC0008000`**, verified by decoding at the addresses F41 quotes: `file_offset = vaddr - 0xC0008000`, and `0xC012E8CC` (`remove_waiter`) lands on `0dc0a0e1` = `mov ip, sp`, a genuine ARM function prologue.
+
+**2. `kallsyms` IS present** (so F41/F43's "no kallsyms" is wrong). Strings for `do_coredump`, `printk`, `schedule`, `kmalloc` and the literal `kallsyms` (at file `0x6279c8`, inside a format string) all exist, and around `0x5695c0` there is a symbol-name record preceded by its `\x01\x00\x00\x00` type/count fields. A full `kallsyms_names` token-table walk was not completed, but it is no longer required — see (3).
+
+**3. The end goal needs no symbols at all.** For the F87 route (kernel arbitrary write → make the kernel spawn a root process) the only address required is the `core_pattern` buffer itself, and it is found:
+
+```
+core_pattern buffer: file 0x6be99c  ->  vaddr 0xC06C699C   (contents "core", 59+ NUL pad)
+```
+
+That is a writable `.data` buffer of `CORENAME_MAX_SIZE` (128) bytes. A single arbitrary write of `|/data/chrome/x\0` there converts every subsequent crash into a root-executed helper that is outside our seccomp filter and outside `no_new_privs` (F87) — and unlike the `live_crash_reporter` route it does **not** care that F82 makes renderer cores empty, because our own script need not read stdin.
+
+Also located: `modprobe_path`'s `"modprobe"` string at file `0x625744` (vaddr `0xC0625744`), an alternative target for the same primitive.
+
+**Still missing:** the arbitrary-write primitive itself. F85 shows `FUTEX_LOCK_PI` reaches the kernel (EFAULT); the `rt_mutex_waiter` layout needed for the 3.8 rollback path is only estimated (`notes/agy-job117-rtmutex-cred-layout.md`), and `task_struct`/`cred` offsets must be recovered from this image rather than assumed.
