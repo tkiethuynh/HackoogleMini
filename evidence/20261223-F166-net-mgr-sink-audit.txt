@@ -1,0 +1,30 @@
+=== net_mgr (root daemon) command/sink audit — static, 2026-12-23 ===
+Binary: work/fw378/squashfs-root/bin/net_mgr
+Runs as: root (init.rc:578 "service net_mgr /bin/net_mgr"; socket net_mgr seqpacket 0660 root net_mgr)
+chrome reachable: YES - chrome user in group net_mgr (init.rc:455), socket mode 0660 root:net_mgr
+
+Wire protocol (libsysutils FrameworkListener):
+  onDataAvailable(0x3b24): recv(fd,buf,0x400); last byte must be NUL else error 500.
+  dispatchCommand(0x3c58): split on space/tab, "..." quoting, \\ escapes, max 26 args.
+
+Sinks and their input validation:
+  dns google_server -> system() 0x8596 : FIXED string (flock adjust_resolv_conf_priority). No arg.
+  nat start <iface> <client_ip> -> system() 0xbe16 :
+      iface  : strlen<16 (bb82 cmn r0,#0x10) AND per-char [A-Za-z0-9] (bbde-bc00)
+      client_ip: strlen<16 AND per-char [0-9a-fA-F:.] (bc8e-bc9e)
+      => NO shell metacharacter can pass. "Invalid interface/client_ip" on failure.
+  nat stop -> system() 0xbf5c : FIXED "iptables -t nat -F".
+  hotspot ... -> writes /tmp/hostapd.conf (SSID/passphrase unescaped, F70); execv argv FIXED.
+  speed_test -> libcurl (curl_easy_setopt/perform), NO shell; arg parsed via strtoul.
+  sta powersave 0|1 -> property/mode set, no shell.
+  netcheck -> ping via popen 0xfe68 with FIXED program+targets (8.8.8.8 etc), iface from system state.
+  coredump -> execl 0x128fe ("gzip" on internal wpa coredump path). No attacker string.
+
+Callers: cast_shell sends only "dns google_server"; libcast_wifi sends "sta powersave"/"netcheck";
+libcast_hotspot sends "hotspot..."/"set_bssid". No caller sends "nat" or attacker targets.
+
+VERDICT: net_mgr has NO reachable attacker-controlled shell/exec sink.
+  - Only argument-bearing shell sink (nat start) is alnum/hex constrained, <16 chars.
+  - SSID/passphrase reach /tmp/hostapd.conf but never a shell or exec argv.
+  - No net_mgr command forwards a URL/host to popen; ping targets are literals.
+Route CLOSED at source.

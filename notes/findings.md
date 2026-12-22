@@ -3289,3 +3289,24 @@ Evidence: `evidence/20261223-F164-wpa-supplicant-noexec.txt`. Binary `work/fw378
 Evidence: `evidence/20261223-F165-b24-real-tls.txt`. `b24` = `b11` exactly, but clones pass `tls = TPIDRURO` (read via `mrc p15,0,r8,c13,c0,3`) instead of 0. Result: **2/3 die (1.27 / 3.98 s), 1 wedge**. So giving the spawned threads a valid TLS pointer does not rescue the PI-inversion fatality. The libc/pthread "real thread" hypothesis is refuted as the cause.
 
 Note the non-determinism (2 die, 1 wedge) — consistent with F161/F163: this is a timing-sensitive renderer kill, not a deterministic kernel panic.
+
+### F166. `net_mgr` (root daemon, chrome-reachable via group `net_mgr`) has **no attacker-reachable shell/exec sink**. Route closed at source. (2026-12-23)
+
+Evidence: `evidence/20261223-F166-net-mgr-sink-audit.txt` (full static trace of the dispatcher `0x7e0c`, all `system`/`popen`/`execv`/`execl` call sites, and the `FrameworkListener` wire protocol).
+
+**Why this was worth checking.** `net_mgr` runs as **root** (`init.rc:578`), listens on `/dev/socket/net_mgr` `0660 root:net_mgr`, and the **chrome user is in group `net_mgr`** (`init.rc:455`) — so the chrome process *can* speak to it, and it genuinely imports `system`/`popen`/`execv`/`execl` (unlike wpa_supplicant). If any command argument reached a shell unescaped, that would be a one-step root command channel. This was the strongest remaining non-kernel lead.
+
+**Measured result — every sink is either fixed or tightly constrained:**
+
+| command | sink | attacker-controlled part | check |
+|---|---|---|---|
+| `dns google_server` | `system()` `0x8596` | none | fixed string |
+| `nat start <iface> <client_ip>` | `system()` `0xbe16` | iface, client_ip | iface `strlen<16` **and** per-char `[A-Za-z0-9]` (`0xbbde–0xbc00`); client_ip `strlen<16` **and** `[0-9a-fA-F:.]` (`0xbc8e–0xbc9e`) |
+| `nat stop` | `system()` `0xbf5c` | none | fixed `iptables -t nat -F` |
+| `hotspot …` | writes `/tmp/hostapd.conf`, `execv` FIXED argv | SSID/passphrase → conf | never reaches a shell; exec argv is literal |
+| `speed_test` | libcurl | numeric (strtoul) | **no shell at all** |
+| `sta powersave 0\|1`, `netcheck`, `coredump` | property/netlink/`execl` fixed | none | literals |
+
+**No metacharacter survives the only argument-bearing shell sink.** `nat start` rejects any byte outside `[A-Za-z0-9]` (iface) or `[0-9a-fA-F:.]` (client_ip), so `;`, `|`, `` ` ``, `$`, spaces, newlines are all blocked before `system()`. The ping `popen` (`0xfe68`) is fed only literal targets (`8.8.8.8`, `www.google.com`, parsed gateway) and a system-state interface — not a command argument. And no shipped caller (`cast_shell`, `libcast_wifi`, `libcast_hotspot`) even sends `nat` or a target.
+
+**Conclusion.** Even granted chrome's access to the socket, there is no injection. Combined with F164 (`/data/wifi` config has no exec/dlopen sink), the entire "chrome-writable / chrome-reachable root-daemon input" family is now closed **at the source level**: `watchdog` (F140, boot-window miss + no restart), `sysmond` (F134/F136), `update_engine` (F105), `wpa_supplicant` (F164), `net_mgr` (this entry).
