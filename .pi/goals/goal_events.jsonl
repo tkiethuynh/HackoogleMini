@@ -199,3 +199,4 @@
 {"type":"task_started","goalId":"mxyvvwbv-dgs8gj","taskId":"task-f140","at":"2026-12-22T15:54:02.477Z"}
 {"type":"task_complete","goalId":"mxyvvwbv-dgs8gj","taskId":"task-f140","evidence":"F140 appended to notes/findings.md (explicit retraction, cites evidence/20261222-bootrace-valid-run.txt: CDP 200 boot+33.3s vs config read ~boot+8-15s, oracle False); HANDOFF.md §4 + notes/blockers.md","at":"2026-12-22T15:55:44.980Z"}
 {"type":"task_started","goalId":"mxyvvwbv-dgs8gj","taskId":"task-requeue-death","at":"2026-12-22T15:55:44.993Z"}
+{"type":"task_complete","goalId":"mxyvvwbv-dgs8gj","taskId":"task-requeue-death","evidence":"F141 + evidence/20261222-requeue-death-characterisation.txt: death mechanism characterised. Marginally instrument artefact (poll-loop readout kills renderer alone: dF-minimal died 4.58s vs dF-wide sur","at":"2026-12-22T16:56:03.272Z"}

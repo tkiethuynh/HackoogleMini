@@ -5,13 +5,13 @@
   "status": "active",
   "autoContinue": true,
   "usage": {
-    "tokensUsed": 314915,
-    "activeSeconds": 5730
+    "tokensUsed": 343796,
+    "activeSeconds": 7162
   },
   "sisyphus": false,
-  "revision": 111,
+  "revision": 127,
   "createdAt": "2026-12-22T15:53:53.515Z",
-  "updatedAt": "2026-12-22T16:55:56.552Z",
+  "updatedAt": "2026-12-22T17:19:56.893Z",
   "scheduler": {
     "version": 1,
     "owner": "01a29c9b-53c0-7302-8d78-2b899adce9d8",
@@ -43,8 +43,10 @@
       {
         "id": "task-requeue-death",
         "title": "Characterise the unexplained futex-requeue fatality: determine which task dies, which signal/exit path, and whether the CLONE_THREAD child survives — decide if it is a genuine filter/containment effect or a probe artefact",
-        "status": "pending",
-        "verificationContract": "A new F-number records the death mechanism with at least one probe that separates 'child dies first' from 'parent dies first' and from 'whole mm killed'; a control probe isolates the ingredient; verdict states artefact vs filter with evidence file named"
+        "status": "complete",
+        "verificationContract": "A new F-number records the death mechanism with at least one probe that separates 'child dies first' from 'parent dies first' and from 'whole mm killed'; a control probe isolates the ingredient; verdict states artefact vs filter with evidence file named",
+        "completedAt": "2026-12-22T16:56:03.271Z",
+        "evidence": "F141 + evidence/20261222-requeue-death-characterisation.txt: death mechanism characterised. Marginally instrument artefact (poll-loop readout kills renderer alone: dF-minimal died 4.58s vs dF-wide sur"
       },
       {
         "id": "task-ghostlock",
@@ -74,8 +76,7 @@
     "blockCompletion": true,
     "proposedAt": "2026-12-22T15:53:48.526Z"
   },
-  "activePath": ".pi/goals/active_goal_2026122222535351_mxyvvwbv-dgs8gj.md",
-  "currentTaskId": "task-requeue-death"
+  "activePath": ".pi/goals/active_goal_2026122222535351_mxyvvwbv-dgs8gj.md"
 }
 
 # Goal Prompt
@@ -107,14 +108,14 @@ If blocked: Stop and ask the user. Report the specific blocker, what was measure
 - Status: running
 - Auto-continue: on
 - Sisyphus mode: no
-- Time spent: 1h35m30s
-- Tokens used: 315K (314,915) tokens
+- Time spent: 1h59m22s
+- Tokens used: 344K (343,796) tokens
 - Verification contract: Before marking complete, re-read this contract and confirm each item: (1) the uid=0 evidence file exists and its contents are quoted in the verdict; or, if negative, every route in the task tree has a closing evidence file named; (2) `notes/findings.md` has an F-number for each result and any retraction is stated as a retraction; (3) `HANDOFF.md` and `notes/blockers.md` reflect the final state; (4) `git log --oneline -5` shows the closing commits; (5) device left clean — CDP 200, `/tmp/watchdog/watchdog.conf` inert, zero watchers running, uptime climbing, `setup_state` unchanged.
 ## Tasks
 
 <!-- blockCompletion: true -->
 - [x] task-f140: Record F140: retract F139's exploitability claim for the watchdog /tmp route, with the measured boot-window timing; update HANDOFF.md §4 and notes/blockers.md; commit — evidence: F140 appended to notes/findings.md (explicit retraction, cites evidence/20261222-bootrace-valid-run.txt: CDP 200 boot+33.3s vs config read ~boot+8-15s, oracle False); HANDOFF.md §4 + notes/blockers.md
-- [ ] task-requeue-death: Characterise the unexplained futex-requeue fatality: determine which task dies, which signal/exit path, and whether the CLONE_THREAD child survives — decide if it is a genuine filter/containment effect or a probe artefact — contract: A new F-number records the death mechanism with at least one probe that separates 'child dies first' from 'parent dies first' and from 'whole mm killed'; a control probe isolates the ingredient; verdict states artefact vs filter with evidence file named
+- [x] task-requeue-death: Characterise the unexplained futex-requeue fatality: determine which task dies, which signal/exit path, and whether the CLONE_THREAD child survives — decide if it is a genuine filter/containment effect or a probe artefact — evidence: F141 + evidence/20261222-requeue-death-characterisation.txt: death mechanism characterised. Marginally instrument artefact (poll-loop readout kills renderer alone: dF-minimal died 4.58s vs dF-wide sur
 - [ ] task-ghostlock: If the requeue fatality is an artefact, drive the GhostLock trigger to a core_pattern overwrite and a uid=0 command channel — contract: Either a uid=0 evidence file (id output) plus the F-number recording it, or an explicit negative F-number stating which primitive failed and its evidence file
 - [ ] task-datawifi: Write and test a restore path for /data/wifi, then assess wpa_supplicant's chrome-writable config as a root-input surface — contract: A tested restore path is demonstrated (save-good-config → corrupt → verified copy-back, Wi-Fi returns) before any assessment write; assessment result recorded as an F-number with evidence file, or explicitly recorded as skipped with the reason
 - [ ] task-bootwindow: Test whether the Cast receiver app can be made to run at boot and write /tmp/watchdog/watchdog.conf before watchdog's config read — contract: An F-number records whether a receiver page executes before boot+8 s, with evidence from a measured boot run (boot-relative timeline) or a static image fact that rules it out

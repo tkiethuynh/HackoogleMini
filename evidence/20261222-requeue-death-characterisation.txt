@@ -147,3 +147,52 @@
 #    The requeue handshake needs both tasks ALIVE simultaneously (WAIT_REQUEUE_PI in one,
 #    CMP_REQUEUE_PI in the other) — so the handshake still cannot be performed to
 #    completion. Route stays closed, but on a different, now-measured reason.
+
+# ============================== THIRD ROUND: THE RETURN IS THE TRIGGER ==============================
+[control]  e7  single-threaded CMP_REQUEUE_PI (op 13), NO clone, then RETURN
+    e7-run1     first_bad=never  last_good=1.04s
+                out="base=0xb2cec000 ... 14=0 18=-22 ..."   -> SURVIVED
+    e7-run2     first_bad=never  last_good=0.67s
+                out="base=0xb2c2c000 ... 14=0 18=-22 ..."   -> SURVIVED
+                (18 = -22 = EINVAL from the requeue: permitted, returns errno, no trap)
+
+[test]     e1  clone(CLONE_THREAD), child parked, parent heartbeats — **NOTHING EVER RETURNS**
+    e1          first_bad=never  last_good=60.22s          -> SURVIVED 60s
+                => "two tasks alive at once" is NOT fatal by itself.
+
+[test]     e2  FULL requeue-PI handshake (no parent LOCK_PI), then BOTH TASKS PARK FOREVER
+    e2-1        first_bad=never  last_good=60.26s          -> SURVIVED 60s
+    e2-2        first_bad=never  last_good=60.12s          -> SURVIVED 60s
+                => THE HANDSHAKE IS EXECUTABLE ON-DEVICE. F132's closure is refuted.
+
+[test]     e3  same handshake, child EXITS after its wait, parent waits 2s then RETURNS
+    e3-1        first_bad=never  last_good=60.08s  out=<empty>   SURVIVED (evaluated promise never resolved)
+    e3-2        first_bad=2.4970 last_good=60.08s  out=<empty>   content process died on teardown
+
+[test]     e4  handshake, 200ms settle, child exits, parent returns immediately
+    e4-1..3     first_bad=never  last_good~60s  out=<empty>       SURVIVED (renderer JS thread left parked)
+
+[test]     e5  handshake with a POLLING parent (50ms nanosleeps) that returns
+    e5-1        first_bad=3.9920 last_good=1.75s  -> DIED
+    e5-2        first_bad=4.1128 last_good=1.87s  -> DIED
+    e5-3        first_bad=3.9338 last_good=1.69s  -> DIED
+
+[test]     e6  parent requeues; child NEVER enters WAIT_REQUEUE_PI (sleeps 300ms, exits);
+                parent polls then returns
+    e6-1        first_bad=4.2490 last_good=2.01s  -> DIED
+    e6-2        first_bad=1.5865 last_good=1.35s  -> DIED
+                => the death does NOT require the waiter side of the handshake at all.
+
+# ============================== REVISED CONCLUSION ==============================
+# The fatality is a property of EVAL RETURN with a live cloned task, not of any futex.
+# Confirmed shape: probes that park forever (e1, e2, e4) survive indefinitely; probes that
+# return from the eval with a cloned task alive (d9, c27, e5, e6, c34, c35) die within 2-16s;
+# the same requeue without any clone (e7) survives and returns a clean EINVAL.
+#
+# **The `/data/chrome` result channel is unavailable to any probe that exercises a thread.**
+# Every surviving thread probe (e3, e4, d11-retry) came back with out=<empty>: the evaluated
+# promise never resolves because the parked helper thread holds the JS execution context.
+# So a working handshake is observable ONLY as "the renderer is still alive N seconds later".
+#
+# This is why F132 read as a closure: their probes both (a) used a readout that could kill
+# the renderer and (b) returned from the eval. Neither was controlled.

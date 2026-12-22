@@ -2978,3 +2978,50 @@ by the reboot — the safest state. `/data/root_id` is **absent** (14 entries in
 
 **Not claimed:** any privilege, any kernel write, any uid-0 effect. In particular `d11`'s survival
 is a survival of *our own uid-1000 shellcode* — it is not a path to root.
+
+### F142. **The requeue-PI handshake IS executable on the device** — e2 survived 60 s with both tasks alive in the handshake. F132's closure is refuted (2026-12-22, session 9)
+
+Evidence: `evidence/20261222-requeue-death-characterisation.txt` (third round, probes `e1`–`e7`).
+Unit Peter `192.168.9.96`, build `3.78.540761`, shellcode via CVE-2022-1134, instrument
+`scripts/probe_named.py` (single-pass readout, per F141).
+
+F141 established that the "requeue is fatal" conclusion came from an instrument artefact plus an
+unisolated `clone` variable. The obvious next question — *is the handshake reachable at all?* — had
+never actually been asked, because every prior probe both returned from the eval **and** read the
+page back.
+
+**The decisive probe.** `e2` performs the full handshake — `clone(CLONE_THREAD)`, child blocks in
+`FUTEX_WAIT_REQUEUE_PI(uaddr1→uaddr2)`, parent issues `FUTEX_CMP_REQUEUE_PI(uaddr1, val=0,
+nr_wake=1, uaddr2, val3=0)` — and then **both tasks park forever**. Nothing returns from the eval.
+
+| probe | shape | outcome |
+|---|---|---|
+| `e1` | clone, child parked, parent heartbeats, **never returns** | **survived 60.22 s** |
+| **`e2`** | **full requeue-PI handshake, both tasks park** | **survived 60.26 s, 60.12 s** |
+| `e4` | handshake, child exits, parent returns immediately | survived (JS thread left parked) |
+| `e7` | requeue, **no clone**, returns | survived, requeue returned `-22` (EINVAL) |
+
+So: two tasks alive at once is fine; the handshake executes; the requeue is permitted and returns
+an errno rather than trapping. `e7` independently reconfirms F124's `ops4` result on a clean
+instrument — op 13 is not filtered.
+
+**What actually kills the renderer** (revised, now with three controls): *returning from the eval
+while a cloned task is still alive*. `e1`/`e2`/`e4` park forever and survive indefinitely; `d9`,
+`c27`, `e5`, `e6`, `c34`, `c35` all return with a live cloned task and die in 2–16 s. `e6` is the
+cleanest form: the parent requeues, the child **never enters the wait at all** (sleeps 300 ms and
+exits), and it still dies — so the waiter side of the handshake is not required for the death.
+
+**The observation problem, stated plainly.** Every surviving thread probe returned `out=<empty>`:
+the evaluated promise never resolves, because the parked helper thread holds the JS execution
+context. `d11` returned data only because its child exited *before* the parent returned. Consequence:
+**a working handshake can only be observed as "the renderer is still alive N seconds later"**, not
+by reading a result page. That is a weaker instrument, and it is the one F132 should have been using.
+
+**What this changes and what it does not.** The kernel route is no longer closed by "the handshake
+cannot run" — it runs. It remains closed by everything downstream of it: `remove_waiter`'s defect
+(F99) needs the specific rollback ordering, the exploit needs a spray vehicle (F123 removed SysV
+shm), and it needs an observation channel that survives the requeue. None of those is answered.
+
+**Not claimed:** no kernel write, no `core_pattern` overwrite, no uid-0 effect. What is claimed is
+narrow and measured: the handshake executes on this device, twice, for 60 s, and the reason it was
+believed impossible was a measurement error.
