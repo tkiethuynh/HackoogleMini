@@ -1,0 +1,43 @@
+=== wpa_supplicant static analysis: Tue Dec 22 09:16:59 PM UTC 2026 ===
+binary: work/fw378/squashfs-root/bin/wpa_supplicant
+size: 748400 bytes
+version: wpa_supplicant v2.6-devel-3.78
+
+--- dynamic symbols matching exec|system|popen|fork|dlopen|spawn (count) ---
+0
+
+--- config parser: does it read any key that leads to a path/command? ---
+config keys seen in strings:
+anonymous_identity
+ap_scan
+ap_scan=%d
+ca_cert
+ca_cert2
+ca_cert2_id
+ca_cert_id
+client_cert
+client_cert2
+ctrl_interface
+ctrl_interface_group
+ctrl_interface_group=%d
+ctrl_interface_group=%d (from group name '%s')
+ctrl_interface_group=%s
+ctrl_interface=%s
+driver_param
+driver_param=%s
+eap_identity_req
+eap methods
+eapol_flags
+eapol_tx_sock=%d
+eapol_version
+eapol_version=%d
+eap parameter needed
+eap_session_id=
+eap_tls_check_blob
+eap_tls_version=%s
+eap_workaround
+engine
+engine2
+
+--- decide: route closed if zero exec symbols ---
+RESULT: CLOSED - wpa_supplicant imports 0 process-execution primitives; it cannot run a command from config.

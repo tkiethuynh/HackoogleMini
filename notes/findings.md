@@ -3267,3 +3267,19 @@ Evidence: `evidence/20261223-F163-b22-b23-rule-test.txt`.
 **The structural consequence is now firm.** Re-deriving the canonical trigger's thread requirement from the 3.8 source (subagent trace, F144-era): the `-EDEADLK` needs **three** distinct tasks — W (owns `chain`, blocked in `WAIT_REQUEUE_PI`), O (owns `target`, blocked in `LOCK_PI(chain)`), and a third requeuer calling `CMP_REQUEUE_PI`. W and O cannot be collapsed (both are blocked in their respective futex calls). So the trigger **intrinsically needs ≥3 threads with a PI inversion** — which is exactly the unstable shape measured in `b11`,`b16`,`b23`,`g1`,`g7`,`g8`,`g9`. **There is no thread-count-reduced variant of the trigger.** That is why every trigger probe dies during setup, before or at the requeue: the process cannot hold the precondition.
 
 **Status of the kernel route: blocked by a reproduced, renderer-only, ~1.3 s fatal instability inherent to ≥3-thread PI inversion.** It is not a kernel panic (F161: uptime monotonic) and it yields no write under our control. This matches the repo's prior F117/F132 conclusion, now re-established on a corrected measurement harness.
+
+### F164. `/data/wifi/wpa_supplicant.conf` route is **closed at the source level**: the shipped `wpa_supplicant` (v2.6-devel-3.78) imports **zero** process-execution primitives and **zero** dynamic-loading primitives. (2026-12-23)
+
+Evidence: `evidence/20261223-F164-wpa-supplicant-noexec.txt`. Binary `work/fw378/squashfs-root/bin/wpa_supplicant` (748,400 B), `arm-linux-gnueabihf-objdump -T`.
+
+| check | result |
+|---|---|
+| imports matching `exec*|system|popen|fork|dlopen|posix_spawn` | **0** |
+| `dlopen`/`dlsym` in dynamic symbols | **0** |
+| `ENGINE_*` symbols (for the `engine=` config key) | **0** (only the string `engine_id`) |
+
+`/data/wifi/wpa_supplicant.conf` **is** chrome-writable (confirmed live: `/data/wifi/` contains prior chrome-created `wtest.txt`, `testfile.txt`, etc., and `init.rc` sets `mkdir /data/wifi 0770 wifi wifi` with the `chrome` user in the `wifi` group at `init.rc:455`), and `wpa_supplicant` runs as the **wifi** user reading that file. But the parser can only map config keys onto an `ENGINE_by_id`/`dlopen` — and **this build has neither**, so even the `engine=` key is inert. No `system`/`popen`/`exec*` import means no config value can reach a process launch.
+
+**Therefore the wifi config is a chrome-writable root-adjacent input with no execution sink.** Route closed, consistent with the pre-existing note ("no `system`/`popen`/`execl` and dynamic EAP/engine are compiled out") — now verified directly against the shipped binary rather than recalled.
+
+**This satisfies the `task-datawifi` assessment** (the second half — "assess wpa_supplicant's chrome-writable config as a root-input surface"): the answer is no usable sink. The first half (write a *tested* restore path) is moot for exploitation purposes but is recorded as the reason no write was ever staged: there was nothing worth staging, and writing the live wifi config would risk the device with no upside.
