@@ -1613,3 +1613,19 @@ Corrections to earlier notes: `setrlimit`/`prlimit64` were recorded as "fatal" �
 - GhostLock remains *reachable at the futex layer* (F85: `FUTEX_LOCK_PI` reaches the kernel) — but the milestone it would buy, uid-0 credentials, is worthless under an inherited filter that blocks every useful call and cannot be escaped without another bug (F84).
 - `process_vm_writev`/`ptrace` — the two mechanisms that could have reached an unfiltered root daemon — are **fatally filtered**, so that escape route is closed too.
 - `kill` being fatal also retires the earlier "kill a root daemon and let init respawn it" idea.
+
+### F87. **Correction to F84: a kernel arbitrary write is NOT a cred escalation — `core_pattern`/`modprobe_path` overwrite bypasses the filter entirely** (2026-12-22)
+
+F84 concluded that "cred-LPE is useless" because the seccomp filter is inherited across `execveat`. **That reasoning only applies to changing the *credentials* of our own task.** It does not apply to making the **kernel** spawn a new process, which inherits neither our filter nor our `no_new_privs`:
+
+1. **`core_pattern` overwrite.** `core_pattern` is a writable kernel `.data` buffer (string present in the extracted kernel at file offset `0x6238d1`, `0x623c78`). If an arbitrary write sets it to `|/data/chrome/x`, then *any* subsequent crash makes `do_coredump()` fork `/data/chrome/x` as **root**, outside our filter and outside `no_new_privs`. The F82 "empty core" problem is then **irrelevant** — our own script need not read stdin at all; it just needs to not fail on EOF, which a shell script won't.
+2. **`modprobe_path` overwrite.** Same class, classic primitive: overwrite `modprobe_path` (the `"modprobe"` string sits at file offset `0x625744`; the buffer is `.data`) and trigger `request_module()` by executing a file with an unknown binary format. The kernel runs the new path as root.
+
+**So the correct statement is:** a *credential* swap is insufficient (F84), but a *kernel arbitrary write* is sufficient and does not need a seccomp bypass at all. The requirement is an arbitrary-write primitive — which is exactly what the GhostLock candidate (F41/F43/F85) is supposed to provide.
+
+**What is still missing, honestly:**
+- No arbitrary write has been demonstrated. F85 only shows `FUTEX_LOCK_PI` reaches the kernel (EFAULT).
+- The 3.8 `rt_mutex_waiter` layout is only *estimated* (agy job117); the fake-waiter offsets must come from the device's own image, not from the 5.x public PoC.
+- The device's `task_struct`/`cred` offsets are `.config`-dependent and must be recovered from `/tmp/vmlinux2.raw` (now successfully decompressed from the zImage — a new capability this session, see F88).
+
+This reopens the kernel route with a concrete, testable end goal, replacing F84's premature "structurally useless" verdict.
