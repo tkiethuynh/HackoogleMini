@@ -2092,3 +2092,23 @@ All probes taken on Peter, each isolated by a `cast_relaunch.py` cycle between a
 **What the next design must do instead (not yet run):** persist results *outside* the dying process before the fatal call. Concretely: the child writes its state into a file under `/data/chrome` (chrome-writable, and downloads/`file://` reads already work) *before* entering the PI wait, and the parent's last act is to write a "reached N" marker. Then the renderer's death costs nothing — the evidence is on disk and can be read back after relaunch. Without that, further bisect variants are uninformative by construction.
 
 Device verified healthy after the series: uptime increasing, `setup_state` 60, `wpa_configured` true.
+
+### F111. Solved: a persistent evidence channel that survives renderer death (2026-12-23)
+
+**The structural blocker from F110 is fixed.** Until now every informative probe died with the renderer, so `debug-clone` could not be completed: the fatal variant was exactly the variant that carried the information.
+
+**The channel: `localStorage`.** It is disk-backed under `/data/chrome/Local Storage` (chrome-writable, F104) and is re-read from disk when the renderer is recreated.
+
+**Verification on the device, in order:**
+1. Wrote a marker: `localStorage.setItem('survive','BEFORE-KILL-1797912792388')` → `keys=1`.
+2. Ran a **known-fatal** probe (`c3`, the non-CLONE_THREAD child blocking in `FUTEX_WAIT_REQUEUE_PI`) → `cdp` went `200` → **`000`**, i.e. the renderer died exactly as before.
+3. Relaunched via `cast_relaunch.py` → `cdp:200`.
+4. Read it back: **`survive=BEFORE-KILL-1797912792388 | keys=2`** — the marker survived both the renderer's death and the relaunch.
+
+**Also confirmed this pass:** `write(1, buf, 8)` from shellcode returns **`8`** with the renderer surviving, so `write` is usable as a *non-persistent* progress channel too (useful for probes that do not die).
+
+**Why this unblocks the plan.** The `debug-clone` contract requires "every non-killing variant must return a result block proving the child ran", and the informative variants are precisely the killing ones. With `localStorage` the child can record its state **before** the fatal call, and the parent can record its own progress independently — so a post-mortem read gives the answer even though the process is gone.
+
+**Caveat kept explicit:** `localStorage` writes are made by the renderer's own JS, so shellcode cannot call it directly. Instrumentation therefore has to bracket the shellcode: JS writes a "starting probe X" marker, runs the shellcode, and on relaunch JS writes/reads a post-mortem marker. Whatever the shellcode itself learns must still be placed in the scratch page (readable only on survival), or written through a syscall — so the practical pattern is: **one question per probe**, with JS recording before/after, and the shellcode recording into the scratch page for the surviving cases.
+
+Device verified healthy after the kill/relaunch cycle: `setup_state` 60, `wpa_configured` true.
