@@ -1577,3 +1577,14 @@ Putting F79/F82/F83 together with the seccomp requirement yields a structural co
 - setuid `dumpstate` — **dead** (`no_new_privs`, F84.2) and blocked anyway by F83.
 - cred-LPE (GhostLock, F41/F43) — **insufficient even if achieved** (F84.4).
 - seccomp escape — requires a bug in the filter/kernel, not identified.
+
+### F85. `FUTEX_LOCK_PI` is **permitted** in the renderer — errno is EFAULT, not EPERM (2026-12-22)
+
+Probe: `futex(NULL, FUTEX_LOCK_PI /*6*/, 0, NULL, NULL, 0)` from WASM shellcode → **ret = -14 (EFAULT)**, renderer alive (CDP 200).
+
+This is the positive signal the GhostLock plan needed: the call reached the kernel's user-pointer validation instead of being refused by seccomp. So **PI-futex operations are not filtered** — `FUTEX_LOCK_PI`, and by the same policy `FUTEX_WAIT_REQUEUE_PI`/`FUTEX_CMP_REQUEUE_PI`, are reachable. Compare with the denied set measured earlier (`openat`, `setrlimit`, `prlimit64`, `access` all return EPERM), so EFAULT here is a real distinction rather than a coincidence.
+
+Reference material gathered for the 3.8 port (`agy` job117, `notes/agy-job117-rtmutex-cred-layout.md`):
+- `struct rt_mutex_waiter` (3.8, 32-bit ARM, no debug options): `plist_node list_entry` @+0x00 (20 B), `plist_node pi_list_entry` @+0x14 (20 B), `task` @+0x28, `lock` @+0x2c → **48 bytes (0x30)**.
+- `task->pi_blocked_on` sits just after `pi_waiters` (which follows `pi_lock`), offsets only estimated (~0x2a0–0x460 band).
+- `struct cred` field order and `task_struct` offsets are all **estimates** without the device's `.config` — they must be recovered from the extracted kernel image, not assumed.
