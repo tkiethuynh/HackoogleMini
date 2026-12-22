@@ -1804,3 +1804,24 @@ So the rollback happens on the *failure* path of the proxy-lock attempt, and `re
 **Why this shape is interesting but not yet a primitive.** After the rollback, `current->pi_blocked_on` holds `&current->pi_lock` (a `plist_node*`-typed field pointing at `current+0x320`), so a later PI operation that walks `current->pi_blocked_on` as a `plist_node` will dereference `current+0x320+0x14`-style offsets — i.e. it reads within our *own* `task_struct`, and the only externally-influenced memory in that walk is whatever we can place at a fixed offset from `task`. Turning that into an arbitrary write needs the walk to reach attacker-controlled memory, which is not demonstrated.
 
 **Status: no primitive.** This is the last material finding available without a dedicated multi-session kernel-exploit effort (fake-waiter construction, `plist` manipulation, and a write target). Recorded so the next attempt starts from verified addresses rather than estimates.
+
+### F97. Last non-kernel path closed: `socketcall` is SIGSYS-fatal, so `/dev/socket/net_mgr` is unreachable from the renderer (2026-12-22)
+
+`net_mgr` is the most attractive remaining target: it runs as **root** (`init.rc:578 service net_mgr /bin/net_mgr`, no `user` line), it exposes a socket `socket net_mgr seqpacket 0660 root net_mgr`, it contains `popen("/bin/%s -n -I %s -c %d -w %d %s", …)` (template at file `0x6482`), and **`cast_receiver`'s group list includes `net_mgr`** (`init.rc:455`), so the chrome user is entitled to talk to it.
+
+It is unreachable anyway, because the renderer cannot use sockets at all:
+
+| call | syscall | observation | verdict |
+|---|---|---|---|
+| `socketpair(1,1,0)` | 281 | (probe built) | — |
+| `socketcall(SYS_SOCKET,…)` — the legacy multiplexer still used on 3.8 ARM | 102 | renderer **died** | **SIGSYS-fatal** |
+
+With `socket`, `connect` already EPERM and `socketcall` fatal (F86 map), there is **no way to open or connect a socket from the renderer**, hence no path to any root daemon's socket — `net_mgr`, `sysmond`, `watchdog`, `panel_service`, `dbus` are all out, regardless of group membership.
+
+That closes every non-kernel avenue reached in this investigation:
+
+- coredump/`live_crash_reporter`/basename injection — **dead** (F82: empty core)
+- setuid `dumpstate` — **dead** (`no_new_privs`, F84; plus `openat` EPERM, F83)
+- cred-LPE alone — **insufficient** (F84/F86: filter inherited; `ptrace`/`process_vm_*`/`kill` fatal)
+- root-daemon sockets — **unreachable** (this finding)
+- **only remaining**: a kernel arbitrary write (GhostLock), i.e. F87/F95's `core_pattern` overwrite — ingredients verified, primitive not built.
