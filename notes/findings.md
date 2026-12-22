@@ -3241,3 +3241,29 @@ Distinguishing (a) from (b) would need a kernel-side trace (e.g. console-ramoops
 **Why this matters for the route.** It *weakens* the earlier framing (F149/F155) that "the GhostLock precondition fatally crashes the device." It does not crash the device; it kills a renderer. That is materially less alarming, and it reopens a question: **is the renderer being killed by the sandbox for a benign reason (e.g. it detects an unexpected thread/futex state), rather than by reaching the kernel bug?** If so, the "wall" might be a Chromium userspace guard, not a kernel limit — which is worth knowing but does not by itself give a root path.
 
 **Honest state:** the bisection in F155 (child-owned PI lock + sibling blocked in `LOCK_PI`) remains the tightest *correlate* of the death, but `b13` (plain `FUTEX_WAIT`, no `LOCK_PI` contention) also died and `b14` (PI used+released, no contention) died, so the correlate is **not** cleanly one variable. F155's "exactly one variable" claim is **retracted here**; the correct statement is the weaker: *the presence of an inter-thread PI inversion, or of multiple children exercising futex/PI paths, correlates with a renderer-only kill at ~1.3 s; the precise necessary-and-sufficient condition is not yet isolated, and a `b18`-style pure-spin control survives, so it is futex/PI-related rather than clone-count.*
+
+### F162. Single-thread PI use is completely safe (park and return both fine). The fatality needs a **child** to touch PI **and** ≥2 children. (2026-12-23)
+
+Evidence: `evidence/20261223-F162-b20-b21-single-thread-pi.txt`. Fixed harness.
+
+| probe | shape | result |
+|---|---|---|
+| `b20` | **single thread**, `LOCK_PI`+`UNLOCK_PI`, park | `first_bad=never`, out empty (parks cleanly, 15 s) |
+| `b21` | **single thread**, `LOCK_PI`+`UNLOCK_PI`, **return** | survive, `out` (`18=153`), 2/2 |
+
+So PI futex use per se is harmless (matches historical `ops` rows). The death requires a **spawned thread** to use PI together with other spawned threads.
+
+### F163. Rule test (b22/b23): "a **child** touches PI + ≥2 children" — `b23` (3 children, child-1 does PI) dies 3/3; `b22` (2 children, **main** does PI) is inconsistent (1 wedge, 1 die). (2026-12-23)
+
+Evidence: `evidence/20261223-F163-b22-b23-rule-test.txt`.
+
+| probe | shape | result |
+|---|---|---|
+| `b22` | 2 children spin (no PI); **main** does `LOCK_PI`+`UNLOCK_PI`; return | inconsistent: run 1 `first_bad=never`/out empty (wedged/unknown), run 3 died 1.38 s; run 2 skipped |
+| `b23` | **3 children** spin; **child-1** does `LOCK_PI`+`UNLOCK_PI`; main returns | **DIE 3/3** (1.36 / 1.97 / 1.34 s) |
+
+`b23` confirms: a *child* doing PI while other children exist is fatal. `b22`'s inconsistency (main doing PI with 2 children) means PI-by-main with extra threads is at least sometimes fatal too — so the clean "child-only" rule of F162 is **not** upheld; the honest rule is the weaker one: **PI use concurrent with multiple live threads is unstable**, single-thread PI is stable, and pure-spin children are stable.
+
+**The structural consequence is now firm.** Re-deriving the canonical trigger's thread requirement from the 3.8 source (subagent trace, F144-era): the `-EDEADLK` needs **three** distinct tasks — W (owns `chain`, blocked in `WAIT_REQUEUE_PI`), O (owns `target`, blocked in `LOCK_PI(chain)`), and a third requeuer calling `CMP_REQUEUE_PI`. W and O cannot be collapsed (both are blocked in their respective futex calls). So the trigger **intrinsically needs ≥3 threads with a PI inversion** — which is exactly the unstable shape measured in `b11`,`b16`,`b23`,`g1`,`g7`,`g8`,`g9`. **There is no thread-count-reduced variant of the trigger.** That is why every trigger probe dies during setup, before or at the requeue: the process cannot hold the precondition.
+
+**Status of the kernel route: blocked by a reproduced, renderer-only, ~1.3 s fatal instability inherent to ≥3-thread PI inversion.** It is not a kernel panic (F161: uptime monotonic) and it yields no write under our control. This matches the repo's prior F117/F132 conclusion, now re-established on a corrected measurement harness.

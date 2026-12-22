@@ -1,0 +1,8 @@
+=== b22 ===
+[b22-1] first_bad=never last_good=15.02s out=<empty>
+  b22-2 SKIP
+[b22-3] first_bad=1.380072832107544 last_good=1.02s out=<empty>
+=== b23 ===
+[b23-1] first_bad=1.3638880252838135 last_good=1.04s out=<empty>
+[b23-2] first_bad=1.966585397720337 last_good=1.72s out=<empty>
+[b23-3] first_bad=1.3431391716003418 last_good=1.01s out=<empty>
