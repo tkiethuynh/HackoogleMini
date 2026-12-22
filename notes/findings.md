@@ -3025,3 +3025,31 @@ shm), and it needs an observation channel that survives the requeue. None of tho
 **Not claimed:** no kernel write, no `core_pattern` overwrite, no uid-0 effect. What is claimed is
 narrow and measured: the handshake executes on this device, twice, for 60 s, and the reason it was
 believed impossible was a measurement error.
+
+### F143. **RETRACTION OF F142.** The requeue-PI handshake is **not** reproducible as executable — e2 survives ~1 run in 3 at best; `e2` 0/4 this session, and the only robust result is the e1 control (6/6). F142's claim is withdrawn. (2026-12-23)
+
+**This explicitly retracts F142's headline claim.** F142 said the requeue-PI handshake "IS executable on the device" on the strength of two `e2` runs that survived 60 s. Re-run under the same instrument that claim does not hold.
+
+Evidence: `evidence/20261223-F143-e2-rerun.txt` (this session), `evidence/20261223-F143-e1-control.txt` (this session), plus the earlier runs recorded in `evidence/20261222-requeue-death-characterisation.txt` (probes `e1`–`e7`). Unit Peter `192.168.9.96`, build `3.78.540761`, shellcode via CVE-2022-1134 wasm path, instrument `/tmp/probe_named2.py` single-pass readout (per F141), 25 s observation window, CDP `200` pre-flight enforced per run (batch.sh).
+
+**Measured, all runs of `e2` (full handshake: clone, child `WAIT_REQUEUE_PI`, parent `CMP_REQUEUE_PI`, then both park forever):**
+
+| run set | survive | die | death times |
+|---|---|---|---|
+| F142 (session 9, 60 s window) | 2 | 0 | — (60.26 s, 60.12 s) |
+| operator re-run (before this session) | — | 2 | 15.0 s, 13.9 s |
+| **this session (25 s window, 4 runs)** | **0** | **4** | **4.17 s, 3.98 s, 4.00 s, 15.35 s** |
+
+Aggregate across all known `e2` runs: **2 survive / 6 die.** A 2-of-8 survival rate on a probe whose purpose is to establish a *reachable primitive* is not reproducibility; it is a flaky probe. F142 presented the 2 survivors as the result and did not weight the deaths.
+
+**The `e1` control is the part that is solid, and it is the part that matters.** `e1` (clone `CLONE_THREAD`, child parks in a valid `nanosleep`, parent heartbeats then parks — **no futex call anywhere**) was re-run 6× this session under the identical 25 s window and pre-flight: **6/6 survived** (`evidence/20261223-F143-e1-control.txt`, all six `S`). So "two tasks alive at once, nothing returns" is genuinely non-fatal and robust — that half of F142/F141 stands.
+
+**What the data actually supports (narrowed claim, replacing F142):**
+1. Two tasks coexisting and parking forever is benign and reproducible (`e1` 6/6, plus the historical 60 s `e1`).
+2. Running the **full requeue-PI handshake and parking** (`e2`) is **not** reliably survivable: it dies most of the time (6/8), sometimes fast (~4 s) and sometimes at the ~14–15 s cluster. It is therefore **not demonstrated** that the handshake can be held open. F132's closure is **not** refuted by `e2` — the earlier "it runs for 60 s" was a lucky pair of runs.
+
+**Mechanism note (unchanged, and now the leading explanation).** e2 differs from e1 only by the two PI-futex calls (`WAIT_REQUEUE_PI` in the child, `CMP_REQUEUE_PI` in the parent). e1 never touches a futex and never dies. So the fatality tracks the PI-futex use, exactly as F115–F117 found for "PI use + a cloned thread" (the deaths there were 1.3–5 s and 13–16 s — the same two clusters seen here, 4 s and 15 s). e2 is not a counter-example to F115–F117; it **reproduces** them, and F142 mis-read the two survivors as disproving them.
+
+**What is not claimed:** no kernel write, no `core_pattern` overwrite, no uid-0 effect. The route remains closed on the same measured reason as F117/F132: PI use and a live cloned thread in the same process are incompatible in this renderer, and e2's 6/8 death rate is the same effect showing through a probe that was hoped (wrongly) to avoid it.
+
+**Correction discipline:** F142 text is retained above for history; this entry supersedes its headline claim and its "F132's closure is refuted" sentence. The `evidence/20261222-requeue-death-characterisation.txt` "REVISED CONCLUSION" block (which says `e1, e2, e4` "survive indefinitely") is likewise superseded for `e2`.
