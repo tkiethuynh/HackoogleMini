@@ -1655,3 +1655,23 @@ That is a writable `.data` buffer of `CORENAME_MAX_SIZE` (128) bytes. A single a
 Also located: `modprobe_path`'s `"modprobe"` string at file `0x625744` (vaddr `0xC0625744`), an alternative target for the same primitive.
 
 **Still missing:** the arbitrary-write primitive itself. F85 shows `FUTEX_LOCK_PI` reaches the kernel (EFAULT); the `rt_mutex_waiter` layout needed for the 3.8 rollback path is only estimated (`notes/agy-job117-rtmutex-cred-layout.md`), and `task_struct`/`cred` offsets must be recovered from this image rather than assumed.
+
+### F89. `FUTEX_CMP_REQUEUE_PI` is permitted in the renderer — the GhostLock trigger operation is reachable (2026-12-22)
+
+Probe: `futex(uaddr, FUTEX_CMP_REQUEUE_PI /*12*/, 1, uaddr2_pi, val3, NULL)` from WASM shellcode → **ret = -14 (EFAULT)**, renderer alive (CDP 200).
+
+Together with F85 (`FUTEX_LOCK_PI` → EFAULT), this covers both halves of the GhostLock path from `kernel/futex.c`:
+
+```
+futex_requeue(PI)  ->  rt_mutex_start_proxy_lock  ->  rollback  ->  remove_waiter
+```
+
+Neither operation is refused by seccomp. Contrast with the fatal set (F86: `ptrace`, `process_vm_*`, `kill`, `prctl(39)` kill the renderer) and the EPERM set (`openat`, `setrlimit`, `prlimit64`, `access`). So the only remaining obstacle for the kernel route is not syscall availability but building a working 3.8 `rt_mutex_waiter` fake object.
+
+**Where the port must come from now (not guesses):**
+- link base `0xC0008000`, `file_offset = vaddr - 0xC0008000`, image at `/tmp/vmlinux2.raw` (F88)
+- `core_pattern` writable buffer at **`0xC06C699C`** — the end target for the arbitrary write (F87)
+- `remove_waiter` at `0xC012E8CC`, `futex_requeue` at `0xC012C278`, `rt_mutex_start_proxy_lock` at `0xC012EEF8`
+- waiter layout: `plist_node list_entry` @+0x00 (20 B), `plist_node pi_list_entry` @+0x14 (20 B), `task` @+0x28, `lock` @+0x2c, total 0x30 (agy job117, non-debug)
+
+Not yet done: recovering `task_struct.pi_blocked_on` and `struct cred` offsets from this specific image, and constructing the fake waiter. Both are address-recovery chores now, not unknowns in principle.
