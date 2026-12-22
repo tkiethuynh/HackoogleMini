@@ -3222,3 +3222,22 @@ So the pattern is not "PI anywhere" (b10), not "contention anywhere" (b3), and n
 Distinguishing (a) from (b) would need a kernel-side trace (e.g. console-ramoops, which we cannot read without root). Practical conclusion is unchanged: not a usable primitive, because the death is uncontrolled and offers no write.
 
 **Retraction scope:** this refines F149 and fully supersedes F144. F117's "blocked" verdict is reinstated, now on a one-variable bisection.
+
+### F161. **The "death" is renderer-only, NOT a kernel panic, and produces no minidump.** Uptime stays monotonic and `period_dumps` does not increment across every fatal probe. This reclassifies the whole PI-clone fatality. (2026-12-23)
+
+**Three independent measurements, all consistent:**
+
+1. **Device uptime never resets.** Across a `b11` death (a known-fatal probe): eureka `uptime` 12563 → 12582 (monotonic). Across `b13` × 3 and `b16` × 3: `12607→12629`, `12629→12652`, `12652→12674`. **The device never rebooted and the kernel never panicked.** A kernel oops/panic on ARM Linux would either reset the box (watchdog) or at minimum print and kill; a *surviving, monotonic uptime* means the kernel kept running.
+
+2. **No minidump is written.** `file:///data/chrome/minidumps/metadata` read **before** and **after** a `b16` death: `period_dumps` stays **33** both times. Directory listing stays `["lockfile","metadata"]` — no dump files appear.
+
+3. **A guaranteed userspace SIGSEGV also produces no minidump and no increment.** `nz` (shellcode `str r0,[r0]` with r0=0 ⇒ SIGSEGV) — a *definite* renderer userspace crash — also leaves `period_dumps` at 33. So the minidump channel is not a usable discriminator here (Crashpad is evidently not capturing shellcode-path crashes at all, consistent with F70's `PR_GET_DUMPABLE=0` and F82's empty-core finding). Negative result: **minidump absence does not distinguish kernel-kill from userspace-kill.**
+
+**What is established and what is not:**
+- Established: the kernel does **not** panic and the device does **not** reboot when these probes die. Whatever kills the renderer leaves the box healthy.
+- Established: every fatal probe (b5, b6, b7, b11, b13, b14, b15-no, b16, b19-no, f1, g1, g5–g9) kills the **renderer process only**, at ~1.2–4.7 s, and `force_restart.py` recovers it every time.
+- **Not** established: whether the kill is (a) the Chromium sandbox/renderer deciding to `abort()` (e.g. a `CHECK`/`DCHECK` failure on the post-eval thread state), (b) a seccomp `SIGSYS` from a syscall the probe makes, or (c) a kernel fault that kills only the task group. The uptime + no-panic data makes a full kernel panic **ruled out**, but a per-process kernel fault (e.g. `SIGSEGV` inside `rt_mutex_adjust_prio_chain`) is still possible and would look exactly like this from outside.
+
+**Why this matters for the route.** It *weakens* the earlier framing (F149/F155) that "the GhostLock precondition fatally crashes the device." It does not crash the device; it kills a renderer. That is materially less alarming, and it reopens a question: **is the renderer being killed by the sandbox for a benign reason (e.g. it detects an unexpected thread/futex state), rather than by reaching the kernel bug?** If so, the "wall" might be a Chromium userspace guard, not a kernel limit — which is worth knowing but does not by itself give a root path.
+
+**Honest state:** the bisection in F155 (child-owned PI lock + sibling blocked in `LOCK_PI`) remains the tightest *correlate* of the death, but `b13` (plain `FUTEX_WAIT`, no `LOCK_PI` contention) also died and `b14` (PI used+released, no contention) died, so the correlate is **not** cleanly one variable. F155's "exactly one variable" claim is **retracted here**; the correct statement is the weaker: *the presence of an inter-thread PI inversion, or of multiple children exercising futex/PI paths, correlates with a renderer-only kill at ~1.3 s; the precise necessary-and-sufficient condition is not yet isolated, and a `b18`-style pure-spin control survives, so it is futex/PI-related rather than clone-count.*
