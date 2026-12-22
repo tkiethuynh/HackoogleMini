@@ -1382,3 +1382,20 @@ Local qemu oracle (`/tmp/lcrroot` + device `live_crash_reporter`) with a synthet
 On Peter, `/data/chrome/.eureka.conf` `opt-in` = `{allow-hdmi-content-type-changes, auto-software-update, disable-google-dns, hdmi-prefer-50hz, hdmi-prefer-high-fps, preview-channel, remote-ducking, **stats: true**, ui-flipped}` — note there is **no `crash` key on disk**, yet `eureka_info` reports `opt_in.crash: true`, which is a different surface. **`stats` is true, so LCR is NOT opted out** and this is *not* the reason no minidump appears. Hypothesis refuted for Peter.
 
 Useful for the future: if `opt-in.stats` were ever false, LCR returns before writing anything — that is a silent single-point failure for this whole chain, and it is chrome-writable at `/data/chrome/.eureka.conf`.
+
+### F76. Synthetic cores cannot drive `live_crash_reporter` to its `dumpstate` call (2026-12-22)
+
+Follow-up to F69. With a *live* `--pid`, LCR got further than before and revealed a PID cross-check:
+
+```
+live_crash_connection.cc(184)  Coredump is from process 1234, but we're analyzing process 3633933
+```
+
+With the core's embedded PID set to match `--pid`, that error disappears and the next gate appears:
+`live_crash_connection.cc(198) Found NT_PRSTATUS descriptor of unexpected size`.
+
+I swept `NT_PRSTATUS` descriptor sizes 180–376 bytes against a live pid: **every size fails**, so the expected size is not a simple scalar I can brute-force, and hand-built ELF cores are not a viable way to reach LCR's `dumpstate` call. Conclusion: **LCR's core reader can only be satisfied by a genuine kernel-produced core**, which means the on-device chain must rely on the real `do_coredump()` path (F65/F72) rather than a synthesised image.
+
+Practical consequence for the root track: any plan that assumes "LCR will happily process whatever core we hand it" is void. The only route through LCR is a real crash of a real process whose PID still resolves — i.e. exactly the `/proc` race already recorded in F72.
+
+Scripts: `/tmp/f3.core`, `/tmp/match.core`, `/tmp/m.core`, driver inline; oracle rootfs `/tmp/lcrroot` (see F69).
