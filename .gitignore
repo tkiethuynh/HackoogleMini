@@ -2,3 +2,7 @@
 *.o
 *.elf
 pvt.bin
+__pycache__/
+*.pyc
+# large read-only artifacts under investigation (see AGENTS.md target/ is read-only)
+target/fw-*.zip
