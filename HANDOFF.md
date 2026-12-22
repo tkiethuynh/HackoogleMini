@@ -77,7 +77,7 @@ afterwards. **None of that exists.**
 
 | path | what it is |
 |---|---|
-| `notes/findings.md` | 129 `F`-entries; **F131–F135 are the current state** |
+| `notes/findings.md` | 131 `F`-entries; **F131–F137 are the current state** |
 | `notes/blockers.md` | §14–17 summarise the route closures and the sysmond trace |
 | `notes/agy-worker-config.md` | how to drive the `agy` worker (model/effort/env) |
 | `notes/agy-bypass-matrix.md` | which prompts the Gemini filter accepts |
@@ -131,10 +131,9 @@ needed is already known except survival: `watchdog_setup.sh` overwrites the `/da
    metacharacters — a root shell without touching the kernel, the futex code, or `/data/wifi`;
 3. bracket any on-device attempt with the download channel (F129) and `cdp:200` pre-checks.
 
-Secondary, cheap, and worth doing before any exploit work: close F135 — one renderer probe that
-calls `property_set` on a benign key and records the return value, plus the property-service
-permission table from the firmware image. If the renderer can set `wifi.interface`, sysmond's
-`popen("/bin/ping -I %s ...")` becomes argv-level input control.
+F135 is closed (F136): `init`'s `property_perms` table grants uid 1000 only `chrome.*`-style
+prefixes, so `wifi.interface` and `ro.minidumps.*` are not settable by chrome. sysmond is closed on
+both halves (no writable file content, no writable property).
 
 ## 5. Device state at handoff
 
