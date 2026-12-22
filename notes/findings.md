@@ -1697,3 +1697,23 @@ So on this build:
 The `str r0,[r2,#812]` at `0xC012E93C` is the bug in one instruction: it clears **`current`'s** `pi_blocked_on` unconditionally during the rollback, instead of clearing `waiter->task`'s. Every other offset needed for a fake waiter is now readable straight out of the image.
 
 `rt_mutex_waiter` (agy job117, corroborated by the `sub r9, sl, #12` at `0xC012E8E8` which walks from `pi_waiters` back to the waiter): `list_entry` @+0x00 (plist_node, 20 B), `pi_list_entry` @+0x14 (plist_node, 20 B), `task` @+0x28, `lock` @+0x2C, total **0x30**.
+
+### F91. The GhostLock defect confirmed instruction-by-instruction in the device kernel (2026-12-22)
+
+`remove_waiter+0x70` (`0xC012E93C`) in `/tmp/vmlinux2.raw`:
+
+```
+c012e8ec:  ldr  r2, [sl, #32]      @ r2 = waiter->lock
+c012e8f0:  cmp  r0, r2             @ r0 == lock ?
+c012e90c:  ldr  r0, [r8, #12]      @ r0 = task  (r8 = sp & ~0x1FFF, thread_info)
+c012e918:  add  r0, r0, #800       @ r0 = &task->pi_lock    (+0x320)
+c012e93c:  str  r0, [r2, #812]     @ task->pi_blocked_on = &task->pi_lock !!
+```
+
+Note the bug is **worse than "set to NULL"**: the value stored is `&task->pi_lock` (task+0x320), not zero — a *non-NULL, plausible-looking but wrong* pointer. Consequence: after a rolled-back proxy requeue, `current->pi_blocked_on` points at its own `pi_lock` word, which the PI code will later treat as a `struct rt_mutex_waiter *`. That makes the subsequent `plist` walk and `waiter->task` dereferences read/write through `task+0x320` as if it were a waiter — i.e. `task+0x320+0x28 = task+0x348` is read as `waiter->task`, and `task+0x320+0x14` is treated as the `pi_list_entry` node.
+
+**This is the exploitable shape**: the stale value is a *known, computable kernel address* (our task's own `pi_lock`), so the follow-on PI operations give a controlled read/write offset from a known base rather than a NULL deref.
+
+**The blocker that remains, stated plainly.** Turning this into an arbitrary write needs a fake `rt_mutex_waiter` reachable by the kernel, and our syscall set is hostile to that: `open`/`openat`/`socket`/`connect`/`msgget`/`pipe` are all denied, so the usual kernel heap-spray vehicles (msg_msg, pipe buffers, socket buffers, setsockopt) are unavailable. What we *do* have is `futex` itself, `mmap`/`mprotect`, `clone`, `write`, `nanosleep`, `prctl`, `getpid`. So the plausible direction is to make the kernel follow a pointer into **our own mmap'd memory** (a user-influenced `waiter->task` or list node), rather than to spray a slab object — which requires the write to be derived from the `&pi_lock` stale value above.
+
+No arbitrary write has been demonstrated. Do not represent this as exploitable-until-proven.
