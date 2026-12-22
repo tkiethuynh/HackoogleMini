@@ -1422,3 +1422,32 @@ So the sequence at `0x1adea` is `"/proc" + <pid> + "/" + "exe"` → `readlink("/
 8. `0x1b24e` / `0x1b3b0`: the `dumpstate` helper invocation (`failed to execute dumpstate` at `0x20bf2`; `dumpstate` at `0x20c32`).
 
 **What this implies for the on-device failure:** during a real `do_coredump()` the crashing task is still alive, so `/proc/<pid>/{stat,exe,mem,status,maps}` should all resolve when P == G — meaning the `/proc`-race theory in F72 is probably **not** the blocker either. The remaining candidate is **step 6: an empty core on fd 0**. That is now the single hypothesis worth testing, and it can be tested locally by feeding LCR a *real* ARM core instead of a hand-built one.
+
+### F78. `dumpstate` argv verified: the minidump path (with our basename) reaches `popen` **unescaped** — F57's mechanism confirmed (2026-12-22)
+
+agy job113 (`notes/agy-job113-lcr-dumpstate-argv.md`) plus my own disassembly reading settle the last link of the chain. Evidence, all from `0x20acc`:
+
+```
+20ad6: 4605        mov  r5, r0                 ; r5 = arg1 = the full minidump path
+20b2e..20b32        element[0] = <dumpstate path>   (arg2; --dumpstate-path value or GetBinPath("dumpstate"))
+20b36..20b40        element[1] = "-w"           (literal 0x5e33)
+20b44..20b4c        element[2] = "crash-request" (literal 0x6245)
+20b4e..20b56        element[3] = "-z"           (literal 0x54eb)
+20b58..20b60        element[4] = "-o"           (literal 0x944e)
+20b62..20b68        element[5] = r5  <-- the minidump path, copied verbatim
+20b6c..20b72  movs r2, #6                      ; 6-element std::string array -> vector
+20b90..20b92  bl  0x28180                      ; GetProcessOutput
+```
+
+`0x28180` joins the vector with the literal `" "` (`0x1761c`) via `JoinString` (`0x3ff78`/`0x281bc`), then calls the **`popen`** PLT stub at `0x281d0` with mode `"r"` (`0x8fca`), and later `pclose` (`0x281d0`/`0x28216`). **No quoting, escaping or shell-metachar filtering is applied anywhere on that path** (agy checked `0x3ff78`, `0x28180` and `0x20acc`; `system`/`exec*` are not even imported — only `fork` at `0x69f60`).
+
+Resulting command:
+
+```
+dumpstate -w crash-request -z -o /tmp/minidump-<basename(readlink /proc/<pid>/exe), 30 chars>-pid-<pid>-started-<t>-crashed-<t>.dmp
+```
+
+**Consequences**
+- **F57's injection mechanism is confirmed**, and F71's retraction (F77) is what makes it work: LCR *does* `readlink("/proc/<pid>/exe")` (`0x1adea`–`0x1ae1c`), so the 30-char exe basename really does land in a shell command unescaped. A slash-free, shell-metachar basename therefore executes on the `dumpstate` line — as `/data/chrome/;cd data;cd chrome;sh r #` (724 B ELF, staged).
+- This closes the "is the primitive real?" question. What remains is purely reaching that code on-device with **P == G** and a live `/proc/<pid>`, i.e. the F72 blocker.
+- Bookkeeping footnote: the stub numbering in F65 vs agy differs by one slot (`0x6a880` vs `0x6a890` for `popen`); the `rel.plt`-index mapping gives `creat64@popen` adjacent at `0x7e6f0/0x7e6f4`, so `0x6a880`=`popen` is the consistent reading. This does not affect any conclusion above.
