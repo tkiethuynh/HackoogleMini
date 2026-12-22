@@ -2578,3 +2578,24 @@ Result: **survived 131.8 s**, `first_bad=never`. Child flag `+0x18 = 162` (`0xA2
 **Consequence, stated without hedging.** `remove_waiter()`'s buggy path is reached only via `rt_mutex_start_proxy_lock()`, which is called only from `futex_requeue()` on the `requeue_pi` branch. Every such requeue, in any process holding a `CLONE_THREAD` child, terminates the renderer within ~2–3 s. The defect therefore cannot be triggered from this renderer by any construction available to us.
 
 Remaining cheap discriminator before declaring the route closed: does the fatality depend on the requeue being issued **by the thread that did the cloning**? `c29` has the parent clone, sleep 1 s, then requeue (delayed); if the death persists, timing and issuance are both irrelevant and the route is closed.
+
+### F132. A **delayed** requeue is equally fatal — timing and issuance are irrelevant. Kernel route closed on this firmware (2026-12-23)
+
+`c29`: parent clones a `CLONE_THREAD` child, sleeps a full **1 s** (child long settled), *then* issues `CMP_REQUEUE_PI`. Died at **2.74 s** — i.e. ~1.7 s after the requeue, the same latency as every immediate variant.
+
+That removes the last mechanical variable I could think of:
+
+| variable | tested values | outcome |
+|---|---|---|
+| op | 4 (non-PI), 13, 141 | all fatal |
+| `nr_wake` | 0, 1 | fatal |
+| waiter in bucket | absent, present (`c27`) | fatal |
+| `LOCK_PI` held first | yes, no | fatal |
+| parent sleep after requeue | 0 s, 2 s, 10 s | fatal |
+| **requeue delayed 1 s after clone** | **yes (`c29`)** | **fatal** |
+
+**Conclusion, final for this route.** The `remove_waiter` defect is reachable only through `futex_requeue()` → `rt_mutex_start_proxy_lock()` on the `requeue_pi` branch. Every such requeue, in any process holding a `CLONE_THREAD` child and at any delay, terminates the renderer within ~2–3 s. Since `CLONE_THREAD` is the only inter-task creation the sandbox permits (F116: `SIGCHLD` clone returns `-1`), **the defect cannot be triggered from this renderer**.
+
+This closes the kernel/GhostLock route on fw `3.78.540761` on evidence, not on assumption. The ingredients remain verified (F95 `core_pattern` = `0xC06C699C`; F99 defect present; F107 PI calls permitted); it is the *trigger* that is unreachable.
+
+`reach-defect`'s skip reason is confirmed and now supersedes the "needs a worker thread" speculation in HANDOFF §4 — a worker thread is still one of *our* cloned tasks in the same `mm`, so it would hit the same wall unless it avoids `clone` entirely, which requires a second RCE in Chrome's own thread rather than shellcode we spawn.
