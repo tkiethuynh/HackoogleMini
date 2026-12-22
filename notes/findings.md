@@ -2270,3 +2270,26 @@ Both fatal probes die ~2–3 s in, i.e. while the probe is still executing, and 
 **Consequence, stated precisely.** The GhostLock handshake needs the PI futex *and* a second task sharing the address space. In this renderer those two facts are mutually fatal, and the fatality is immediate rather than deferred, which is consistent with a privilege/consistency check failing at clone or at PI acquisition rather than with a timeout.
 
 **What this does not yet tell us:** whether the fatal step is the `clone` (PI state present → clone rejected/fatal) or the `LOCK_PI` (a pre-existing thread count → PI acquisition fatal). `c13` showed a pre-existing `CLONE_THREAD` child plus non-PI futex calls is fine, but `c13` never acquired a PI lock. The discriminating probe is **`c14`: create the `CLONE_THREAD` child first, let it park in a valid `nanosleep`, then have the *parent* take `LOCK_PI` while the child exists** — with timing, so an immediate death is distinguishable from a deferred one.
+
+### F119. RETRACTION: every `nanosleep` in probes `c1`–`c16` used a **wrong timespec encoding** — the sleeps were 0.15–0.47 ms, not seconds (2026-12-23)
+
+`struct timespec` on 32-bit ARM is `{ tv_sec, tv_nsec }`, and the kernel validates `tv_nsec < 1e9`. My probes wrote what I believed were long durations into the **`tv_sec`** field:
+
+| probe used | actual meaning |
+|---|---|
+| `0x000249F0` into `tv_sec` | **150 000 s** — but I intended 150 ms |
+| `0x00071D80` into `tv_sec` | **466 304 s** |
+| intended "120 s" | written as `0x00071D80`/`0x07...` into the wrong field |
+
+The practical effect is the opposite of what I assumed: the parent's "sleep 500 ms" was asked to sleep for days, and the child's "park 120 s" likewise. Their *observed* behaviour was therefore not the intended behaviour. Any conclusion of the form "the probe survived, so configuration X is safe" is unsafe when the probe's timing did not happen as designed.
+
+**Correct encodings** (now fixed in the probe templates):
+- 1 s → `tv_sec=1, tv_nsec=0`
+- 60 s → `tv_sec=60` (`0x3C`), `tv_nsec=0`
+- 120 s → `tv_sec=120` (`0x78`), `tv_nsec=0`
+- 100 ms → `tv_sec=0, tv_nsec=100000000` (`0x05F5E100`)
+- 500 ms → `tv_sec=0, tv_nsec=500000000` (`0x1DCD6500`)
+
+**What this does and does not invalidate.** It does **not** touch the single-threaded futex results (`ops`, `ops2`, `ops3`) or the clone-policy result (`f1` = `SIGSYS` fork-like clone denied with `-1`), because those never depended on sleep duration. It **does** cast doubt on the survival claims that rested on timing (`c1`, `c13`, and therefore the "PI + clone is fatal" framing built on them). Every timing-dependent row must be re-run with correct values before F112/F115/F116/F117/F118 are treated as settled.
+
+Also noted: `timed_probe.sh` had a second defect — all invocations shared one output file, so a run that printed nothing could display a **stale** result block from the previous probe. Fixed with a per-PID output file. Both defects are exactly the class of error that produces confident-but-wrong conclusions, so both are recorded rather than quietly patched.
