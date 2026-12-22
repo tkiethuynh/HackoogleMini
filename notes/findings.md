@@ -2056,3 +2056,18 @@ Result block read back from the renderer:
 **Open detail, recorded honestly:** slot `+0x14` reads `20` rather than the `1` the child stores (`mov r8,#1 ; str r8,[r11,#0x14]`). Two candidate explanations, not yet distinguished: (a) the child had not reached that store before the parent returned and read the page (a timing issue — the parent returns immediately after `clone`), or (b) the value is unrelated. This matters because it decides whether the child actually executed. The next bisect uses a distinctive magic value and a parent-side wait so the answer is unambiguous.
 
 **Consequence for the plan:** `debug-clone` narrows to a single question — does the child *enter the wait*, and does the parent's requeue crash it. Those are now separable because thread creation is proven safe.
+
+### F109. Bisect 2: the renderer dies when a `CLONE_THREAD` child **blocks in `FUTEX_WAIT_REQUEUE_PI`**, not when it merely sleeps (2026-12-23)
+
+| probe | child does | result |
+|---|---|---|
+| `c1` (F108) | `nanosleep` in a loop | **survives**, `cdp after:200`, `clone` returned tid `1594` |
+| `c2` | writes magic `0xDEADBEEF`, then `FUTEX_WAIT_REQUEUE_PI(uaddr1,0,uaddr2,NULL)` and parks | **renderer dies**, `cdp after:000` |
+
+Both probes use identical `clone(0x003D0F00, childsp)` and identical mappings. The only difference is what the child does. So thread creation and child parking are safe; **entering the PI wait is what kills the process**.
+
+**Why a child's death kills the whole renderer — and the fix for the bisect.** The child is created with `CLONE_THREAD` (`0x00010000` is inside `0x003D0F00`), so it lives in the renderer's thread group. A fatal signal delivered to *any* thread of a group terminates the entire group. That is almost certainly what we are seeing: the waiter thread is killed, and it takes the renderer with it. It is also consistent with the single-threaded probe `piA` (F107), where `WAIT_REQUEUE_PI` returned `-22 EINVAL` cleanly — that call **failed argument validation before ever blocking**, so it never reached the fatal path.
+
+**Therefore the previous four "the handshake kills it" results were not evidence about the handshake at all** — they were evidence that a blocking PI wait in a thread-group member is fatal, and we could not see past the death to learn anything.
+
+**Next probe (c3): create the child with `CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND` (`0x00000F00`) and *without* `CLONE_THREAD`.** Shared memory is all the futex handshake needs, and a separate thread group means a fatal signal to the child leaves the parent alive to report which slot the child reached. That converts "process dies, no data" into an observable result, which is what `debug-clone` needs.
