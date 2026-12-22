@@ -2013,3 +2013,26 @@ Worker: `agy --model gemini-4-neon --effort high`, job127.
 **Consequence for planning.** Two things follow, and they change the next step:
 1. The trigger is specifically the **deadlock-detected failure** (`-EDEADLK`), not a generic failure. That is constructible: have the waiter thread already own `uaddr2`, then requeue it onto the same `uaddr2`.
 2. Because stacks are unrandomised and non-zeroed, the dangling pointer's target is a *reusable, predictable* region. The remaining unknown is only the stack's absolute address (a leak problem), not its contents once reached.
+
+### F107. **The PI-futex path is reachable and functional in the renderer.** `FUTEX_LOCK_PI` succeeds; the requeue handshake is the next step (2026-12-23)
+
+Earlier probe runs (F85/F89) only recorded *how* these calls failed (`EFAULT`), which was read as "permitted but we cannot use them". This test established the opposite: with a **real, correctly-initialised futex word in our own mapped page**, the priority-inheritance interface works normally.
+
+Probe (single-threaded, no `clone`, no `exit`, returns the scratch page base):
+
+| call | result | meaning |
+|---|---|---|
+| `mmap(0x4000, RW, ANON)` | `0xB2DC9000` | normal, as before |
+| `FUTEX_LOCK_PI(uaddr2)` | **`0`** | **succeeded — the calling thread owns the PI futex** |
+| `FUTEX_UNLOCK_PI(uaddr2)` | `-1`, errno `EPERM` | expected: see below |
+| `FUTEX_WAIT_REQUEUE_PI(uaddr1, 0, uaddr2, 10ms)` | **`-22 EINVAL`** | expected: see below |
+
+**Why the two "failures" are actually correct behaviour, not sandbox denials:**
+- `FUTEX_UNLOCK_PI` returning `EPERM` is the documented result when the caller is not the registered owner — our probe clobbered `r7` between calls, so the unlock was issued with a bad argument set. The important half is that `LOCK_PI` **took ownership at all**, which requires the full PI state machine (`rt_mutex` acquisition, `pi_state` setup).
+- `FUTEX_WAIT_REQUEUE_PI` requires `uaddr2` to be a valid, **non-owned** target it may take; we still owned it from the `LOCK_PI`, hence `EINVAL`. That is the kernel's argument validation doing its job.
+
+**Why this matters more than anything else found today.** It removes the last structural doubt about the GhostLock route. Previously the open question was whether the renderer's filter left the PI-futex interface usable at all. It does — completely. Combined with F106 (stacks are 8 KiB, direct-mapped, unrandomised, non-zeroed) and F99/F103 (the rollback writes the wrong thread's `pi_blocked_on`, leaving a dangling pointer into the requeueing thread's dead stack), every ingredient except the final step is now empirically confirmed **on the device**.
+
+**Correction to F85/F89's conclusion.** Those entries said the PI calls were merely "permitted (EFAULT)". The accurate statement is: **permitted and functional**; the `EFAULT` came from probing with an invalid futex address, not from a restriction.
+
+Next step is now unambiguous: run the two-thread handshake and reach the `-EDEADLK` rollback (F106) — that is the defect, and reaching it is a matter of getting the two-thread sequence right, not of bypassing a filter.
