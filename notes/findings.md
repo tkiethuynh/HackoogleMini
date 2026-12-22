@@ -2447,3 +2447,23 @@ Now the full differential, all with correct timing and `cdp:200` pre-flight:
 The two controls bracket the fatal set from both sides: a live child alone is harmless, op 13 alone is harmless, and together they kill the renderer within ~3 s. F124 stands on a proper differential now, not on an inference from timing.
 
 **Note on reading the timing.** Earlier I reasoned that because `c22`'s parent was sleeping 10 s *after* the call, a 2.86 s death "could not be at the futex". That reasoning was wrong — the call happens ~0.3 s in, so a death at 2.86 s is entirely consistent with the call being the fatal event, with the remaining ~2.5 s being the kernel's coredump/`zap_threads` path (F112) catching up. `c24` is what settles it, not the timing argument.
+
+### F126. `CMP_REQUEUE_PI` is permitted with the *exact same arguments* single-threaded — so the fatality is thread-state, not arguments (2026-12-23)
+
+`ops5` closes the last alternative explanation for F124/F125. Single-threaded, **no `clone`**, using the identical argument set that `c20`/`c25` passed (uaddr1 = 0, `val = 0`, `uaddr2` = a zeroed, **unowned** PI word, `val3 = 0`):
+
+| call | result |
+|---|---|
+| `CMP_REQUEUE_PI(nr_wake=1)` | **`0`** |
+| `CMP_REQUEUE_PI(nr_wake=0)` | `-22` |
+| renderer | **survived 108.8 s** |
+
+So the arguments are fine, the operation is fine, and the kernel returns cleanly. Combined with F124/F125 the fatal set is now pinned to one thing and nothing else:
+
+- live cloned thread **alone** → survives (`c24`, 136 s)
+- op 13 **alone**, same args → survives (`ops5`, 108 s)
+- op 13 + live cloned thread → **dies in ~3 s** (`c20`, `c25`, `c19`, `c17`, `c21`, `c22`, `c23`)
+
+**Why this is progress rather than a dead end.** `futex_requeue()` only takes the requeue-PI branch — the one containing `rt_mutex_start_proxy_lock()` → `remove_waiter()`, i.e. the defect we are after — when `requeue_pi` is set **and** there is a PI state to work with. The death being *specific to op 13 in a multi-task process* is consistent with the probe actually entering that branch, which is what `reach-defect` requires. What we still cannot do is observe the outcome, because the death and the evidence share a process.
+
+**Next discriminator (single probe):** run op **4** (`FUTEX_CMP_REQUEUE`, the non-PI requeue) under the same live-child conditions. If that survives, the fatality is specific to the PI branch and we are demonstrably inside the target code path; if it also dies, the fatality is generic to any requeue with a live thread and tells us nothing about PI.
