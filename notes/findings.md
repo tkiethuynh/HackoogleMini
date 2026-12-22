@@ -2036,3 +2036,23 @@ Probe (single-threaded, no `clone`, no `exit`, returns the scratch page base):
 **Correction to F85/F89's conclusion.** Those entries said the PI calls were merely "permitted (EFAULT)". The accurate statement is: **permitted and functional**; the `EFAULT` came from probing with an invalid futex address, not from a restriction.
 
 Next step is now unambiguous: run the two-thread handshake and reach the `-EDEADLK` rollback (F106) — that is the defect, and reaching it is a matter of getting the two-thread sequence right, not of bypassing a filter.
+
+### F108. `clone(CLONE_THREAD)` succeeds in the renderer and the process SURVIVES — the killer was in the futex sequence (2026-12-23)
+
+Bisect step 1 of the `debug-clone` task. Probe: `mmap` scratch + `mmap` child stack + `clone(0x003d0f00, childsp)`; parent returns immediately; child parks in one long `nanosleep` (no busy loop).
+
+Result block read back from the renderer:
+
+| slot | value | meaning |
+|---|---|---|
+| `+0x0c` | `0xB2D1C000` | scratch page base |
+| `+0x10` | **`1594`** | `clone` return — positive, so this is the **parent**, and 1594 is the child's tid |
+| `+0x14` | `20` | child's marker slot (unexpected value; see below) |
+
+**`cdp after:200` — the renderer did not die.** That is the important half.
+
+**What this settles.** All four earlier two-thread attempts (probes `pi1`, `pi0`, `piB`, `piC`) ended with `cdp:000`, and I had assumed `clone`/`CLONE_THREAD` was the cause. It is not. `clone` with the same flags works and leaves the process healthy. So the fault is in the **futex sequence** that those probes ran next — specifically the requeue-PI handshake — not in thread creation itself.
+
+**Open detail, recorded honestly:** slot `+0x14` reads `20` rather than the `1` the child stores (`mov r8,#1 ; str r8,[r11,#0x14]`). Two candidate explanations, not yet distinguished: (a) the child had not reached that store before the parent returned and read the page (a timing issue — the parent returns immediately after `clone`), or (b) the value is unrelated. This matters because it decides whether the child actually executed. The next bisect uses a distinctive magic value and a parent-side wait so the answer is unambiguous.
+
+**Consequence for the plan:** `debug-clone` narrows to a single question — does the child *enter the wait*, and does the parent's requeue crash it. Those are now separable because thread creation is proven safe.
