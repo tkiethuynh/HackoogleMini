@@ -2557,3 +2557,24 @@ Prefs and their mtimes (device clock at read time: 1797922595):
 **What it does not establish, and must not be read as:** any path to privilege. F105 already closed this route on source evidence — Chromecast update-engine prefs are one-file-per-key with trivial getters (`GetString` verbatim, `GetInt64` = trim + `StringToInt64`, `GetBoolean` = literal `"true"`/`"false"`), so there is no document parser in the root process to attack; and the OTA payload is metadata-signature-verified inside `DeltaPerformer::Write()` before any partition block is written, with `hash_checks_mandatory` set from `IsOfficialBuild()` (`ro.secure == 1`) on this production build.
 
 So this entry is a **liveness/timing observation**, kept because it would matter if the OTA route were ever revisited, and recorded as explicitly *not* a step toward root.
+
+### F131. **Step 1 answered: a real waiter parked in the bucket is NOT fatal by itself** — the fatality is the requeue (2026-12-23)
+
+The decisive probe I had never run. `c28`: child is a `CLONE_THREAD` child that parks in a genuine `FUTEX_WAIT` (op 0) on `uaddr1` — a real waiter linked into the hash bucket. The parent does **nothing at all**: no `LOCK_PI`, no requeue of any kind, just a 5 s `nanosleep`.
+
+Result: **survived 131.8 s**, `first_bad=never`. Child flag `+0x18 = 162` (`0xA2`) confirms the child ran and reached its wait.
+
+| probe | real waiter in bucket | requeue by parent | survives |
+|---|---|---|---|
+| `c24` | no (child sleeps) | no | **yes**, 136.7 s |
+| **`c28`** | **yes** (`FUTEX_WAIT`) | **no** | **yes**, 131.8 s |
+| `c27` | yes (`FUTEX_WAIT`) | yes (op 4) | **died 3.2 s** |
+| `c20`, `c25`, `c23` | no | yes (op 13/141) | died ~2–3 s |
+| `c26` | no | yes (op 4) | died 2.0 s |
+| `ops5`, `ops4` | n/a — no child | yes | **survived 108–120 s** |
+
+**What this settles.** A parked waiter is harmless; a requeue with no live cloned thread is harmless; **the fatal ingredient is the requeue issued while a cloned thread exists**, whether or not a waiter is present. F127/F128 stand, and the "real waiter" hypothesis I tested in `c27` is now definitively excluded — `c27` died because of the requeue, not because of the waiter.
+
+**Consequence, stated without hedging.** `remove_waiter()`'s buggy path is reached only via `rt_mutex_start_proxy_lock()`, which is called only from `futex_requeue()` on the `requeue_pi` branch. Every such requeue, in any process holding a `CLONE_THREAD` child, terminates the renderer within ~2–3 s. The defect therefore cannot be triggered from this renderer by any construction available to us.
+
+Remaining cheap discriminator before declaring the route closed: does the fatality depend on the requeue being issued **by the thread that did the cloning**? `c29` has the parent clone, sleep 1 s, then requeue (delayed); if the death persists, timing and issuance are both irrelevant and the route is closed.
