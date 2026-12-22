@@ -1825,3 +1825,15 @@ That closes every non-kernel avenue reached in this investigation:
 - cred-LPE alone — **insufficient** (F84/F86: filter inherited; `ptrace`/`process_vm_*`/`kill` fatal)
 - root-daemon sockets — **unreachable** (this finding)
 - **only remaining**: a kernel arbitrary write (GhostLock), i.e. F87/F95's `core_pattern` overwrite — ingredients verified, primitive not built.
+
+### F98. `socketpair` completes the socket map: denied with **EPERM** (survivable), unlike `socketcall` (SIGSYS-fatal) (2026-12-22)
+
+| call | syscall | result | renderer |
+|---|---|---|---|
+| `socketpair(AF_UNIX, SOCK_STREAM, 0)` | 281 | **ret = -1 (EPERM)** | **alive** |
+| `socketcall(SYS_SOCKET, …)` | 102 | renderer **died** | SIGSYS-fatal |
+| `socket` / `connect` | — | EPERM (F55) | alive |
+
+So on this kernel the *legacy multiplexer* `socketcall` is filtered fatally while the individual socket-family calls are denied cleanly with EPERM. Either way the conclusion of F97 stands unchanged: **no socket can be created**, so no root daemon's Unix socket is reachable.
+
+This is the last measurement that changes anything; the remaining unknown (fake `rt_mutex_waiter` construction) cannot be resolved by further syscall probing.
