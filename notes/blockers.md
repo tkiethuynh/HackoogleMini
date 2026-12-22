@@ -189,3 +189,20 @@ After correcting F91 (F99: `remove_waiter` stores **NULL** into `current->pi_blo
 4. So even with the bug confirmed present and the trigger syscalls permitted, **there is no content-controlled reclaim primitive** in this renderer's syscall set.
 
 That is the precise reason the kernel route was not completed. It is a capability gap, not an oversight, and closing it would need either a content-controlled slab spray that works without msg/key/socket, or a second bug providing a leak/arbitrary-write.
+
+## 16. Session 8 close-out (2026-12-23) — candidate evaluation finished, no viable chain
+
+The `candidates` task is complete: every listed root path is now assessed with measurement rather than argument.
+
+| candidate | verdict | evidence |
+|---|---|---|
+| CDP file write | write primitives exist (`/data/chrome`, `/cache`, download naming) but no root-owned target is writable | F73, F101 |
+| OTA / updater | not reached from the renderer; `update_engine` is `disabled` in init and requires the signed A/B slot path | F52/F101 |
+| MITM native parsers | superseded — no memory-corruption primitive identified | F26/F52 |
+| V8/Blink RCE | **achieved** (CVE-2022-1134) but lands in a seccomp+`no_new_privs` sandbox where every escape route measured is closed | F55, F84, F86, F97 |
+| kernel LPE (GhostLock) | defect present and trigger permitted, but the exploitable sequence is a cross-thread waiter-lifetime problem (F102), not a heap spray; not completed | F90, F95, F99, F102 |
+| YAFFS2 | requires physical NAND access; no UART/JTAG on H0A | F2, F9 |
+
+**Conclusion: there is no viable end-to-end chain with the primitives currently available.** The renderer RCE is real, but the sandbox's combination of `no_new_privs`, an inherited filter that fatally rejects `ptrace`/`process_vm_*`/`kill`/`socketcall`/`msgget`/`add_key`, and `openat`-EPERM (which breaks any dynamic-loader handoff) leaves no path out. The only route with all ingredients verified is the kernel arbitrary write, and its remaining step (F102) is genuine exploit development, not a task step.
+
+**Do not restart alignment/LCR work (F82). Do not retry setuid `dumpstate` (F84). Do not assume cred-LPE is sufficient (F86).**
