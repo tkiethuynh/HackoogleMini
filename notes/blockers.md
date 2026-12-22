@@ -141,3 +141,35 @@ This explains every on-device observation at once: LCR starts (ratelimit 0→1),
 **Do not spend further effort on:** PID alignment, `live_crash_reporter`, minidump basename injection, or raising `RLIMIT_CORE` (it cannot be raised from the renderer — EPERM, F79).
 
 **Where the effort should go instead:** a channel that does not depend on an empty-core coredump. See §14.
+
+## 14. Session 8 final: what is proven, and the one blocker that remains (2026-12-22, F79–F97)
+
+### The fork's main track was invalid — do not revive it
+`P == G` alignment + `live_crash_reporter` + minidump-basename injection is **dead**. Root cause (F82): a pending fatal signal during `do_coredump()` makes the kernel start the helper and write **zero bytes** (mido control: 225,280 B normally, **0 B** with a competing `SIGKILL`; renderer teardown does exactly this). The four alignments achieved on hardware were therefore worthless. Do not spend further sessions on alignment, LCR, or `coredump.sh`.
+
+### Every non-kernel route is closed, with evidence
+| route | status |
+|---|---|
+| coredump → LCR → `popen(dumpstate)` | dead — empty core (F82) |
+| setuid `/chrome/dumpstate` | dead — renderer has `no_new_privs`, so setuid is ignored at `execveat` (F84); also `openat` EPERM blocks `ld.so` (F83) |
+| cred-LPE alone | insufficient — seccomp is on the task and survives `execveat`; `ptrace`, `process_vm_readv/writev`, `kill` are **SIGSYS-fatal** (F86) |
+| root-daemon sockets (`net_mgr`, `sysmond`, `watchdog`, `dbus`) | unreachable — `socketcall` is **SIGSYS-fatal** and `socket`/`connect` EPERM, so no socket can be opened at all (F97) |
+
+### The one viable route, with all ingredients verified
+Kernel arbitrary write → overwrite `core_pattern` → kernel spawns our script as root, **outside** the filter and outside `no_new_privs` (F87).
+
+Verified ingredients:
+- kernel image decompressed, link base `0xC0008000`, `file_offset = vaddr − 0xC0008000` (F88)
+- **`core_pattern` buffer = `0xC06C699C`**, 128 B, mode 0644 — confirmed via its `ctl_table` entry (`procname`→`"core_pattern"`, `maxlen` 128, F95)
+- GhostLock defect **present in this kernel**: `remove_waiter` at `0xC012E8CC`, the store at `0xC012E93C` writes `current->pi_blocked_on` (`task+0x32C`) instead of `waiter->task->pi_blocked_on` (F90/F91/F96)
+- trigger syscalls permitted: `FUTEX_LOCK_PI` → EFAULT, `FUTEX_CMP_REQUEUE_PI` → EFAULT (F85/F89)
+- spray vehicle available: `shmget`/`shmat` → EINVAL (permitted) (F92/F93)
+- priority control available: `sched_setscheduler` → EINVAL (permitted) (F94)
+
+### The blocker
+No fake `rt_mutex_waiter` primitive. The stale value the bug leaves is `current + 0x320` (a *kernel* address), and converting that into a controlled write requires placing a valid `plist_node`/`task` structure at a **known kernel address** reachable by the PI walk. The usual vehicles are unavailable (`msgget` SIGSYS-fatal; `keyctl`, socket buffers, pipe buffers not permitted), and shm pages give no known kernel virtual address without an additional leak. **This is a dedicated kernel-exploit development task** (fake-waiter construction + plist manipulation + phys→virt or leak step), not something to be improvised.
+
+### Do not repeat
+- Do not re-run PID alignment loops (F82).
+- Do not treat "seccomp returned EPERM" and "renderer died" as the same result — three earlier notes conflated them (F86).
+- Do not trust `list_dir2.mjs`/`list_sizes.mjs`; use `raw.mjs`, which verifies `location.href` (F73).
