@@ -1548,3 +1548,32 @@ I then briefly mis-read `dumpstate` as static (`readelf` under `sudo -n` printed
 | `access("…;cd data;…", X_OK)` | 33 | -1 | alive |
 
 `openat` returns **-1 (EPERM), not SIGSYS**, so the renderer survives it. Consequence: `execveat("/chrome/dumpstate")` will start the kernel's ELF loader and hand off to `ld-linux-armhf.so.3`, which must `openat` its libraries — that call gets EPERM, so the loader cannot map anything and the process dies before `main`. A **static** setuid binary would work, but no static setuid binary exists in this image (only `dumpstate` and `chrome-sandbox`, both dynamic).
+
+### F84. Architectural dead-end: `no_new_privs` + inherited seccomp make every setuid/cred route useless (2026-12-22)
+
+Putting F79/F82/F83 together with the seccomp requirement yields a structural conclusion, not a guess:
+
+**1. `no_new_privs` must be set in the renderer.** An unprivileged process (uid 1000, no file capabilities, no `CAP_SYS_ADMIN`) can only install a seccomp filter if it first sets `PR_SET_NO_NEW_PRIVS`. Since the renderer obviously runs filtered, `no_new_privs == 1`.
+
+**2. `no_new_privs == 1` makes setuid binaries inert.** The kernel clears/ignores setuid+setgid and file capabilities on `execve`/`execveat` when `no_new_privs` is set. So `execveat("/chrome/dumpstate")` (`-rwsr-x--- root:opc`) would **never** run as root, regardless of the dynamic-linker problem. This retires the entire setuid path from F54 — independent of F83.
+
+**3. seccomp survives `execve`/`execveat`.** The filter is attached to the task, not the image. So even a *successful* kernel credential escalation leaves us with `open`/`openat`/`socket`/`connect`/`ptrace`-class calls denied:
+
+| measured probe | syscall | result | renderer |
+|---|---|---|---|
+| `openat(AT_FDCWD,"/lib/libc.so.6",O_RDONLY)` | 322 | -1 (EPERM) | alive |
+| `setrlimit(RLIMIT_CORE)` / `prlimit64` | 164/369 | -1 | alive |
+| `access(payload, X_OK)` | 33 | -1 | alive |
+| `prctl(PR_GET_DUMPABLE)` / `(PR_SET_DUMPABLE,1)` | 172/3,4 | 0 / 1 | alive |
+| `prctl(PR_GET_NO_NEW_PRIVS=39)` | 172/39 | — | **died** |
+| `ptrace(PTRACE_TRACEME)` | 26 | — | **died** |
+| `process_vm_readv` | 361 | — | **died** |
+| `kill(65535,0)` | 37 | — | **died** |
+
+**4. Therefore uid 0 creds alone buy nothing usable.** With root creds but the same filter: still no `open`, no `socket`, no `ptrace`, no `process_vm_writev` — so no file write, no listener, and no way to hijack an unfiltered root daemon. Combined with (2), the only remaining route would be a kernel bug that corrupts **another process's** memory or the filter itself, not a plain credential swap.
+
+**Net:** every path currently known is blocked for structural reasons, not for lack of effort:
+- coredump → `live_crash_reporter` → `popen(dumpstate)` — **dead** (F82: empty core; and F65's namespace mismatch).
+- setuid `dumpstate` — **dead** (`no_new_privs`, F84.2) and blocked anyway by F83.
+- cred-LPE (GhostLock, F41/F43) — **insufficient even if achieved** (F84.4).
+- seccomp escape — requires a bug in the filter/kernel, not identified.
