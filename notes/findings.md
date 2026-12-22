@@ -2138,3 +2138,29 @@ Both survive, deterministically. Note `+0x10 = 0`: that is the **child's own `cl
 Several F110 entries were taken while `cdp` was already `000` from a previous attempt, so rows `c3`/`c5`/`c7` cannot be trusted as stated. `runprobe.sh` now enforces a `200` pre-flight, and every future probe is bracketed with `localStorage` markers (F111) so the same mistake cannot recur.
 
 **Immediate consequence — the real question is now narrow and testable:** which futex operation *traps*. If `FUTEX_*_REQUEUE_PI` (ops 10/13) returns an errno, it is permitted and the handshake can proceed. If it traps, the Core dump zaps the whole renderer — and that, not thread creation, is the actual blocker. Single-operand probes can answer this without any child at all.
+
+### F113. All four PI-futex operations are permitted **and return errno, never trap** — but an *indefinitely blocking* PI wait kills the renderer (2026-12-23)
+
+**Single-threaded op probe (`ops`), clean harness, renderer survived (`post=200`):**
+
+| call | return | verdict |
+|---|---|---|
+| `FUTEX_LOCK_PI` (6) | `0` | permitted, works |
+| `FUTEX_UNLOCK_PI` (7) | `0` | permitted, works |
+| `FUTEX_CMP_REQUEUE_PI` (13) | `0` | permitted, works |
+| `FUTEX_WAIT_REQUEUE_PI` (10) | `-22 EINVAL` | permitted — returns errno, **does not trap** |
+
+So none of the four operations is filtered to `Trap`. Given F112 (`SIGSYS` is a Core signal, so a trap in any thread zaps every `mm` sharer), a trap would have killed the process instantly. It did not. **The PI-futex interface is fully available.**
+
+**Clean re-tests (pre-flight `cdp:200` enforced, x2 each):**
+
+| probe | child is | child does | outcome |
+|---|---|---|---|
+| `c1` | `CLONE_THREAD` | `nanosleep` (valid 120 s ts) | **survives** both runs; child provably ran (`+0x10=0` child's clone ret, `+0x14=1` marker) |
+| `c3` | own thread group | blocks in PI wait (NULL timeout) | dies, both runs |
+| `c5` | own thread group | `nanosleep` | dies, both runs |
+| `c8` | `CLONE_THREAD` | PI wait **with 100 ms timeout** | **process survives** (`post=200`), but the JS `Runtime.evaluate` never returns (`exit=124`) |
+
+**Reading `c8`'s hang correctly.** After the PI wait returns, `c8`'s child parks in a loop calling `nanosleep` on `+0x108`, which is **all zeros** — a zero `timespec` returns immediately, so the child becomes a tight syscall loop and starves the single renderer main thread. That is my bug, not a kernel property. `c1`'s park uses a valid 120 s `timespec` and is well-behaved.
+
+**What is left standing as a real signal:** `c1` (valid park) survives; `c8` (valid 100 ms PI-wait timeout) keeps the process alive. The only configuration that kills is **an indefinite block inside `FUTEX_WAIT_REQUEUE_PI`** (`c2`, `c3`). Two competing explanations, not yet separated: (a) the indefinite block genuinely trips a fatal path, or (b) the renderer watchdog kills an unresponsive thread. Next probe (`c9`) uses a valid long `timespec` for the park *and* a bounded PI wait, so the child is never both blocked and spinning — that isolates which of the two it is.
