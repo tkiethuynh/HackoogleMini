@@ -1588,3 +1588,28 @@ Reference material gathered for the 3.8 port (`agy` job117, `notes/agy-job117-rt
 - `struct rt_mutex_waiter` (3.8, 32-bit ARM, no debug options): `plist_node list_entry` @+0x00 (20 B), `plist_node pi_list_entry` @+0x14 (20 B), `task` @+0x28, `lock` @+0x2c → **48 bytes (0x30)**.
 - `task->pi_blocked_on` sits just after `pi_waiters` (which follows `pi_lock`), offsets only estimated (~0x2a0–0x460 band).
 - `struct cred` field order and `task_struct` offsets are all **estimates** without the device's `.config` — they must be recovered from the extracted kernel image, not assumed.
+
+### F86. Corrected seccomp map (measured, session 8) — `kill`, `ptrace`, `process_vm_*`, `prctl(39)` are SIGSYS-fatal (2026-12-22)
+
+Probing from WASM shellcode, recording both the errno **and** whether the renderer survived (a dead renderer ⇒ `SIGSYS` from `CrashSIGSYS*`):
+
+| call | syscall | observation | verdict |
+|---|---|---|---|
+| `futex(NULL, FUTEX_LOCK_PI, …)` | 240 | ret **-14 (EFAULT)**, alive | **ALLOWED** |
+| `openat(AT_FDCWD,"/lib/libc.so.6",O_RDONLY)` | 322 | ret -1 | denied (EPERM) |
+| `setrlimit(RLIMIT_CORE,…)` | 164 | ret -1 | denied (EPERM) |
+| `prlimit64(0,RLIMIT_CORE,…)` | 369 | ret -1 | denied (EPERM) |
+| `access(payload, X_OK)` | 33 | ret -1 | denied (EPERM) |
+| `prctl(PR_GET_DUMPABLE)` / `(PR_SET_DUMPABLE,1)` | 172/3,4 | 0 / 1 | allowed |
+| `prctl(PR_GET_NO_NEW_PRIVS=39)` | 172/39 | renderer **died** | **SIGSYS-fatal** |
+| `ptrace(PTRACE_TRACEME)` | 26 | renderer **died** | **SIGSYS-fatal** |
+| `process_vm_readv(…,0…)` | 361 | renderer **died** | **SIGSYS-fatal** |
+| `process_vm_writev(…,0…)` | 362 | renderer **died** | **SIGSYS-fatal** |
+| `kill(65535,0)` | 37 | renderer **died** | **SIGSYS-fatal** |
+
+Corrections to earlier notes: `setrlimit`/`prlimit64` were recorded as "fatal" — they are **EPERM, not fatal** (F79). `kill` was implied usable — it is **fatal**. And the map now separates "denied but survivable (EPERM)" from "denied fatally (SIGSYS)", which matters because a probe that kills the renderer tells you nothing about errno.
+
+**Consequences**
+- GhostLock remains *reachable at the futex layer* (F85: `FUTEX_LOCK_PI` reaches the kernel) — but the milestone it would buy, uid-0 credentials, is worthless under an inherited filter that blocks every useful call and cannot be escaped without another bug (F84).
+- `process_vm_writev`/`ptrace` — the two mechanisms that could have reached an unfiltered root daemon — are **fatally filtered**, so that escape route is closed too.
+- `kill` being fatal also retires the earlier "kill a root daemon and let init respawn it" idea.
