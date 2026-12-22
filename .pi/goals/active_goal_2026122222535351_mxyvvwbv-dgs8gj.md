@@ -2,32 +2,23 @@
   "version": 3,
   "id": "mxyvvwbv-dgs8gj",
   "objective": "=== Goal ===\nObjective: Obtain a verified on-device uid=0 command channel on Peter (Google Home Mini gen 1, `192.168.9.96`, fw `3.78.540761`), software-only, by resolving the one unexplained blocker on the kernel route — the futex-requeue fatality — and, failing that, closing the remaining untested surfaces.\n\nSuccess criteria: A command executes as uid 0 on the device and its output is captured in an evidence file under `evidence/` (e.g. `id` printing `uid=0(root)`), citing device unit, build `3.78.540761`, and the evidence filename. If no channel is obtained, the goal completes with an explicit negative verdict: every attempted route named, each closed by a measured fact with its evidence file, and no route left in an unstated \"maybe\".\n\nBoundaries:\n- In scope: exploiting the existing renderer RCE (uid 1000 `chrome`) foothold; the kernel GhostLock path (`remove_waiter` / `core_pattern`); root daemons that read chrome-writable input; boot-window timing; Chrome/V8 or daemon parsing bugs found in the shipped image.\n- Out of scope: hardware routes (flash/NAND read-write, UART, JTAG, chip-off) and U4 verified-boot flashing — that is a separate track; off-device substitutes presented as on-device results; modifying anything in `target/`.\n\nConstraints:\n- Peter `192.168.9.96` only. Pineapple `192.168.9.95` is out of limits — every probe and watcher must target `.96`.\n- Never factory-reset, never provision, never wipe `/data`. Peter is the user's working voice device.\n- Do not touch `/data/wifi` until a working restore path has been written and tested; a bad write can drop Peter off Wi-Fi with no recovery.\n- Verify CDP `:9222` returns 200 before every probe.\n- Never leave an armed payload staged (e.g. `test-binary = /bin/false` in `/tmp/watchdog/watchdog.conf`) — a watchdog restart would reboot-loop. Restore the inert config after every run. Leave no watchers, no loops, no lingering mido/nft/arp-spoof state.\n- Record every finding as a new F-number in `notes/findings.md`; retractions must be explicit, never silent edits. Commit with `git -c user.email=agent@local -c user.name=agent commit`.\n- Separate measured facts from assumptions. No success claim without naming the unit, build, and evidence file.\n- Closed routes not to be re-tested unless new evidence arrives: coredump/LCR (F82), setuid dumpstate (F84), cred-LPE (F86), sysmond (F134/F136), update_engine prefs and OTA payload (F105), `/data/watchdog/log` symlink (F101), `localhome.sh` (measured non-writable), SysV shm (F123).\n\n\nIf blocked: Stop and ask the user. Report the specific blocker, what was measured, and the cheapest next discriminator. Do not substitute an off-device result.",
-  "status": "active",
-  "autoContinue": true,
+  "status": "paused",
+  "autoContinue": false,
   "usage": {
-    "tokensUsed": 343796,
-    "activeSeconds": 7162
+    "tokensUsed": 365330,
+    "activeSeconds": 8042
   },
   "sisyphus": false,
-  "revision": 127,
+  "revision": 142,
   "createdAt": "2026-12-22T15:53:53.515Z",
-  "updatedAt": "2026-12-22T17:19:56.893Z",
+  "updatedAt": "2026-12-22T17:35:57.331Z",
   "scheduler": {
     "version": 1,
     "owner": "01a29c9b-53c0-7302-8d78-2b899adce9d8",
-    "generation": "7148aebf-17ed-4dc9-888f-478dd949ad39",
+    "generation": "3a56b438-4d8c-4170-9ac2-7cd5bc8f3d57",
     "used": 1,
-    "phase": "running",
-    "repairUsed": false,
-    "decision": {
-      "kind": "ready",
-      "purpose": "kickoff"
-    },
-    "dispatch": {
-      "id": "8fc80b74-8d6b-4fd0-9b4a-8dc62d092d80",
-      "kind": "kickoff",
-      "claimedAt": 1797954833546
-    }
+    "phase": "idle",
+    "repairUsed": false
   },
   "verificationContract": "Before marking complete, re-read this contract and confirm each item: (1) the uid=0 evidence file exists and its contents are quoted in the verdict; or, if negative, every route in the task tree has a closing evidence file named; (2) `notes/findings.md` has an F-number for each result and any retraction is stated as a retraction; (3) `HANDOFF.md` and `notes/blockers.md` reflect the final state; (4) `git log --oneline -5` shows the closing commits; (5) device left clean — CDP 200, `/tmp/watchdog/watchdog.conf` inert, zero watchers running, uptime climbing, `setup_state` unchanged.",
   "taskList": {
@@ -76,7 +67,8 @@
     "blockCompletion": true,
     "proposedAt": "2026-12-22T15:53:48.526Z"
   },
-  "activePath": ".pi/goals/active_goal_2026122222535351_mxyvvwbv-dgs8gj.md"
+  "activePath": ".pi/goals/active_goal_2026122222535351_mxyvvwbv-dgs8gj.md",
+  "stopReason": "user"
 }
 
 # Goal Prompt
@@ -105,11 +97,11 @@ If blocked: Stop and ask the user. Report the specific blocker, what was measure
 
 ## Progress
 
-- Status: running
-- Auto-continue: on
+- Status: paused
+- Auto-continue: off
 - Sisyphus mode: no
-- Time spent: 1h59m22s
-- Tokens used: 344K (343,796) tokens
+- Time spent: 2h14m02s
+- Tokens used: 365K (365,330) tokens
 - Verification contract: Before marking complete, re-read this contract and confirm each item: (1) the uid=0 evidence file exists and its contents are quoted in the verdict; or, if negative, every route in the task tree has a closing evidence file named; (2) `notes/findings.md` has an F-number for each result and any retraction is stated as a retraction; (3) `HANDOFF.md` and `notes/blockers.md` reflect the final state; (4) `git log --oneline -5` shows the closing commits; (5) device left clean — CDP 200, `/tmp/watchdog/watchdog.conf` inert, zero watchers running, uptime climbing, `setup_state` unchanged.
 ## Tasks
 

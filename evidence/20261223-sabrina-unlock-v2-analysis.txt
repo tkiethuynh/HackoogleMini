@@ -1,0 +1,70 @@
+# sabrina-unlock-v2 vs googlehomemini (Peter, fw 3.78.540761) — transferability check
+# 2026-12-23. Sources cloned to /tmp (not part of the project):
+#   /tmp/sabrina-unlock-v2        @ 7570224 "We now support installing LineageOS 24.0"
+#   /tmp/ghostlock-sabrina       @ 74566d8 "fix walk reliability, add SID resolution..."
+#   /tmp/whitepaper.html         oddsolutions.github.io/.../Secure-Boot-Bypass-v2/
+# SHA-256 of the artefacts: evidence/20261223-sabrina-unlock-v2-sha256.txt
+
+## 1. Target mismatch (decisive for the env-patch half)
+sabrina         : Amlogic S905X3 (g12*), 4x A55 aarch64, kernel 5.15.170 (repo README),
+                  Android 14, U-Boot with get_lock_data() -> getenv("lock"),
+                  CONFIG_AML_ANTIROLLBACK off, lock state in the U-Boot *env* partition,
+                  `fastboot`/bootloader mode, RescueParty + unauthenticated rescue ADB.
+googlehomemini  : Marvell Armada 1500 Mini Plus 88DE3006, 2x A7 ARMv7 LE, kernel 3.8.13,
+                  Marvell **Berlin** bootloader ("BerlinDebug>" contained in
+                  post-bootloader.joplin-b4), no U-Boot, no env partition (F10 mtd0..mtd11),
+                  no fastboot, micro-USB power-only (F2), no UART/JTAG (F9/U5).
+
+## 2. The env-patch mechanism has no target here — measured, not assumed
+scripts/env-scan.py (written this session, read-only) over every image in work/fw378:
+    bootloader.joplin-b4         no CRC-valid env copy
+    post-bootloader.joplin-b4    no CRC-valid env copy   (--loose: no env-shaped data either)
+    tz_en.joplin-b4              no CRC-valid env copy
+    boot.img                     no CRC-valid env copy
+    system.img (90 MB)           no CRC-valid env copy
+Positive control: /tmp/sabrina-unlock-v2/images/env.img.bak -> 2 valid copies @0x0, @0x10000,
+120 vars each, CRC32 60AB49D9, lock=10001110 (the scanner and their parser agree).
+Loose-term search over the whole rootfs + bootloader blobs for
+`lock=`, `unlock_ability`, `LockData_t`, `lock_critical_state`, `getenv("lock")`: no hits.
+Full output: evidence/20261223-env-scan-fw378.txt
+
+## 3. Their patcher run against their own image (method check only)
+python3 patch_env_unlock.py env.img.bak -o env-patched.img
+  copy @0x000000 / @0x010000: lock 10001110 -> 10100010, bootdelay 0 -> 3,
+  upgrade_key -> `fastboot`, CRCs recomputed and re-verified (3BF1D84F).
+Output: evidence/20261223-sabrina-env-patch-dryrun.txt
+(The parser is correct and the CRC model matches their whitepaper. It is irrelevant to us:
+ there is no env copy on our device to patch.)
+
+## 4. GhostLock (k-o-n-t-o-r port) — what does and does not transfer
+Not portable: aarch64 5.15 offsets/struct layout, perf_event_open KASLR + task-struct leaks,
+io_uring_setup heap spray, sched_setattr nice ladder, SELinux-off via selinux_state zero write,
+commit_creds/exec shell. Our kernel 3.8.13 has no io_uring, no perf_event_paranoid=-1, and
+memfd_create is ENOSYS (F55); the renderer is also under a seccomp filter that makes uid-0
+creds useless by themselves (F84), which is exactly why F87 wants a kernel write, not creds.
+Portable (mechanism-level, and it independently corroborates F142):
+  a) "park, do not exit" — their waiter thread ends in `for(;;) sleep(1)` with the comment that
+     tearing the waiter down right after `WAIT_REQUEUE_PI` returned "panicked the device in
+     roughly half of post-root runs". Our F142 says the same thing from the other side: every
+     probe that *returned* from the eval with a live cloned task died in 2-16 s; every probe
+     that parked forever survived 60 s. Two independent kernels, same signature.
+  b) "walk before cleanup" — they interrupt the waiter's futex with a thread-directed SIGUSR1 so
+     the PI walks fire while the waiter's kernel stack still holds the overlayed waiter.
+     Not usable here as written: `kill` is SIGSYS-fatal in our renderer (F86), so tgkill cannot
+     be sent from inside; this needs a different interruption source.
+
+## 5. The one lead this work actually suggests for us
+Their persistence step works because the bootloader reads a small, unauthenticated key-value
+store. Our bootloader has the same shape of dependency, but the store is **/dev/fts (mtd11)**,
+not a U-Boot env:
+  post-bootloader.joplin-b4 contains the literals `bootloader.command`, `bootloader.status`,
+  `bootloader.recovery`, `crashcounter.android`, `boot-recovery`, `Boot normal GTV image`.
+  recovery-ramdisk/sbin/recovery reads/writes them via FTS ioctls; initramfs/sbin/flash_recovery.sh
+  does `grep bootloader.command=boot-recovery /proc/fts`; watchdog (`0x456c` reboot handler) and
+  sysmond also write /dev/fts.
+So the boot-stage control variables live in an mtd partition that is (a) read by the bootloader,
+(b) written at runtime from Android, and (c) very unlikely to be inside the RSA/dm-verity chain
+because it changes at runtime. That is the structural analogue of sabrina's `env` patch.
+Status: lead, not result. No user-controlled content reaches an FTS write today (watchdog's
+strings are fixed: `--update_package=/cache/ota.zip`, `--wipe_data`), and whether mtd11 is
+signature-checked is **unknown** — it needs the NAND dump that U3/U5 already gates.
