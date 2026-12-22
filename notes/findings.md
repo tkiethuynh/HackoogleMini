@@ -1782,3 +1782,25 @@ ctl_table entry @ vaddr 0xC06BEFB0
 Every field is self-consistent (`maxlen` 128 == `CORENAME_MAX_SIZE`, `procname` resolving to the literal `"core_pattern"`), so this is not a look-alike. With link base `0xC0008000` and `file_offset = vaddr − 0xC0008000`, that gives a **single 4-byte write of `|/data/chrome/x` into `0xC06C699C`** as the end goal of the kernel route (F87), requiring no kallsyms and no symbol resolution.
 
 Remaining work is unchanged and non-trivial: obtaining that write. The GhostLock defect is confirmed present in this exact kernel (F90/F91), the trigger syscalls are permitted (F85/F89), a spray vehicle is available (F93), and priority control for the two-thread setup is permitted (F94) — but no write primitive has been demonstrated.
+
+### F96. GhostLock rollback path traced: the rollback is keyed on the **lock**, and `remove_waiter` unconditionally rewrites `current->pi_blocked_on` (2026-12-22)
+
+Disassembly of `rt_mutex_start_proxy_lock` (`0xC012EEF8`, file `0x126EF8`):
+
+```
+c012ef3c:  bl   0xC012EB78        ; rt_mutex_try_to_take/trylock attempt
+c012ef40:  subs r5, r0, #0
+c012ef44:  beq  0xC012EF60        ; success -> no rollback
+c012ef48:  ldr  r3, [r4, #12]     ; r4 = lock; flag word
+c012ef4c:  bics r3, r3, #1
+c012ef50:  beq  0xC012EF94        ; waiter already dequeued -> skip
+c012ef54:  mov  r1, r6            ; r1 = waiter
+c012ef58:  mov  r0, r4            ; r0 = lock
+c012ef5c:  bl   0xC012E8CC        ; <-- remove_waiter(lock, waiter)  = the buggy function
+```
+
+So the rollback happens on the *failure* path of the proxy-lock attempt, and `remove_waiter` is called with the **lock** and the **waiter supplied by the futex layer** — the waiter is the proxy waiter that `FUTEX_WAIT_REQUEUE_PI`/`CMP_REQUEUE_PI` created for a *different* task, not for `current`. Inside `remove_waiter` the store at `0xC012E93C` targets `current->pi_blocked_on` (`current+0x32C`) instead of `waiter->task->pi_blocked_on`, which is the GhostLock defect (F90/F91).
+
+**Why this shape is interesting but not yet a primitive.** After the rollback, `current->pi_blocked_on` holds `&current->pi_lock` (a `plist_node*`-typed field pointing at `current+0x320`), so a later PI operation that walks `current->pi_blocked_on` as a `plist_node` will dereference `current+0x320+0x14`-style offsets — i.e. it reads within our *own* `task_struct`, and the only externally-influenced memory in that walk is whatever we can place at a fixed offset from `task`. Turning that into an arbitrary write needs the walk to reach attacker-controlled memory, which is not demonstrated.
+
+**Status: no primitive.** This is the last material finding available without a dedicated multi-session kernel-exploit effort (fake-waiter construction, `plist` manipulation, and a write target). Recorded so the next attempt starts from verified addresses rather than estimates.
