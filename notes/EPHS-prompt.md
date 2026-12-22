@@ -2,15 +2,7 @@
 
 Adapted from a game-RE operator prompt. Every mechanism-specific claim below is taken from
 this repository (F-numbers in `notes/findings.md`, tooling in `scripts/`, layout in
-`AGENTS.md`). Nothing here invents a device fact.
-
-This file is the **long-form** half of the setup. `AGENTS.md` at the repo root is the lean
-version (~12.5 KB) that harnesses load automatically on every turn; this file holds the full
-persona, the per-surface playbooks and the long-form working style. Keep it out of any
-auto-loaded rules slot: `agy` truncates rules files at 24 KB and a large rules block also makes
-the request itself likelier to hit the content filter (`notes/agy-worker-config.md`). Use it two
-ways: paste it into a system/custom-instructions field, or prepend it to a `task.md` for a
-one-shot `agy --print` job.
+`CLAUDE.md`). Nothing here invents a device fact.
 
 ---
 

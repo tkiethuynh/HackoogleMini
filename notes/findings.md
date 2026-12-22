@@ -2535,3 +2535,25 @@ So a marker written via the download path **outlives the renderer's death and th
 3. No observation channel (F122) — **RESOLVED by this entry.**
 
 Blocker 1 remains the one that stops the goal. The observation fix means that when a trigger variant is finally found, its outcome will be recordable; it does not create the trigger.
+
+### F130. `update_engine` is alive and recently failing — recorded as a timing signal only, not as a route (2026-12-23)
+
+Pulled while checking whether the root-run `update_engine` consumes anything usable from the chrome-writable `/data/chrome/update/prefs` (F104).
+
+Prefs and their mtimes (device clock at read time: 1797922595):
+
+| pref | mtime | value |
+|---|---|---|
+| `last-active-ping-day` | 1797873661 (≈13.6 h before read) | `13442313601044944` |
+| `last-roll-call-ping-day` | 1797873661 | (17 B) |
+| `update-failures` | 1797756518 | `1` |
+| `last-ota-hash` | 1797756469 | (28 B, not read as text) |
+| `download-count` | 1797756469 | `2` |
+| `previous-version` | 1783624721 | `""` (empty) |
+| `update-downloaded-time` | 1783603013 | `65223728967` |
+
+**What this establishes:** the root `update_engine` process is alive, it wrote prefs into a directory the chrome user can write, it last pinged ~13.6 h ago, and it has recorded 2 downloads and 1 failure.
+
+**What it does not establish, and must not be read as:** any path to privilege. F105 already closed this route on source evidence — Chromecast update-engine prefs are one-file-per-key with trivial getters (`GetString` verbatim, `GetInt64` = trim + `StringToInt64`, `GetBoolean` = literal `"true"`/`"false"`), so there is no document parser in the root process to attack; and the OTA payload is metadata-signature-verified inside `DeltaPerformer::Write()` before any partition block is written, with `hash_checks_mandatory` set from `IsOfficialBuild()` (`ro.secure == 1`) on this production build.
+
+So this entry is a **liveness/timing observation**, kept because it would matter if the OTA route were ever revisited, and recorded as explicitly *not* a step toward root.
