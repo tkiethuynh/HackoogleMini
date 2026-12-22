@@ -2511,3 +2511,27 @@ Three independent blockers now stand between the renderer RCE and the kernel rou
 3. **Observation**: the death removes the evidence with it (`localStorage` does not persist same-turn writes, F122), so even a successful trigger would be unobservable from inside the renderer.
 
 **What I will not do:** present any of this as partial progress toward root. No uid-0 command channel exists, nothing has written to a kernel address, and `core_pattern` has never been touched. Device verified healthy throughout (uptime climbing continuously across all probes, `setup_state` 60, `wpa_configured` true).
+
+### F129. **Solved: the download channel survives renderer death.** Browser-side writes are the working evidence channel (2026-12-23)
+
+F122 showed `localStorage` cannot persist a same-turn write. The download path can, because the write is performed by the **browser** process, not the renderer:
+
+Probe `dlbrk`: JS creates a `Blob`, clicks an `<a download>` targeting `/cache`, waits 700 ms, then runs shellcode containing syscall 999 (guaranteed `SIGSYS`).
+
+| step | observation |
+|---|---|
+| `Page.setDownloadBehavior{downloadPath:'/cache'}` | accepted |
+| after the fatal syscall | `Runtime.evaluate` never returned; `cdp` went `200` → **`000`** |
+| after `cast_relaunch.py` | `cdp: 200` |
+| `/cache` listing | **`brkmark.bin` present**, directory grew 25 → 27 entries |
+
+So a marker written via the download path **outlives the renderer's death and the relaunch**. This is the persistent channel the `reach-defect` contract needs, and it did not exist before this entry.
+
+**Limits, stated plainly.** The marker is produced by JS *before* the shellcode runs, so it proves "we reached the shellcode", not "the shellcode reached line N". Shellcode cannot itself trigger a download. The channel therefore gives one bit per run, which is enough to distinguish "died at the futex call" from "died later", but not a full trace. To get finer resolution, each probe must be split into a separate run per hypothesis.
+
+**Status of the three blockers after this entry:**
+1. Trigger unreachable (F128) — **unchanged, still blocking.**
+2. No spray vehicle (F123) — **unchanged.**
+3. No observation channel (F122) — **RESOLVED by this entry.**
+
+Blocker 1 remains the one that stops the goal. The observation fix means that when a trigger variant is finally found, its outcome will be recordable; it does not create the trigger.
