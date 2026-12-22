@@ -2293,3 +2293,32 @@ The practical effect is the opposite of what I assumed: the parent's "sleep 500 
 **What this does and does not invalidate.** It does **not** touch the single-threaded futex results (`ops`, `ops2`, `ops3`) or the clone-policy result (`f1` = `SIGSYS` fork-like clone denied with `-1`), because those never depended on sleep duration. It **does** cast doubt on the survival claims that rested on timing (`c1`, `c13`, and therefore the "PI + clone is fatal" framing built on them). Every timing-dependent row must be re-run with correct values before F112/F115/F116/F117/F118 are treated as settled.
 
 Also noted: `timed_probe.sh` had a second defect — all invocations shared one output file, so a run that printed nothing could display a **stale** result block from the previous probe. Fixed with a per-PID output file. Both defects are exactly the class of error that produces confident-but-wrong conclusions, so both are recorded rather than quietly patched.
+
+### F120. **RETRACTION OF F119.** The timespec fields were correct; the *values* were 1000× too small. F119's mechanism was wrong (2026-12-23)
+
+I verified F119 against the actual bytes in `/tmp/c1.s` rather than against my recollection, and F119 is wrong as written.
+
+What `c1.s` really stores:
+
+```
+    mov r2, #0
+    movw r3, #0x1d80
+    movt r3, #0x0007
+    str r2, [r11, #0x100]     @ tv_sec  = 0
+    str r3, [r11, #0x104]     @ tv_nsec = 0x00071D80
+```
+
+`0x00071D80 = 466 304 ns = 0.466 ms`. The field is **`tv_nsec`, which is correct** — the value is simply 250 000× smaller than the 120 s intended. F119's claim that the value landed in `tv_sec` (implying 466 304 s ≈ 5.4 days) is **false**. The `movt r0, #0x0007` pattern I pattern-matched on was in the *clone-flags* setup, a different code path.
+
+**What survives from F119:** the substantive conclusion — the probes slept far less than intended — is still correct, just for a different reason. A 0.466 ms "park" is not a park. **What does not survive:** the claim of a field mismatch, and the implication that the parent was asked to sleep for days.
+
+**Re-tests with genuinely correct timespecs (no ambiguity):**
+
+| probe | composition | timespecs | outcome |
+|---|---|---|---|
+| `c1b` | `CLONE_THREAD` child sleeps **120 s**, parent sleeps **1 s**, **no PI** | `tv_sec=120/1`, `tv_nsec=0` | **survived 121.5 s**, `first_bad=never`; child provably ran — slot `+0x14` = `0xDEADBEEF` (`-559038737`) |
+| `c17` | parent `LOCK_PI`, `CLONE_THREAD` child in `WAIT_REQUEUE_PI` (2 s timeout), parent `CMP_REQUEUE_PI`, parent sleep 300 ms | `tv_sec=2`, `tv_nsec=300000000` | **died after 3.13 s** |
+
+So the PI/+clone fatality from F115/F117 **stands on better evidence now**: with provably-correct timing, a thread-creating probe with no PI use lives through a real 121 s park, while the handshake probe dies at ~3 s. The earlier rows were right for partly wrong reasons; these two rows are clean.
+
+Process lesson worth keeping: F119 was written from a pattern match on scaled constants instead of reading the emitted instructions. A retraction is not automatically safer than the claim it retracts — it needs the same byte-level check.
