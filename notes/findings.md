@@ -3165,3 +3165,33 @@ Evidence: `evidence/20261223-F147-syscall-sampler.txt` (sampler `s1`–`s4`, all
 **What is NOT yet shown.** Having `pipe` and `select` does not mean the overlay works; it means the syscall-availability objection in F117 is **wrong** and must be re-examined rather than cited. Whether a `pipe` buffer or a `pselect` frame can actually be made to carry a fake `rt_mutex_waiter` at the address the dangling `pi_blocked_on` points to is the open engineering question. This finding removes a stated blocker; it does not complete the route.
 
 **Scope of the retraction.** F117's sentence listing `pipe` among denied syscalls is withdrawn. Its conclusion ("route blocked") was also premised on the broken harness (F145) and on `e2`'s invalid op numbers (F146), so the *conclusion* is not reinstated by this either — the route is simply **open again at the syscall layer**, with the real remaining problem being the waiter-lifetime / overlay-to-dangling-pointer mapping.
+
+### F149. **Bisection of the PI+clone fatality (corrected harness).** The fatal shape is precisely: **a created thread owns a PI mutex and another created thread blocks in `FUTEX_LOCK_PI` on it** — not "any clone", not "any futex", not "main holding a lock". This is exactly the GhostLock trigger's precondition, so the trigger cannot even be set up. (2026-12-23)
+
+All runs: fixed harness (`batch2.sh`, `1+1==2` gate), evidence `evidence/20261223-F151-*` and `evidence/20261223-F152-*`. "survive" = `out=` delivered (returned), "die" = finite `first_bad`.
+
+| probe | shape | result |
+|---|---|---|
+| `p1` | 1 thread, store, **return** | survive, `out` 3/3 |
+| `r6` | 3 children park (busy loop), main **return** | survive, `out` 2/2 |
+| `b1` | 1 child blocked in **plain FUTEX_WAIT**, main return | survive, `out` 2/2 |
+| `b2` | 1 child blocked in **WAIT_REQUEUE_PI** (target unlocked), main return | survive, `out` 2/2 |
+| `b3` | **main** owns PI lock, **child blocks in LOCK_PI** on it, main return | survive, `out` 3/3 |
+| `b4` | **two** children blocked in plain FUTEX_WAIT, main return | survive, `out` 2/2 |
+| `r2` | main owns PI lock, child parks, main **return** | survive, `out` 2/2 |
+| **`b5`** | **child W owns PI lock, child O blocks in LOCK_PI on it**, main return | **DIE 4/4** (1.3–4.2 s) |
+| **`b6`** | same as b5 but **main parks** instead of returning | **DIE 3/3** (1.2–1.7 s) |
+| `f1` | main owns PI lock, child parks, **both park** | **DIE 3/3** |
+| `g1`,`g8` | full 3-task PI cycle (precondition of GhostLock) | **DIE** (3/3 each) |
+
+**The clean statement:**
+1. A child blocked in *any* futex (plain wait, or even `WAIT_REQUEUE_PI` on an unlocked target) is harmless — `b1`, `b2`.
+2. Main *owning* a PI lock with a child blocked on it is harmless — `b3`, `r2`.
+3. **A child owning a PI lock with a *second* child blocked on it is fatal** — `b5` (returns) and `b6` (parks) both die, so it is **not** caused by the eval return.
+4. `f1` (main owns, child parked, both park) also dies — but note `r2` (same but main *returns*) survives, so f1's death is the "both park / blocked sibling" variant.
+
+**Why this closes the GhostLock route, on measurement.** The canonical trigger (`g1`/`g8`) *requires* W (a created thread) to hold the `chain` PI mutex while O (another created thread) blocks in `LOCK_PI` on that same mutex — that mutual block is what creates the `W→O→W` cycle that makes `rt_mutex_start_proxy_lock` return `-EDEADLK`. That exact shape is row `b5`: **it kills the renderer before `CMP_REQUEUE_PI` is ever called** (`g8` omits the requeue entirely and still dies). So the precondition of the bug is fatal on this renderer, independent of whether the bug is reached.
+
+**Caveat (kept explicit).** Whether `b5`'s death is (a) a harness/thread-teardown artifact of the renderer, or (b) the kernel genuinely faulting on a PI-state inconsistency, is **not** distinguished here. Either way the practical consequence is identical: we cannot hold the trigger's precondition long enough to run the requeue. If it is (b), it may itself be the `remove_waiter` bug firing on thread teardown — but with no control over timing or the reclaimed object, it is not a usable primitive.
+
+**This supersedes the F144 claim** (already retracted in F146) and is consistent with F117's original conclusion, but now for a *measured, bisected* reason rather than a broken-harness one: the blocker is the child-owns-lock + sibling-blocks shape, which the trigger mandates.
