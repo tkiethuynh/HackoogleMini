@@ -1526,3 +1526,25 @@ This matches agy job114's second-ranked cause exactly: `do_coredump()` launches 
 **Why this is almost certainly what happens on Peter:** a Chromium renderer crash is not a quiet single-signal death. When a renderer dies the browser process tears it down, and the crashing task commonly has a `SIGKILL` pending from that teardown while its coredump is being written. That explains every observation at once — the ratelimit counter increments (LCR started, gate passed), no minidump is produced, no `dumpstate` runs, and `P == G` alignment is irrelevant because the core is empty for *any* renderer crash regardless of PID mapping.
 
 **Consequence for the root track:** the `core_pattern` → `coredump.sh` → `live_crash_reporter` → `popen(dumpstate …)` channel, and therefore the whole basename-injection plan (F57/F78), is **structurally dead for renderer crashes** on this device. No amount of PID alignment fixes an empty core.
+
+### F83. Re-verified with preserved modes: `dumpstate` is setuid **and dynamic** (8 NEEDED) — dynamic-linker route needs `openat` (2026-12-22)
+
+Earlier in this session I ran a setuid scan on the *non-root* squashfs extraction and wrongly concluded "no setuid binaries in the image". That extraction ran as uid 1001, and `unsquashfs` drops setuid bits and remaps ownership when not root — so the check was meaningless. Redone with `sudo unsquashfs` into `/tmp/sysroot`:
+
+```
+-rwsr-x--- root:opc  /chrome/dumpstate
+-rwsr-xr-x root:opc  /chrome/chrome-sandbox
+```
+
+I then briefly mis-read `dumpstate` as static (`readelf` under `sudo -n` printed nothing). Corrected: `file` says *setuid ELF 32-bit LSB pie, dynamically linked, interpreter /lib/ld-linux-armhf.so.3*, and `readelf -d` shows **8 NEEDED** (`libcutils.so`, `liblog.so`, `libglibc_bridge.so`, `libc.so.6`, `ld-linux-armhf.so.3`, `libc++.so.1`, `libc++abi.so.1`, +1). This matches F54.
+
+**Therefore the dynamic-linker route is the crux of any setuid path.** Live measurement of the gate the linker needs:
+
+| probe | syscall | result | renderer |
+|---|---|---|---|
+| `openat(AT_FDCWD, "/lib/libc.so.6", O_RDONLY)` | 322 | **ret = -1** | **alive** (CDP 200) |
+| `setrlimit(RLIMIT_CORE, …)` (F79) | 164 | -1 | alive |
+| `prlimit64(0, RLIMIT_CORE, …)` (F79) | 369 | -1 | alive |
+| `access("…;cd data;…", X_OK)` | 33 | -1 | alive |
+
+`openat` returns **-1 (EPERM), not SIGSYS**, so the renderer survives it. Consequence: `execveat("/chrome/dumpstate")` will start the kernel's ELF loader and hand off to `ld-linux-armhf.so.3`, which must `openat` its libraries — that call gets EPERM, so the loader cannot map anything and the process dies before `main`. A **static** setuid binary would work, but no static setuid binary exists in this image (only `dumpstate` and `chrome-sandbox`, both dynamic).
