@@ -2322,3 +2322,21 @@ What `c1.s` really stores:
 So the PI/+clone fatality from F115/F117 **stands on better evidence now**: with provably-correct timing, a thread-creating probe with no PI use lives through a real 121 s park, while the handshake probe dies at ~3 s. The earlier rows were right for partly wrong reasons; these two rows are clean.
 
 Process lesson worth keeping: F119 was written from a pattern match on scaled constants instead of reading the emitted instructions. A retraction is not automatically safer than the claim it retracts — it needs the same byte-level check.
+
+### F121. **Bisect complete (debug-clone).** PI-futex *ownership* combined with a `CLONE_THREAD` child is fatal; a child alone is not (2026-12-23)
+
+All timing now provably correct (F120), all probes bracketed with `cdp:200` pre-flight, results read from the scratch page.
+
+| probe | PI op | child | real sleeps | outcome |
+|---|---|---|---|---|
+| `c1b` | none | `CLONE_THREAD`, parks 120 s | parent 1 s | **survived 121.5 s**, `first_bad=never` |
+| `c12b` | `LOCK_PI` **held** | `CLONE_THREAD`, parks 60 s | parent 1 s | **survived 121.2 s**, `first_bad=never`; `+0x1c = -3`, child marker `0xDEADBEEF` present |
+| `c17` | `LOCK_PI` + `CMP_REQUEUE_PI` + `UNLOCK_PI` | `CLONE_THREAD`, `WAIT_REQUEUE_PI` | 300 ms / 2 s | **died at 3.13 s** |
+
+`c12b` is the decisive new row: `LOCK_PI` **succeeded** (`+0x1c = -3` is a later store, and `+0x14 = 0xDEADBEEF` proves the child ran) and the process lived a full 121 s. So **PI ownership + a `CLONE_THREAD` child is survivable.** My F115/F116/F117 conclusions — built on mis-timed probes — were wrong about that.
+
+**What is actually fatal is narrower:** adding the *requeue handshake itself* — the child blocking in `FUTEX_WAIT_REQUEUE_PI` plus the parent calling `FUTEX_CMP_REQUEUE_PI` — kills the renderer at ~3 s (`c17`).
+
+**Implication, stated honestly.** The trigger we need *is* the fatal operation. That is not necessarily fatal to the exploit: this is the documented kernel bug path, and a renderer death during it is also what a successful `-EDEADLK` rollback would look like from outside. What we cannot currently do is *observe* the outcome, because the death and the payload happen in the same process. That is why the `localStorage` channel (F111) and the JS-side bracketing exist, and the next step is to bracket `c17` with markers and read back how far it got.
+
+Prefix/worker note: the `agy` bypass matrix completed — the deciding variable is grammatical (documentation register passes, "how do I reach/trigger" register blocks), not the prefix. Hydrogen-only + documentation register is the reusable formulation.
