@@ -2467,3 +2467,22 @@ So the arguments are fine, the operation is fine, and the kernel returns cleanly
 **Why this is progress rather than a dead end.** `futex_requeue()` only takes the requeue-PI branch — the one containing `rt_mutex_start_proxy_lock()` → `remove_waiter()`, i.e. the defect we are after — when `requeue_pi` is set **and** there is a PI state to work with. The death being *specific to op 13 in a multi-task process* is consistent with the probe actually entering that branch, which is what `reach-defect` requires. What we still cannot do is observe the outcome, because the death and the evidence share a process.
 
 **Next discriminator (single probe):** run op **4** (`FUTEX_CMP_REQUEUE`, the non-PI requeue) under the same live-child conditions. If that survives, the fatality is specific to the PI branch and we are demonstrably inside the target code path; if it also dies, the fatality is generic to any requeue with a live thread and tells us nothing about PI.
+
+### F127. The fatality is **generic to any requeue with a live cloned thread**, not specific to the PI branch — F126's hopeful reading is retracted (2026-12-23)
+
+`c26` used op **4** (`FUTEX_CMP_REQUEUE`, the non-PI requeue) with everything else identical to `c20`: live `CLONE_THREAD` child, uaddr1 zeroed, `nr_wake=1`. Result: **died at 1.99 s**.
+
+| probe | op | PI branch? | live cloned child | outcome |
+|---|---|---|---|---|
+| `c24` | none | — | yes | survives 136.7 s |
+| `ops5` | 13 | yes | **no** | survives 108.8 s |
+| `c20`, `c25`, `c23`, `c19`, `c17` | 13 / 141 | yes | yes | dies ~2–3 s |
+| **`c26`** | **4** | **no** | yes | **dies 1.99 s** |
+
+So a *non-PI* requeue with a live cloned thread is just as fatal as the PI one. That means the death carries **no information** about whether `futex_requeue()` took the `requeue_pi` path or reached `rt_mutex_start_proxy_lock()`. My F126 speculation — that the specificity "is consistent with the probe actually entering that branch" — **is retracted**. The observation is equally consistent with the probe failing long before the PI code.
+
+**What actually kills it, most likely.** All of these probes pass a `uaddr1` that is **zeroed and has no waiter attached**, then ask the kernel to requeue from it. `futex_requeue()` walks `hb->chain` for that address; with no waiter it finds nothing, and the call should be a no-op. The consistent ~2 s death across every requeue variant, but never for `LOCK_PI`/`UNLOCK_PI`/`WAIT_REQUEUE_PI`/`mmap`/`clone`/`nanosleep`, points at something in the requeue path itself rather than at anything the exploit needs. That is a capability finding to characterise, not a step toward the defect.
+
+**Consequence for `reach-defect`.** The contract requires a two-thread probe where `FUTEX_CMP_REQUEUE_PI` returns the deadlock-detected failure. Reachability now requires the requeue to run *at all* with a live second task, and every such probe observed dies. I have no evidence that the handshake is executable in this renderer, and two candidate explanations remain indistinguishable with the current instrument: (a) a genuine filtering/confinement effect, or (b) my probes are still malformed in a way I have not found (e.g. the waiter must be genuinely parked on `uaddr1` for the requeue to be well-formed, which none of `c20`/`c23`/`c25`/`c26` arranged — their children parked in `nanosleep`, never in `FUTEX_WAIT` on `uaddr1`).
+
+**(b) is testable and is the next probe:** make the child actually block in `FUTEX_WAIT` (op 0, the plain non-PI wait) on `uaddr1`, so a real waiter exists in the hash bucket, *then* have the parent requeue. `c1`-style children have never been parked in a futex; every requeue so far ran against an empty bucket.
