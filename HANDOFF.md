@@ -209,11 +209,24 @@ Final state after full cleanup (oracle, mido, device all torn down):
   renderer seccomp policy): ~40 files created across sessions under `/data/chrome/` (the staged
   payload names `;cd data;…`, `x;cd…`, `test*`, `zz*`, plus this session's `eureka.conf`,
   `namefix_probe.txt`, `namefix_dot.json`, `dotprobe_zz.json`). Inert; they do not affect normal use.
-- **Device name is still the staged payload string** `x;id>/data/chrome/root_id;` (stored as
-  `eureka-name` in `/data/chrome/.eureka.conf`). It cannot be restored without root: the download
-  channel strips the leading dot from `.eureka.conf` (writes `eureka.conf` instead), and both
-  `set_eureka_info` entry points are auth-gated (`:8008` → 403, `:8443` → 401) without the
-  local-authorization token. Cosmetic only; does not affect voice/streaming function.
-- git HEAD `e263a5c`, 152 findings (F168–F170 added session 10)
+- **Device name RESTORED to `Peter`** (2026-12-23). Stored as `eureka-name` in
+  `/data/chrome/.eureka.conf` and verified on disk + on `:8008` and `:8443`. Method (no root):
+  re-armed the same baseconfig MITM bypass used to set the name originally — `arp_spoof.py` +
+  nft `mini_mitm` DNAT to `proxy3.py:9443` serving `baseconfig_mod.bin`
+  (`enable_local_authorization_token_check:false`) — then triggered a cast_shell restart via
+  CDP `Browser.crash`. The restart re-fetched the MITM'd baseconfig, which opened the `:8443`
+  setup-API auth gate (`set_eureka_info` returned 200), and `POST /setup/set_eureka_info
+  {"name":"Peter"}` on `:8443` set it. The name persists after full MITM teardown.
+  - Note the decisive detail: killing cast_shell (`Browser.crash`) forced the restart/re-fetch
+    that a connectivity flap could not; the modified baseconfig only applies at cast_shell
+    startup.
+- git HEAD updated in this cleanup commit; 152 findings (F168–F170 added session 10)
 
-Peter is otherwise in normal working order and can be used as a voice device.
+**Cleanup after restore (verified):** mido `mini_mitm` nft table deleted, `arp_spoof.py` /
+`proxy3.py` / restore-watcher stopped, `:9443`/`:9080` closed, `cast-srv/server.py` reverted to
+its original (only `/receiver` + `/log` routes), `omaha.json` restored to its original
+(update-offer) content, helper scripts and `/tmp` artifacts removed. Oracle `/tmp` session files
+removed. Device left idle: no cast app running, CDP `:9222` down, `setup_state` 60, `wpa`
+true, build `3.78.540761`, `/data` intact.
+
+Peter is in normal working order and can be used as a voice device.
