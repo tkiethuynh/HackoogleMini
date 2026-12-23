@@ -1,6 +1,6 @@
 # HANDOFF — root channel on Peter (goal `mxy6eqih-7ewy0f`)
 
-Written 2026-12-23 13:55 with the goal paused and **not achieved**.
+Written 2026-12-23 (updated session 10) with the goal paused and **not achieved**.
 Nothing in this file claims success. No uid-0 command exists on the device.
 
 ---
@@ -140,16 +140,66 @@ F135 is closed (F136): `init`'s `property_perms` table grants uid 1000 only `chr
 prefixes, so `wifi.interface` and `ro.minidumps.*` are not settable by chrome. sysmond is closed on
 both halves (no writable file content, no writable property).
 
+
+## 4b. Session 10 (2026-12-23, iterations 6–10): harness restored, Chromecast lead investigated and CLOSED
+
+**Harness was fully dead at session start and has been restored (F168).** This box (oracle) had
+moved to `10.0.0.207` with no route to `192.168.9.0/24`; mido's whole exploit stack had decayed
+(no docker, no DNAT, no MITM, no HTTPS server). Recovery, all verified live:
+`ssh root@100.87.139.99` works; `cast-srv/server.py` restarted (`0.0.0.0:443`, serves
+`receiver.html` + `/log`); mido dnsmasq already resolves `cast.001060.xyz -> 192.168.9.72`;
+Cast V2 `STOP+LAUNCH BA43060D` -> `USER_ALLOWED`; CDP `:9222` up in ~2 s; **oracle reaches
+`:9222` directly** (no tunnel). Toolchain re-verified: `p1` shellcode returns `base=0xb2ccc000
+… 18=65`. Control scripts saved: `work/exploit/castctl.py`, `work/exploit/mido_cast_server.py`.
+
+**Renderer syscall wall re-measured at the NATIVE level (F169).** Shellcode runs as
+`uid=euid=1000`; `open(2)` returns `-EPERM` **cleanly** (single-open probes `s9a`/`s9b` survive —
+`SECCOMP_RET_ERRNO`, not a kill); `execve` **kills** the renderer (`s7`). Supplementary group
+count = **11**, matching `init.rc:455` exactly — the `opc` group is **not** held, so the setuid
+`dumpstate` (`4750 root:opc`) is unreachable; only `chrome-sandbox` (`4755 root:opc`, world-exec)
+is, and it is the standard Chromium SUID sandbox whose protocol needs the browser zygote, not a
+renderer. Browser-level CDP target rejects `Runtime.evaluate` (no browser-process JS).
+
+**Chromecast / courk lead — investigated and CLOSED (F170).** courk.cc parts 1–2 are on this exact
+SoC (88DE3006, 3.8.13, YAFFS2) and document a working root via a YAFFS2 *object-confusion* bug in
+`yaffs2_scan_chunk`. The vulnerable branch **is still present** in our r278 kernel (string
+`"yaffs tragedy: Bad type, %d != %d … during scan"`). But the corruption needs a **data chunk
+scanned before a mismatched-type header** for one `obj_id`; `yaffs2_scan_backwards` scans by
+descending seq_number, YAFFS is an append-only log (header-before-data, `n_bytes`/`chunk_id`
+VFS-derived), so the required ordering **cannot be produced by creat/write/rename/unlink**. It
+needs raw chunk **tags**, i.e. courk's NandBug (desolder + reprogram NAND) — out of scope. What
+transfers: `/data`=`/cache/.data` (chrome-writable unverified YAFFS2), root `wpa_supplicant`'s
+unbounded `blob-base64` spray (present, but only a spray — no consumer), and the
+`rm -r /data/watchdog/pid_files` trigger (fires the unreachable bug).
+
+**wpa_supplicant 2.6 parser audited (F171).** Config/blob/base64 parsers are the standard upstream
+2.6 (`base64_decode` allocates `count/4*3` exactly; `wpa_config_read_blob` reallocs by exact length;
+`set` path bounds-checks `param3/param4`). No memory-safety bug found on review.
+
+**Already-closed routes re-confirmed this session (do not re-run):** GhostLock 3-task futex PI
+(needs ≥3 PI threads; that inversion kills the renderer at ~1.3 s — F161–F163); watchdog boot race
+(~23 s miss — F140); recovery `/cache/recovery/command` (read unchecked but `--update_package` is
+PKCS#7-gated by vendor key — F167); coredump -> `live_crash_reporter` root `popen` (needs `P==G`
+PID alignment **and** a non-empty ELF core **and** a controllable `/proc/pid/exe` basename — F57/F69,
+basename is the app's own exe, not settable); net_mgr, sysmond, dhcpcd-hook injection, `/dev/fts`,
+`/data/wifi` engine, OTA (all prior F-entries).
+
+**Net:** the only known public root for this exact SoC/firmware family (courk) requires physical
+NAND access. From a no-hardware uid=chrome position the kernel bug is present-but-unreachable, and
+every userspace/daemon route is closed with evidence. Remaining work would be a **novel** 3.8.13
+LPE inside the renderer's tiny allow-list, or a **novel** memory bug in a root daemon — neither
+found.
+
 ## 5. Device state at handoff
 
 Verified immediately before writing this:
 
-- uptime 3786, `setup_state` 60, `wpa_configured` true, build `3.78.540761`
+- uptime ~41914 (session 10 end), `setup_state` 60, `wpa_configured` true, build `3.78.540761`
 - CDP `:9222` → 200
 - `/tmp/watchdog/watchdog.conf` restored to the **inert** config (no armed payload staged)
-- `/data/root_id` **absent**; no root artefact anywhere
+- `/data/chrome/root_id` **absent**; no root artefact anywhere
 - `core_pattern` never written
-- no loops running; mido routing reverted (0 nft refs to `.96`, no `arp_spoof`)
-- git HEAD `d40eb9e`, 123 findings
+- no loops running; mido `cast-srv/server.py` left running on :443 for the receiver, `BA43060D` receiver + CDP `:9222` currently live (harmless; Spoofoogle/DNAT not restored)
+- git HEAD `60e4021`, 152 findings (F168–F170 added this session)
 
 Peter is in normal working order and can be used as a voice device.
