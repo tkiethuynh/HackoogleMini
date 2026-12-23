@@ -3337,3 +3337,15 @@ With the dynamic harness back (F168), I re-measured the renderer's syscall surfa
 - Two larger multi-open probes (`s7`, `s8`) died; the single-open controls survived, so at least one syscall in the expanded set is fatal. (Not individually isolated.)
 
 **Consequence:** the jailed renderer has no file I/O and no exec. Chrome-privileged file writes are only possible through the **browser** process via JS (downloads/IPC). Root still requires (a) a kernel LPE inside this allow-list, or (b) a memory-corruption bug in a **root** daemon fed by chrome-writable data or a chrome-reachable socket. This is why the remaining work concentrates on the root-daemon lead (wpa_supplicant 2.6).
+
+### F170. courk's Chromecast/Home-Mini YAFFS2 object-confusion root is **present but hardware-gated**: not reachable from VFS file ops (2026-12-23, iteration 9)
+
+Evidence: `evidence/20261223-F170-courk-yaffs2-reachability.txt`. Sources: courk.cc parts 1–2 (same 88DE3006/3.8.13/YAFFS2 target); kernel `fs/yaffs2/{yaffs_yaffs2.c,yaffs_guts.c}` (courk/gmini-linux 3.8.13 tree); Peter kernel string `"yaffs tragedy: Bad type, %d != %d … during scan"` still present in r278.
+
+This was the single most promising "learn from Chromecast" lead: the repo already pointed at courk.cc, whose two-part writeup is on **exactly this device class** and produced a working root via a YAFFS2 *object-confusion* bug (`yaffs2_scan_chunk`): a data chunk (`chunk_id>0`) creates an object as FILE with attacker-controlled `scanned_size`, then a `chunk_id==0` header of a *different* type for the same `obj_id` flips `variant_type` without reinitialising the union, so the file-variant size fields become `dir_variant.children` pointers → `dev->tagger.read_chunk_tags_fn` becomes a controlled call.
+
+**Why it does not transfer without hardware.** The corruption needs, for one `obj_id`, a **data chunk scanned before a mismatched-type header**. `yaffs2_scan_backwards` scans blocks in **descending seq_number**; YAFFS is an append-only log where a per-block `seq_number++` is assigned at allocation. The VFS writes an object's header *before* its data chunks and any later type change even later, so under backward scan the (typed) header is always visited first and the guarded `else if (in) yaffs_chunk_del(...)` branch discards stale chunks — no flip. `n_bytes`/`chunk_id` are also VFS-derived, not settable. Producing the required ordering needs raw chunk **tags**, i.e. courk's NandBug (desolder + reprogram NAND) — out of scope.
+
+**What does transfer:** `/data`=`/cache/.data` (chrome-writable = the unverified YAFFS2 partition, F104); root `wpa_supplicant`'s unbounded `blob-base64` memory spray (present, but only a spray — it needs the scan bug as its consumer); the `rm -r /data/watchdog/pid_files` boot trigger (present, but only fires the unreachable bug).
+
+**Verdict.** courk's root succeeds only with raw-NAND control. From our no-hardware, uid=chrome position the bug is present-but-unreachable. This closes the Chromecast-port lead definitively and is consistent with F169's finding that the renderer gives no file/exec/raw-flash primitive.

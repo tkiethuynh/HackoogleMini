@@ -1,0 +1,57 @@
+=== F170: courk's YAFFS2 object-confusion root exploit is HARDWARE-GATED for Peter ===
+Sources: courk.cc part1+part2 (this exact SoC: 88DE3006, 3.8.13, YAFFS2);
+kernel source fs/yaffs2/yaffs_yaffs2.c + yaffs_guts.c (github courk/gmini-linux master,
+same Chromecast 3.8.13 tree); our Peter kernel boot.img.kernel -> xz -> /tmp/kernel.bin
+r278 (2024-09-20) still contains the vulnerable branch string.
+
+--- The bug (courk) ---
+In yaffs2_scan_chunk(), for a data chunk (tags.chunk_id>0):
+   in = yaffs_find_or_create_by_number(dev, tags.obj_id, YAFFS_OBJECT_TYPE_FILE);
+   ... in->variant.file_variant.scanned_size = chunk_base + tags.n_bytes;  // attacker-controlled
+Later a chunk_id==0 object header with the SAME obj_id but a DIFFERENT type (e.g. DIR) hits:
+   if (!in->valid && in->variant_type != (oh?oh->type:tags.extra_obj_type))
+       "yaffs tragedy: Bad object type..."   // trace only, execution continues
+   ...
+   in->variant_type = oh->type;              // flips type WITHOUT reinit of the union
+Now variant.file_variant.{file_size,scanned_size,...} are reinterpreted as
+variant.dir_variant.{children.next,children.prev,...}. readdir/unlink then walks
+children.next -> yaffs_check_obj_details_loaded -> dev->tagger.read_chunk_tags_fn()
+= controlled function-pointer call (courk's path to arbitrary code exec as kernel).
+
+--- Why it is NOT reachable from userspace VFS on Peter ---
+The corruption requires, for one obj_id X, a DATA chunk (chunk_id>0) that is scanned
+BEFORE X's object-header chunk (chunk_id==0) with a mismatched type. yaffs2_scan_backwards()
+scans blocks in DESCENDING seq_number (highest first) and chunks descending index, and
+allocates a fresh increasing seq_number per block (yaffs_find_alloc_block: dev->seq_number++).
+
+Object ids and types are assigned by the VFS, and YAFFS is an append-only log:
+ - The object header for X is always written when X is created, BEFORE any of X's data
+   chunks (you must create a file before writing to it). So header seq <= data-chunk seq.
+ - Any later type-changing header (e.g. mkdir reusing a freed obj_id) is written even
+   later, so its seq is strictly GREATER than the old data chunks' seq.
+ - Backwards scan therefore visits the header (or the newer dir header) FIRST, creating
+   the object already with the correct type; the older/other-type data chunk then hits the
+   GUARDED branch `if (in->variant_type==FILE && ...) ... else if (in) yaffs_chunk_del(...)`
+   and is simply deleted. No type flip.
+ - Creating a value for tags.n_bytes / chunk_id that is inconsistent with the file's real
+   size is impossible: the VFS computes both from the write() offset/length.
+So the "data chunk sorted before a mismatched header" state cannot be produced by
+mkdir/creat/write/truncate/rename/unlink/symlink/link. It requires writing raw YAFFS2
+chunk TAGS — i.e. courk's NandBug (desolder+reprogram NAND), which is out of scope here.
+
+--- What DOES transfer, and its status ---
+1. /data is /cache/.data (bind), so chrome-writable /data IS the unverified YAFFS2 partition
+   (init.rc:138-139). Confirmed (already known, F104).
+2. wpa_supplicant blob-base64 memory spray: root wpa_supplicant (no user line) parses
+   /data/wifi/wpa_supplicant.conf (chrome-writable, 0770 wifi) and blob-base64 has no size
+   limit -> can fill kernel-visible lowmem with attacker data. Present in our binary
+   (strings: "blob-base64-%s={"). BUT it is only a SPRAY; courk pairs it with the scan bug
+   as the WRITE primitive. With no scan bug reachable, the spray has no consumer.
+3. The rm -r /data/watchdog/pid_files boot trigger (watchdog_setup.sh) exists on Peter too,
+   but only triggers the (unreachable) scan bug.
+
+--- Verdict ---
+courk's published root for this exact SoC/firmware family succeeds ONLY because he can
+reprogram raw NAND. That is the one ingredient chrome cannot supply. The exploit is a
+confirmed-present-but-unreachable kernel bug from our no-hardware, uid=chrome position.
+This closes the "learn from Chromecast / port courk" lead definitively.
