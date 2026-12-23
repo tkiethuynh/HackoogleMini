@@ -199,7 +199,7 @@ Verified immediately before writing this:
 - `/tmp/watchdog/watchdog.conf` restored to the **inert** config (no armed payload staged)
 - `/data/chrome/root_id` **absent**; no root artefact anywhere
 - `core_pattern` never written
-- no loops running; mido `cast-srv/server.py` left running on :443 for the receiver, `BA43060D` receiver + CDP `:9222` currently live (harmless; Spoofoogle/DNAT not restored)
+- no loops running; **cleanup done**: receiver app `BA43060D` stopped (device idle), mido `cast-srv/server.py` stopped (:443 closed), Spoofoogle/DNAT not restored. Device name is still the staged payload string `x;id>/data/chrome/root_id;` (leftover from F55-era; restoring it needs the auth-gated `set_eureka_info`, which returns 401/403 without the local-auth token)
 - git HEAD `60e4021`, 152 findings (F168–F170 added this session)
 
 Peter is in normal working order and can be used as a voice device.
