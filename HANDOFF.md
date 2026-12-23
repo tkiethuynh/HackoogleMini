@@ -194,12 +194,26 @@ found.
 
 Verified immediately before writing this:
 
-- uptime ~41914 (session 10 end), `setup_state` 60, `wpa_configured` true, build `3.78.540761`
-- CDP `:9222` → 200
+Final state after full cleanup (oracle, mido, device all torn down):
+
+- device idle and healthy: `setup_state` 60, `wpa_configured` true, build `3.78.540761`, uptime
+  ~44400 s; **no cast app running** (`running_apps=[]`), **CDP `:9222` down** (`000`)
 - `/tmp/watchdog/watchdog.conf` restored to the **inert** config (no armed payload staged)
 - `/data/chrome/root_id` **absent**; no root artefact anywhere
 - `core_pattern` never written
-- no loops running; **cleanup done**: receiver app `BA43060D` stopped (device idle), mido `cast-srv/server.py` stopped (:443 closed), Spoofoogle/DNAT not restored. Device name is still the staged payload string `x;id>/data/chrome/root_id;` (leftover from F55-era; restoring it needs the auth-gated `set_eureka_info`, which returns 401/403 without the local-auth token)
-- git HEAD `60e4021`, 152 findings (F168–F170 added this session)
+- **mido:** `cast-srv/server.py` stopped (`:443` closed), all our `/tmp` scripts removed, no DNAT /
+  redirect rules to the device, docker left running (baseline boot service, untouched)
+- **oracle:** all this session's `/tmp` probes/harness removed (archived under
+  `work/wip-2026-12-23/`), no leftover processes
+- **Residual litter on device** (cannot be cleaned without root — `unlink` is `EPERM` under the
+  renderer seccomp policy): ~40 files created across sessions under `/data/chrome/` (the staged
+  payload names `;cd data;…`, `x;cd…`, `test*`, `zz*`, plus this session's `eureka.conf`,
+  `namefix_probe.txt`, `namefix_dot.json`, `dotprobe_zz.json`). Inert; they do not affect normal use.
+- **Device name is still the staged payload string** `x;id>/data/chrome/root_id;` (stored as
+  `eureka-name` in `/data/chrome/.eureka.conf`). It cannot be restored without root: the download
+  channel strips the leading dot from `.eureka.conf` (writes `eureka.conf` instead), and both
+  `set_eureka_info` entry points are auth-gated (`:8008` → 403, `:8443` → 401) without the
+  local-authorization token. Cosmetic only; does not affect voice/streaming function.
+- git HEAD `e263a5c`, 152 findings (F168–F170 added session 10)
 
-Peter is in normal working order and can be used as a voice device.
+Peter is otherwise in normal working order and can be used as a voice device.
