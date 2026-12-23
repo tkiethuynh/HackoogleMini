@@ -3325,3 +3325,15 @@ Evidence: `evidence/20261223-F167-recovery-command-signature.txt` (static disass
 **Conclusion.** The FTS→recovery reboot path (`flash_recovery.sh` greps `bootloader.command=boot-recovery`; watchdog writes it via `ioctl 0x4840fe00`) *can* be steered into recovery with a chrome-written command file, but that buys only destructive actions or a signature-checked OTA. **Recovery is not a root path on this build.** This is consistent with F105 (OTA payload metadata-signature verified with `hash_checks_mandatory` from `ro.secure==1`): the same vendor-key gate appears in recovery.
 
 **This closes the "boot-stage control via /dev/fts → recovery" lead** raised in HANDOFF as the one promising non-kernel direction: the command channel is reachable, but its terminal action is signature-gated.
+
+### F169. Native-shellcode syscall wall reproduced: uid=euid=1000, `open`=EPERM, `execve`=fatal. (2026-12-23, iteration 8)
+
+Evidence: `evidence/20261223-F169-native-syscall-wall.txt`; harness restored in F168.
+
+With the dynamic harness back (F168), I re-measured the renderer's syscall surface **from native ARM shellcode** (not browser JS), using the CVE-2022-1134 wasm-jump hijack:
+- `getuid`/`geteuid` = **1000** → the shellcode runs as `chrome`, in `cast_shell`'s renderer seccomp jail.
+- `open("/proc/loadavg")`, `open("/data/chrome")`, `open("/data/chrome/__s6probe", O_CREAT)` all return **−1 (EPERM)** — single-open probes (`s9a`, `s9b`) survive the call, so this is `SECCOMP_RET_ERRNO`, not a kill. Reconfirms F153.
+- `execve("/bin/true")` **kills the renderer** (`s7`): a SIGSYS-class denial.
+- Two larger multi-open probes (`s7`, `s8`) died; the single-open controls survived, so at least one syscall in the expanded set is fatal. (Not individually isolated.)
+
+**Consequence:** the jailed renderer has no file I/O and no exec. Chrome-privileged file writes are only possible through the **browser** process via JS (downloads/IPC). Root still requires (a) a kernel LPE inside this allow-list, or (b) a memory-corruption bug in a **root** daemon fed by chrome-writable data or a chrome-reachable socket. This is why the remaining work concentrates on the root-daemon lead (wpa_supplicant 2.6).

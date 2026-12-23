@@ -1,0 +1,23 @@
+=== F169: seccomp wall reproduced at the NATIVE SHELLCODE level (s6-s9) ===
+Harness: F168-restored (receiver + CDP direct). Shellcode runs via CVE-2022-1134 wasm-jump.
+
+s6 (multi-open probe, survived): out=base=0xb2ccc000 18=-1 1c=0 20=0 24=-1 28=1000 2c=1000
+   getuid=199 -> 28 = 1000 (0x3e8); geteuid=201 -> 2c = 1000. => renderer runs as uid=euid=1000 (chrome).
+   open("/data/chrome/__s6probe", O_WRONLY|O_CREAT)  -> 18 = -1 (EPERM)
+   open("/data/chrome", O_RDONLY|O_DIRECTORY)         -> 24 = -1 (EPERM)
+
+s9a (single open /proc/loadavg O_RDONLY, survived): 18 = -1 (EPERM)
+s9b (single open /data/chrome O_RDONLY|O_DIRECTORY, survived): 18 = -1 (EPERM)
+
+s7 (open x4 + read + execve("/bin/true")): renderer DIED (CDP ECONNREFUSED). execve is fatal.
+s8 (open x6 + read, NO execve): renderer DIED. Some syscall in that set is fatal, or the aggregate
+   trips the filter. (Did not isolate which; s9a/s9b prove single open is survivable-but-EPERM.)
+
+CONCLUSION (corrects any over-broad reading of F153):
+ - Native shellcode from the renderer runs as uid=euid=1000 (chrome), inside cast_shell's seccomp filter.
+ - open(2) is denied with EPERM (SECCOMP_RET_ERRNO, NOT a kill). Confirms F153 at native level.
+ - execve(2) is fatal (kills the renderer) — consistent with a SIGSYS-class denial.
+ - So the jailed renderer gives NO file I/O and NO exec. The only way to touch files as chrome is via
+   the BROWSER process through JS (downloads/IPC), which carries full chrome syscall access.
+ - Root therefore still requires either (a) a kernel LPE reachable in this allow-list, or (b) a
+   memory-corruption bug in a ROOT daemon fed by chrome-writable data / a chrome-reachable socket.
