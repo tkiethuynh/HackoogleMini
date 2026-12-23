@@ -1,0 +1,6 @@
+[b28-1] first_bad=never last_good=1.06s out=undefined
+[b28-2] first_bad=never last_good=0.67s out=undefined
+[b28-3] first_bad=never last_good=0.68s out=undefined
+[b3b-1] first_bad=never last_good=0.67s out=undefined
+[b3b-2] first_bad=never last_good=0.79s out=undefined
+[b3b-3] first_bad=0.335237979888916 last_good=0.00s out=<empty>

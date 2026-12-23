@@ -1,0 +1,4 @@
+[g9-1] first_bad=1.363504409790039 last_good=1.02s out=<empty>
+[g9-2] first_bad=1.3514206409454346 last_good=1.02s out=<empty>
+[g9-3] first_bad=1.359224796295166 last_good=1.02s out=<empty>
+[g9-4] first_bad=1.2673242092132568 last_good=1.03s out=<empty>
